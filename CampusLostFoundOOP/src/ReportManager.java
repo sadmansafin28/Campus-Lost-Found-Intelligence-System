@@ -1,12 +1,37 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+package campuslostfound;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 
 /**
+ * Manages all lost and found item reports, searching, status updates,
+ * statistics, and local file persistence using Java Serialization.
  *
- * @author SADMAN
+ * Demonstrates:
+ * - Polymorphism: Stores both LostItem and FoundItem objects in ArrayList<ItemReport>.
+ * - Method Overloading: Multiple searchReports(...) methods with different parameters.
+ * - Parameterized Methods: addReport, updateStatus, searchReports, findReportById.
+ * - Encapsulation: Private reports list accessed only through public methods.
  */
 public class ReportManager {
-    
-}
+
+    public static final String DEFAULT_DATA_FILE = "campus_lost_found.dat";
+
+    public static final String[] ITEM_CATEGORIES = {
+        "Electronics",
+        "Mobile Phones",
+        "Wallets",
+        "Bags",
+        "Books",
+        "Documents",
+        "Keys",
+        "Accessories",
+        "Other"
+    };
