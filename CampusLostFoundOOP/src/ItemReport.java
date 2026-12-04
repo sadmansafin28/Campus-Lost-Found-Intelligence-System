@@ -6,7 +6,7 @@ package java.io.Serializable;
   * Demonstrate
   * -Abstraction: Abstract class with abstract method getTypeLebel() and getDetailsText().
   * -Encapsulation: All feilds are private and accessed via public getters/setters.
-  * - Serialisation: Implements Serialisation for local file presistance.
+  * -Serialisation: Implements Serialisation for local file presistance.
   */
 public abstract class ItemReport implements Serializable {
    private static final long serialVersionUID = 1L;
