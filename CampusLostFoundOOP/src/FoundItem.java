@@ -1,15 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
+package campuslostfound;
 /**
- *
- * @author SADMAN
- */
-public class FoundItem {
-  sadman class nicce;
-  niloy bujhtese;
-
-  String name;
-}
+*Represents a found item report submitted by a student
+  */
