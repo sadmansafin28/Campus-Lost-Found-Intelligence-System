@@ -10,36 +10,36 @@ public class FoundItem extends ItemReport{
 *Default constructor calling parent default constructor.
 */
  public FoundItem(){
-  super();
-  this.custodyLocation = "Held by finder/Campus Lost & Found Desk";
+ super();
+ this.custodyLocation = " Held by finder/Campus Lost & Found Desk " ;
  }
- /**
- *Parameterized constructor for creating a FoundItem report with default custody info.
- *Chains to the full constructor using this().
- */
+  /**
+*Parameterized constructor for creating a FoundItem report with default custody info.
+*Chains to the full constructor using this().
+  */
 public FoundItem(String reportId, String reporterName, String studentId,
-     String contactInfo, String itemName, String category,
-     String description, String foundLocation, String dateFound,
-     String status, String custodyLocation) {
-     super(reportId, reporterName, studentId, contactInfo, itemName, category,
+  String contactInfo, String itemName, String category,
+  String description, String foundLocation, String dateFound,
+  String status, String custodyLocation) {
+  super(reportId, reporterName, studentId, contactInfo, itemName, category,
            description, foundLocation, dateFound, status);
-    this.custodyLocation = safeTrim(custodyLocation).isEmpty()
-    ? "Held by finder / Campus Lost & Found Desk"
-    : safeTrim(custodyLocation);
-  }
-    public String getCustodyLocation() {
- return custodyLocation;
-    }
-    public void setCustodyLocation(String custodyLocation) {
-        this.custodyLocation = safeTrim(custodyLocation);
-    }
-    /**
-     * Overrides the abstract method in ItemReport.
-     * @return "FOUND"
-     */
-    @Override
-    public String getTypeLabel() {
-        return "FOUND";
+  this.custodyLocation = safeTrim(custodyLocation).isEmpty()
+   ? "Held by finder / Campus Lost & Found Desk"
+   : safeTrim(custodyLocation);
+ }
+   public String getCustodyLocation() {
+return custodyLocation;
+ }
+public void setCustodyLocation(String custodyLocation) {
+this.custodyLocation = safeTrim(custodyLocation);
+}
+ /**
+ * Overrides the abstract method in ItemReport.
+ * @return "FOUND"
+ */
+ @Override
+  public String getTypeLabel() {
+   return "FOUND";
     }
  /**
  * Overrides getDetailsText() to present Found-specific labels.
