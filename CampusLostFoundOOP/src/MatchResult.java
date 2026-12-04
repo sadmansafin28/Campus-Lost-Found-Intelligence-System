@@ -29,3 +29,30 @@ public class MatchResult implements Comparable<MatchResult> {
         this.locationScore = 0.0;
         this.matchPercentage = 0.0;
     }
+      /**
+     * Parameterized constructor taking both compared reports and total percentage.
+     * Chains to the full constructor using this(...).
+     */
+    public MatchResult(ItemReport lostReport, ItemReport foundReport, double matchPercentage) {
+        this(lostReport, foundReport, 0.0, 0.0, 0.0, 0.0);
+        this.matchPercentage = Math.round(matchPercentage * 10.0) / 10.0;
+    }
+
+    /**
+     * Full parameterized constructor initializing both reports and all four
+     * scoring components, then computing the rounded total percentage.
+     */
+    public MatchResult(ItemReport lostReport, ItemReport foundReport,
+                       double categoryScore, double itemNameScore,
+                       double descriptionScore, double locationScore) {
+        this.lostReport = lostReport;
+        this.foundReport = foundReport;
+        this.categoryScore = categoryScore;
+        this.itemNameScore = itemNameScore;
+        this.descriptionScore = descriptionScore;
+        this.locationScore = locationScore;
+        double total = categoryScore + itemNameScore + descriptionScore + locationScore;
+        this.matchPercentage = Math.round(total * 10.0) / 10.0;
+    }
+
+    
