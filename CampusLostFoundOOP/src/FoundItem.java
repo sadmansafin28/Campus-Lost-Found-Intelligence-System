@@ -1,18 +1,27 @@
 package campuslostfound;
+
 /**
-*Represents a found item report submitted by a student
+ * Represents a Found Item report submitted by a student.
+ *
+ * Demonstrates:
+ * - Inheritance: Extends the abstract ItemReport class.
+ * - Constructors: Uses super() to call parent constructors and this() for chaining.
+ * - Method Overriding: Overrides getTypeLabel() and getDetailsText().
  */
 public class FoundItem extends ItemReport{
  private static final long serialVersionUID=1L;
+ 
 //Subclass-specific attribute indicating where the found item is currently kept
- private String custodyLocation;
+  private String custodyLocation;
+ 
 /**
 *Default constructor calling parent default constructor.
 */
  public FoundItem(){
  super();
- this.custodyLocation = " Held by finder/Campus Lost & Found Desk " ;
+ this.custodyLocation = " Held by finder/Campus Lost & Found Desk ";
  }
+ 
   /**
 *Parameterized constructor for creating a FoundItem report with default custody info.
 *Chains to the full constructor using this().
