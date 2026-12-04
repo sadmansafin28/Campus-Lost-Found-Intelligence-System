@@ -97,6 +97,25 @@ public class MatchResult implements Comparable<MatchResult> {
         return String.format("Cat:%.0f | Name:%.1f | Desc:%.1f | Loc:%.0f",
                 categoryScore, itemNameScore, descriptionScore, locationScore);
     }
+    
+    /**
+     * Sorts MatchResult objects in descending order (highest percentage first).
+     */
+    @Override
+    public int compareTo(MatchResult other) {
+        if (other == null) {
+            return -1;
+        }
+        return Double.compare(other.matchPercentage, this.matchPercentage);
+    }
+
+    @Override
+    public String toString() {
+        String lostId = lostReport != null ? lostReport.getReportId() : "N/A";
+        String foundId = foundReport != null ? foundReport.getReportId() : "N/A";
+        return lostId + " <-> " + foundId + " (" + getFormattedPercentage() + ")";
+    }
+}
 
 
 
