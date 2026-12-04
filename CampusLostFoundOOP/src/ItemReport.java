@@ -82,7 +82,131 @@ setStatus(status);
     this(reportId, reportName, studentId, contactInfo, itemName, category, description, location, 
          reportDate, STATUS_ACTIVE);
   }
-  
+
+  /**
+     * Abstract method implemented by subclasses to return "LOST" or "FOUND".
+     * Demonstrates Abstraction and Method Overriding / Runtime Polymorphism.
+     *
+     * @return Type label of this report
+     */
+    public abstract String getTypeLabel();
+
+    /**
+     * Abstract method returning a formatted multi-line summary of the report
+     * tailored to Lost or Found reports.
+     *
+     * @return Formatted detail string for display
+     */
+public abstract String getDetailsText();
+
+ // Helper method to prevent null pointer issues on string inputs
+    protected String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    // --- Public Getters and Setters (Encapsulation) ---
+
+     public String getReportId() {
+      return reportId;
+     }
+
+ public void set ReportId(String reportId) {
+  this.reportId = safeTrim(reportId);
+ }
+ public String getReportName() {
+  return reportName;
+ }
+
+ public voiid setReportName(String reportName) {
+  this.reportName m= safeTrim(reportName);
+ }
+
+ public String getStudentId() {
+  return studentId;
+ }
+
+ public void setStudentId(String studentId) {
+  this.studentId = safeTrim(studentId);
+ }
+
+ public String getContactInfo() {
+  return contactInfo;
+ }
+ public void setContactInfo(String contactInfo) {
+  this.conactInfo = safeTrim(contactInfo);
+ }
+
+ public string getItemName() {
+  return itemName;
+ }
+
+ public void setItemName(String itemNae) {
+  this.itemName = safeTrim(itemName);
+}
+
+ public String getCategory() {
+  return category;
+ }
+
+ public void setCategory(String category) {
+  this.category = safeTrim(category);
+ }
+
+ public String getDescription() {
+  return description;
+ }
+
+ public void setDescription(String description) {
+  this.description = safeTrim(description);
+ }
+
+ public String getLocation() {
+  return location;
+ }
+
+ public void setLocation(String location) {
+  this.location = safeTrim(location);
+ }
+
+ public String getReportDate() {
+  return reportDate;
+ }
+
+ public void setReportDate(String reportDate) {
+  this.reportDate = safeTrim(reportDate);
+ }
+
+ public String getStatus() {
+  retuurn status;
+ }
+
+ public void setStatus (String status) {
+  String cleaned = safeTrim(status);
+  if (STATUS_RESOLVED.equalsIgnoreCase(cleaned)) {
+   this.status = STATUS_RESOLVED;
+  } else {
+   this.status = STATUS_ACTIVE;
+  }
+ }
+
+ /**
+ * Checks whether this reports has already been resolved.
+ *
+ * @return true if status is Resolved 
+ */
+ public boolen isResolved() {
+  return
+   STATUS_RESOLVED.equalsIgnoreCase(this.status);
+ }
+
+ @Override
+ public String toString() {
+  return "[" + getTypeLebel() + "] " + reportId + " - " + itemName + " (" + status + ")";
+ }
+}
+ 
+ 
+
 
 
 
