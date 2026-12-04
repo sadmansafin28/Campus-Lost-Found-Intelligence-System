@@ -54,5 +54,34 @@ public class MatchResult implements Comparable<MatchResult> {
         double total = categoryScore + itemNameScore + descriptionScore + locationScore;
         this.matchPercentage = Math.round(total * 10.0) / 10.0;
     }
+    
+     public ItemReport getLostReport() {
+        return lostReport;
+    }
+
+    public ItemReport getFoundReport() {
+        return foundReport;
+    }
+
+    public double getCategoryScore() {
+        return categoryScore;
+    }
+
+    public double getItemNameScore() {
+        return itemNameScore;
+    }
+
+    public double getDescriptionScore() {
+        return descriptionScore;
+    }
+
+    public double getLocationScore() {
+        return locationScore;
+    }
+
+    public double getMatchPercentage() {
+        return matchPercentage;
+    }
+
 
     
