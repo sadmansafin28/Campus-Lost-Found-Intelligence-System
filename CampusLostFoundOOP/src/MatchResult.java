@@ -82,6 +82,23 @@ public class MatchResult implements Comparable<MatchResult> {
     public double getMatchPercentage() {
         return matchPercentage;
     }
+    
+    /**
+     * Returns formatted percentage string (e.g., "78.1%").
+     */
+    public String getFormattedPercentage() {
+        return String.format("%.1f%%", matchPercentage);
+    }
+
+    /**
+     * Returns a concise summary of how each criterion contributed to the match.
+     */
+    public String getScoreBreakdown() {
+        return String.format("Cat:%.0f | Name:%.1f | Desc:%.1f | Loc:%.0f",
+                categoryScore, itemNameScore, descriptionScore, locationScore);
+    }
+
+
 
 
     
