@@ -197,4 +197,14 @@ private String normalizeText(String text){
 
 
 
+    private boolean isPotentialMatch(MatchResult result){
+        return result.getItemNameScore() > 0 && result.getMatchPercentage() >= MATCH_THRESHOLD && isDatePossible(result.getLostReport(), result.getFoundReport());
+    }
+    // nothing can be found before we lost it
+    private boolean isDatePossible(ItemReport lost, ItemReport found){
+        String lostDate = lost.getReportDate();
+        String foundDate = found.getReportDate();
+        return lostDate.isEmpty() || foundDate.isEmpty() || foundDate.compareTo(lostDate) >= 0;
+    }
+
 }
