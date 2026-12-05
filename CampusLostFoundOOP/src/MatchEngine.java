@@ -134,5 +134,35 @@ private String normalizeText(String text){
         return (double) common / (set1.size() + set2.size() - common);
     }
 
+    public double calculateCategoryScore(String category1, String category2){
+        String c1 = normalizeText(category1);
+        String c2 = normalizeText(category2);
+        if(!c1.isEmpty() && c1.equals(c2)){
+            return MAX_CATEGORY_SCORE;
+        }
+        return 0.0;
+    }
+    public double calculateItemNameScore(String name1, String name2){
+        String n1 = applySynonyms(normalizeText(name1));
+        String n2 = applySynonyms(normalizeText(name2));
+        if(n1.isEmpty() || n2.isEmpty()){
+            return 0.0;
+        }
+        if(n1.equals(n2)){
+            return MAX_ITEM_NAME_SCORE;
+        }
+        if(isPartialPhraseMatch(n1, n2)){
+            return 30.0;
+        }
+        return calculateJaccardSimilarity(extractWords(n1, false), extractWords(n2, false)) * MAX_ITEM_NAME_SCORE;
+    }
+    public double calculateDescriptionScore(String desc1, String desc2){
+        Set<String> words1 = extractWords(applySynonyms(normalizeText(desc1)), true);
+        Set<String> words2 = extractWords(applySynonyms(normalizeText(desc2)), true);
+        return calculateJaccardSimilarity(words1, words2) * MAX_DESCRIPTION_SCORE;
+    }
+
+
+
 
 }
