@@ -136,3 +136,40 @@ public static String validateReportFields(
     private static boolean isNullOrEmpty(String text) {
         return text == null || text.trim().isEmpty();
     }
+    
+     /**
+     * Generates a unique report ID (e.g., LOST-1001 or FOUND-1001)
+     * that will never collide with existing saved reports.
+     *
+     * @param typePrefix "LOST" or "FOUND"
+     * @return Unique report ID string
+     */
+    public String generateUniqueReportId(String typePrefix) {
+        String prefix = (typePrefix == null || typePrefix.trim().isEmpty())
+                ? "REP"
+                : typePrefix.trim().toUpperCase();
+
+        int maxNumber = 1000;
+        for (int i = 0; i < reports.size(); i++) {
+            String existingId = reports.get(i).getReportId();
+            if (existingId != null && existingId.toUpperCase().startsWith(prefix + "-")) {
+                String numberPart = existingId.substring(prefix.length() + 1);
+                try {
+                    int parsed = Integer.parseInt(numberPart);
+                    if (parsed > maxNumber) {
+                        maxNumber = parsed;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Ignore non-numeric custom IDs
+                }
+            }
+        }
+
+        int nextNumber = maxNumber + 1;
+        String candidate = prefix + "-" + nextNumber;
+        while (reportIdExists(candidate)) {
+            nextNumber++;
+            candidate = prefix + "-" + nextNumber;
+        }
+        return candidate;
+    }
