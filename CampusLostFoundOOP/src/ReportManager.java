@@ -250,6 +250,38 @@ public class ReportManager {
         }
         return null;
     }
+
+    @SuppressWarnings("unchecked")
+
+    public void loadReports() {
+        File file = new File(dataFilePath);
+        if (!file.exists()) {
+            return;
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            reports = (ArrayList<ItemReport>) in.readObject();
+        } catch (IOException | ClassNotFoundException ex) {
+            lastErrorMessage = "Could not load reports: " + ex.getMessage();
+        }
+    }
+
+    public boolean saveReports() {
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(dataFilePath))) {
+            out.writeObject(reports);
+            return true;
+        } catch (IOException ex) {
+            lastErrorMessage = "Could not save reports: " + ex.getMessage();
+            return false;
+        }
+    }
+
+    public ArrayList<ItemReport> getAllReports() {
+        return new ArrayList<ItemReport>(reports);
+    }
+
+    public String getLastErrorMessage() {
+        return lastErrorMessage;
+    }
 }
 
 
