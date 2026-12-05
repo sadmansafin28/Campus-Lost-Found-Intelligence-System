@@ -62,4 +62,40 @@ public class ReportManager {
         this.lastErrorMessage = null;
         loadReports();
     }
-
+    
+    /**
+     * Validates required fields and date format before creating a report.
+     * Contact Information is optional.
+     *
+     * @return null if all fields are valid, otherwise a clear error message
+     */
+    public static String validateReportFields(String studentName, String studentId,
+                                              String itemName, String category,
+                                              String description, String location,
+                                              String dateText) {
+        if (isNullOrEmpty(studentName)) {
+            return "Student Name is required.";
+        }
+        if (isNullOrEmpty(studentId)) {
+            return "Student ID is required.";
+        }
+        if (isNullOrEmpty(itemName)) {
+            return "Item Name is required.";
+        }
+        if (isNullOrEmpty(category)) {
+            return "Category is required.";
+        }
+        if (isNullOrEmpty(description)) {
+            return "Description is required.";
+        }
+        if (isNullOrEmpty(location)) {
+            return "Location is required.";
+        }
+        if (isNullOrEmpty(dateText)) {
+            return "Date is required (use YYYY-MM-DD format).";
+        }
+        if (!isValidDate(dateText)) {
+            return "Invalid date format. Please enter a valid calendar date in YYYY-MM-DD format (e.g., 2026-12-04).";
+        }
+        return null;
+    }
