@@ -111,3 +111,28 @@ public static String validateReportFields(
 
     return null;
 }
+    /**
+     * Checks whether a date string strictly matches YYYY-MM-DD and represents a real date.
+     *
+     * @param dateText Date string to verify
+     * @return true if valid YYYY-MM-DD calendar date
+     */
+    public static boolean isValidDate(String dateText) {
+        if (isNullOrEmpty(dateText)) {
+            return false;
+        }
+        String trimmed = dateText.trim();
+        if (!trimmed.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return false;
+        }
+        try {
+            LocalDate.parse(trimmed);
+            return true;
+        } catch (DateTimeParseException ex) {
+            return false;
+        }
+    }
+
+    private static boolean isNullOrEmpty(String text) {
+        return text == null || text.trim().isEmpty();
+    }
