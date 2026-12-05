@@ -31,7 +31,7 @@ import javax.swing.table.DefaultTableModel;
 
 /**
  * Main Java Swing graphical interface for the Campus Lost and Found Intelligent System.
- *
+ * <p>
  * Uses standard Java Swing components only (JFrame, JPanel, JLabel, JTextField,
  * JTextArea, JButton, JComboBox, JTable, JScrollPane, JTabbedPane, JOptionPane,
  * BorderLayout, GridLayout, FlowLayout, DefaultTableModel).
@@ -61,9 +61,10 @@ public class CampusLostFoundGUI extends JFrame {
     private static final Font FONT_STAT_VALUE = new Font("SansSerif", Font.BOLD, 30);
 
     private static final String[] REPORT_TABLE_COLUMNS = {
-        "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
+            "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
     };
 
     private static final String[] MATCH_TABLE_COLUMNS = {
-        "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
+            "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
     };
+}

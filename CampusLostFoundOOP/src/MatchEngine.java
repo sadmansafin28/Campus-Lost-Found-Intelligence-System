@@ -41,5 +41,31 @@ public class MatchEngine {
     public MatchEngine(ReportManager reportManager) {
         this.reportManager = reportManager;
     }
+private String normalizeText(String text){
+        if(text == null){
+            return "";
+        }
+        return text.toLowerCase()
+                .replaceAll("[^\\p{L}\\p{M}\\p{N}\\s]", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
 
+    private Set<String> extractWords(String normalizedText, boolean filterStopWords){
+        Set<String> words = new HashSet<String>();
+        if (normalizedText.isEmpty()) {
+            return words;
+        }
+
+        for (String token : normalizedText.split("\\s+")) {
+            if (token.isEmpty()) {
+                continue;
+            }
+            if (filterStopWords && STOP_WORDS.contains(token)) {
+                continue;
+            }
+            words.add(token);
+        }
+        return words;
+    }
 }
