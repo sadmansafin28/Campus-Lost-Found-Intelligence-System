@@ -90,4 +90,49 @@ private String normalizeText(String text){
         }
         return result.trim();
     }
+    private boolean isSimilarWord(String first, String second){
+        if(first.equals(second)){
+            return true;
+        }
+        if(first.matches(".*\\d.*") || second.matches(".*\\d.*")){
+            return false;
+        }
+        if(first.length()<5 || second.length()<5 || Math.abs(first.length() - second.length())>1){
+            return false;
+        }
+        int i = 0;
+        while (i < first.length() && i < second.length() && first.charAt(i) == second.charAt(i)) {
+            i++;
+        }
+        String rest1 = first.substring(i);
+        String rest2 = second.substring(i);
+        if (rest1.length() > rest2.length()) {
+            return rest1.substring(1).equals(rest2);
+        }
+        if (rest2.length() > rest1.length()) {
+            return rest2.substring(1).equals(rest1);
+        }
+        return rest1.substring(1).equals(rest2.substring(1));
+    }
+
+    private double calculateJaccardSimilarity(Set<String> set1, Set<String> set2){
+        if(set1.isEmpty() || set2.isEmpty()){
+            return 0.0;
+        }
+        Set<String> remaining = new HashSet<String>(set2);
+        int common = 0;
+        for(String word : set1){
+            for(String other : remaining){
+                if(isSimilarWord(word, other)){
+                    remaining.remove(other);
+                    common++;
+                    break;
+                }
+            }
+        }
+
+        return (double) common / (set1.size() + set2.size() - common);
+    }
+
+
 }
