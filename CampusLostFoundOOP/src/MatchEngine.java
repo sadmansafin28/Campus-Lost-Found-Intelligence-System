@@ -1,7 +1,7 @@
 
 package campuslostfound;
 
-import java.util.ArrayList;
+
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -32,7 +32,12 @@ public class MatchEngine {
             {"bag", "backpack"},
             {"wallet", "purse"},
             {"earphone", "headphone", "earbuds"},
-            {"pendrive", "flashdrive"}
+            {"pendrive", "flashdrive"},
+            {"bottle", "flask"},
+            {"notebook", "khata"},
+            {"umbrella", "chata"},
+            {"key", "chabi"},
+            {"watch", "wristwatch"}
     };
 
     private ReportManager reportManager;
@@ -145,10 +150,22 @@ private String normalizeText(String text){
         }
         return 0.0;
     }
+
+    private boolean isAccessory(String name){
+        for(String word : name.split(" ")){
+            if(word.equals("charger") || word.equals("cover") || word.equals("case") || word.equals("cable")){
+                return true;
+            }
+        }
+        return false;
+    }
     public double calculateItemNameScore(String name1, String name2){
         String n1 = applySynonyms(normalizeText(name1));
         String n2 = applySynonyms(normalizeText(name2));
         if(n1.isEmpty() || n2.isEmpty()){
+            return 0.0;
+        }
+        if(isAccessory(n1) != isAccessory(n2)){
             return 0.0;
         }
         if(n1.equals(n2)){
@@ -166,15 +183,15 @@ private String normalizeText(String text){
     }
 
     public double calculateLocationScore(String loc1, String loc2){
-        String I1 = normalizeText(loc1);
-        String I2 = normalizeText(loc2);
-        if(I1.isEmpty() || I2.isEmpty()){
+        String place1 = normalizeText(loc1);
+        String place2 = normalizeText(loc2);
+        if(place1.isEmpty() || place2.isEmpty()){
             return 0.0;
         }
-        if(I1.equals(I2)){
+        if(place1.equals(place2)){
             return MAX_LOCATION_SCORE;
         }
-        if(isPartialPhraseMatch(I1, I2)){
+        if(isPartialPhraseMatch(place1, place2)){
             return 7.0;
         }
         return 0.0;
