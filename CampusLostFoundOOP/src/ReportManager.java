@@ -99,3 +99,67 @@ public class ReportManager {
         }
         return null;
     }
+    
+    /**
+     * Checks whether a date string strictly matches YYYY-MM-DD and represents a real date.
+     *
+     * @param dateText Date string to verify
+     * @return true if valid YYYY-MM-DD calendar date
+     */
+    public static boolean isValidDate(String dateText) {
+        if (isNullOrEmpty(dateText)) {
+            return false;
+        }
+        String trimmed = dateText.trim();
+        if (!trimmed.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return false;
+        }
+        try {
+            LocalDate.parse(trimmed);
+            return true;
+        } catch (DateTimeParseException ex) {
+            return false;
+        }
+    }
+
+    private static boolean isNullOrEmpty(String text) {
+        return text == null || text.trim().isEmpty();
+    }
+    
+     /**
+     * Generates a unique report ID (e.g., LOST-1001 or FOUND-1001)
+     * that will never collide with existing saved reports.
+     *
+     * @param typePrefix "LOST" or "FOUND"
+     * @return Unique report ID string
+     */
+    public String generateUniqueReportId(String typePrefix) {
+        String prefix = (typePrefix == null || typePrefix.trim().isEmpty())
+                ? "REP"
+                : typePrefix.trim().toUpperCase();
+
+        int maxNumber = 1000;
+        for (int i = 0; i < reports.size(); i++) {
+            String existingId = reports.get(i).getReportId();
+            if (existingId != null && existingId.toUpperCase().startsWith(prefix + "-")) {
+                String numberPart = existingId.substring(prefix.length() + 1);
+                try {
+                    int parsed = Integer.parseInt(numberPart);
+                    if (parsed > maxNumber) {
+                        maxNumber = parsed;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Ignore non-numeric custom IDs
+                }
+            }
+        }
+
+        int nextNumber = maxNumber + 1;
+        String candidate = prefix + "-" + nextNumber;
+        while (reportIdExists(candidate)) {
+            nextNumber++;
+            candidate = prefix + "-" + nextNumber;
+        }
+        return candidate;
+    }
+
