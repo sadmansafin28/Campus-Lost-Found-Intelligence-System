@@ -173,3 +173,61 @@ public static String validateReportFields(
         }
         return candidate;
     }
+    
+     /**
+     * Checks whether a report ID is already present in the list.
+     *
+     * @param reportId Report ID to check
+     * @return true if duplicate exists
+     */
+    public boolean reportIdExists(String reportId) {
+        return findReportById(reportId) != null;
+    }
+
+    /**
+     * Adds a new report (LostItem or FoundItem) to the system and saves automatically.
+     *
+     * @param report ItemReport object (demonstrates polymorphism)
+     * @return true if added and saved successfully, false otherwise
+     */
+    public boolean addReport(ItemReport report) {
+        this.lastErrorMessage = null;
+        if (report == null) {
+            this.lastErrorMessage = "Cannot add a null report.";
+            return false;
+        }
+
+        if (isNullOrEmpty(report.getReportId())) {
+            this.lastErrorMessage = "Report ID cannot be empty.";
+            return false;
+        }
+
+        if (reportIdExists(report.getReportId())) {
+            this.lastErrorMessage = "Duplicate Report ID detected: " + report.getReportId();
+            return false;
+        }
+
+        String validationError = validateReportFields(
+                report.getReporterName(),
+                report.getStudentId(),
+                report.getItemName(),
+                report.getCategory(),
+                report.getDescription(),
+                report.getLocation(),
+                report.getReportDate()
+        );
+        if (validationError != null) {
+            this.lastErrorMessage = validationError;
+            return false;
+        }
+
+        reports.add(report);
+        if (!saveReports()) {
+            // Roll back in-memory add if persistence fails
+            reports.remove(reports.size() - 1);
+            return false;
+        }
+        return true;
+    }
+
+    
