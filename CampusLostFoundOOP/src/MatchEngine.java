@@ -162,6 +162,20 @@ private String normalizeText(String text){
         return calculateJaccardSimilarity(words1, words2) * MAX_DESCRIPTION_SCORE;
     }
 
+    public double calculateLocationScore(String loc1, String loc2){
+        String I1 = normalizeText(loc1);
+        String I2 = normalizeText(loc2);
+        if(I1.isEmpty() || I2.isEmpty()){
+            return 0.0;
+        }
+        if(I1.equals(I2)){
+            return MAX_LOCATION_SCORE;
+        }
+        if(isPartialPhraseMatch(I1, I2)){
+            return 7.0;
+        }
+        return 0.0;
+    }
 
 
 
