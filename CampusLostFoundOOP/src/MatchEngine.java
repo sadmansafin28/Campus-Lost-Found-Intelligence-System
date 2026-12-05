@@ -178,5 +178,23 @@ private String normalizeText(String text){
     }
 
 
+    //all calculations
+    public MatchResult calculateMatch(ItemReport first, ItemReport second){
+        ItemReport lostReport = "LOST".equalsIgnoreCase(first.getTypeLabel()) ? first:second;
+        ItemReport foundReport = "FOUND".equalsIgnoreCase(first.getTypeLabel()) ? first:second;
+
+        double categoryScore = calculateCategoryScore(lostReport.getCategory(), foundReport.getCategory());
+
+        double itemNameScore = calculateItemNameScore(lostReport.getItemName(), foundReport.getItemName());
+
+        double descriptionScore = calculateDescriptionScore(lostReport.getDescription(), foundReport.getDescription());
+
+        double locationScore = calculateLocationScore(lostReport.getLocation(), foundReport.getLocation());
+
+        return new MatchResult(lostReport, foundReport, categoryScore, itemNameScore, descriptionScore, locationScore);
+
+    }
+
+
 
 }
