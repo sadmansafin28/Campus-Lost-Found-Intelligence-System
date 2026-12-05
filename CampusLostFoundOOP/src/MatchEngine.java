@@ -1,9 +1,12 @@
 
 package campuslostfound;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.Collections;
 
 public class MatchEngine {
     public static final double MATCH_THRESHOLD = 50.0;
@@ -206,5 +209,44 @@ private String normalizeText(String text){
         String foundDate = found.getReportDate();
         return lostDate.isEmpty() || foundDate.isEmpty() || foundDate.compareTo(lostDate) >= 0;
     }
+    public ArrayList<MatchResult> findMatches(ItemReport targetReport){
+        if(reportManager == null){
+            return new ArrayList<MatchResult>();
+
+        }
+        return findMatches(targetReport, reportManager.getAllReports());
+    }
+    public ArrayList<MatchResult> findMatches(ItemReport targetReport, ArrayList<ItemReport> allReports){
+        ArrayList<MatchResult> matches = new ArrayList<MatchResult>();
+        if(targetReport == null || allReports == null || targetReport.isResolved()){
+            return matches;
+        }
+
+        for(ItemReport candidate : allReports){
+            if(candidate == null || candidate.isResolved() || targetReport.getTypeLabel().equalsIgnoreCase(candidate.getTypeLabel())){
+                continue;
+            }
+
+            MatchResult result = calculateMatch(targetReport, candidate);
+            if(isPotentialMatch(result)){
+                matches.add(result);
+            }
+        }
+        Collections.sort(matches);
+        return matches;
+    }
+     public ArrayList<MatchResult> findAllMatches(ArrayList<ItemReport> allReports){
+        ArrayList<MatchResult> matches = new ArrayList<MatchResult>();
+        if(allReports == null){
+            return matches;
+        }
+        for(ItemReport report : allReports){
+            if(report != null && !report.isResolved() && "LOST".equalsIgnoreCase(report.getTypeLabel())){
+                matches.addAll(findMatches(report, allReports));
+            }
+        }
+        Collections.sort(matches);
+        return matches;
+     }
 
 }
