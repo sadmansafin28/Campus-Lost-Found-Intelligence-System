@@ -68,4 +68,26 @@ private String normalizeText(String text){
         }
         return words;
     }
+
+    private boolean isPartialPhraseMatch(String text1, String text2) {
+        return (" " + text1 + " ").contains(" " + text2 + " ")
+                || (" " + text2 + " ").contains(" " + text1 + " ");
+    }
+    private String applySynonyms(String text) {
+        String result = "";
+        String previous = "";
+        for (String word : text.split(" ")) {
+            String mainWord = word;
+            for (String[] group : SYNONYMS) {
+                if (Arrays.asList(group).contains(word)) {
+                    mainWord = group[0];
+                }
+            }
+            if (!mainWord.equals(previous)) {
+                result = result + mainWord + " ";
+            }
+            previous = mainWord;
+        }
+        return result.trim();
+    }
 }
