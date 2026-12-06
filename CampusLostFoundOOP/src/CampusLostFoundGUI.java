@@ -61,9 +61,10 @@ public class CampusLostFoundGUI extends JFrame {
     private static final Font FONT_STAT_VALUE = new Font("SansSerif", Font.BOLD, 30);
 
     private static final String[] REPORT_TABLE_COLUMNS = {
-        "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
+            "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
     };
 
     private static final String[] MATCH_TABLE_COLUMNS = {
-        "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
+            "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
     };
+}

@@ -85,7 +85,7 @@ public class FoundItem extends ItemReport {
                 + "Date Found         : " + getReportDate() + "\n"
                 + "Description        : " + getDescription() + "\n"
                 + "----------------------------------------\n"
-                + "Found By           : " + getReporterName() + "\n"
+                + "Found By           : " + getReportName() + "\n"
                 + "Student ID         : " + getStudentId() + "\n"
                 + "Finder Contact     : " + contactDisplay + "\n"
                 + "Current Custody    : " + custodyLocation;

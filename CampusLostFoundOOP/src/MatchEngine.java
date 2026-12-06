@@ -7,6 +7,9 @@ import java.util.Set;
 import java.util.ArrayList;
 import java.util.Collections;
 
+// compares a LOST and a FOUND report and gives a match score out of 100
+// category 35 + item name 40 + description 15 + location 10
+// a total of 50 or more counts as a potential match
 public class MatchEngine {
     public static final double MATCH_THRESHOLD = 50.0;
     public static final double MAX_CATEGORY_SCORE = 35.0;
@@ -48,7 +51,8 @@ public class MatchEngine {
     public MatchEngine(ReportManager reportManager) {
         this.reportManager = reportManager;
     }
-private String normalizeText(String text){
+    // makes text lowercase, removes symbols and extra spaces
+    private String normalizeText(String text){
         if(text == null){
             return "";
         }
@@ -80,6 +84,7 @@ private String normalizeText(String text){
         return (" " + text1 + " ").contains(" " + text2 + " ")
                 || (" " + text2 + " ").contains(" " + text1 + " ");
     }
+    // changes synonyms to the main word (mobile -> phone) and removes repeated words
     private String applySynonyms(String text) {
         String result = "";
         String previous = "";
@@ -97,6 +102,7 @@ private String normalizeText(String text){
         }
         return result.trim();
     }
+    // same word, or only one extra letter (phone/phones)
     private boolean isSimilarWord(String first, String second){
         if(first.equals(second)){
             return true;
@@ -119,13 +125,15 @@ private String normalizeText(String text){
         if (rest2.length() > rest1.length()) {
             return rest2.substring(1).equals(rest1);
         }
-        return rest1.substring(1).equals(rest2.substring(1));
+        // same length but different letter (black/block) = not similar
+        return false;
     }
-
+    // similarity from 0.0 to 1.0 = common words / all different words
     private double calculateJaccardSimilarity(Set<String> set1, Set<String> set2){
         if(set1.isEmpty() || set2.isEmpty()){
             return 0.0;
         }
+        // copy of set2, so each word can be matched only once
         Set<String> remaining = new HashSet<String>(set2);
         int common = 0;
         for(String word : set1){
@@ -167,6 +175,7 @@ private String normalizeText(String text){
         if(isAccessory(n1) != isAccessory(n2)){
             return 0.0;
         }
+        // exact match = 40, one name inside the other = 30, else by word similarity
         if(n1.equals(n2)){
             return MAX_ITEM_NAME_SCORE;
         }
@@ -190,6 +199,7 @@ private String normalizeText(String text){
         if(place1.equals(place2)){
             return MAX_LOCATION_SCORE;
         }
+        // same place = 10, one place inside the other = 7
         if(isPartialPhraseMatch(place1, place2)){
             return 7.0;
         }
@@ -215,7 +225,7 @@ private String normalizeText(String text){
     }
 
 
-
+    // match whenever name score > 0, total >= 50, and the date makes sense
     private boolean isPotentialMatch(MatchResult result){
         return result.getItemNameScore() > 0 && result.getMatchPercentage() >= MATCH_THRESHOLD && isDatePossible(result.getLostReport(), result.getFoundReport());
     }
@@ -223,6 +233,11 @@ private String normalizeText(String text){
     private boolean isDatePossible(ItemReport lost, ItemReport found){
         String lostDate = lost.getReportDate();
         String foundDate = found.getReportDate();
+        // if a date is missing, skips the date check
+        // date compare works only for yyyy-MM-dd format
+        if(lostDate == null || foundDate == null){
+            return true;
+        }
         return lostDate.isEmpty() || foundDate.isEmpty() || foundDate.compareTo(lostDate) >= 0;
     }
     public ArrayList<MatchResult> findMatches(ItemReport targetReport){
@@ -237,7 +252,7 @@ private String normalizeText(String text){
         if(targetReport == null || allReports == null || targetReport.isResolved()){
             return matches;
         }
-
+// skip empty, resolved, and same-type reports
         for(ItemReport candidate : allReports){
             if(candidate == null || candidate.isResolved() || targetReport.getTypeLabel().equalsIgnoreCase(candidate.getTypeLabel())){
                 continue;
@@ -251,6 +266,7 @@ private String normalizeText(String text){
         Collections.sort(matches);
         return matches;
     }
+    // finds matches for every unresolved LOST report
      public ArrayList<MatchResult> findAllMatches(ArrayList<ItemReport> allReports){
         ArrayList<MatchResult> matches = new ArrayList<MatchResult>();
         if(allReports == null){
