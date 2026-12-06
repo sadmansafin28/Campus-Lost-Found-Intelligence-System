@@ -51,9 +51,10 @@ public class MatchEngine {
     public MatchEngine(ReportManager reportManager) {
         this.reportManager = reportManager;
     }
+
     // makes text lowercase, removes symbols and extra spaces
-    private String normalizeText(String text){
-        if(text == null){
+    private String normalizeText(String text) {
+        if (text == null) {
             return "";
         }
         return text.toLowerCase()
@@ -62,7 +63,7 @@ public class MatchEngine {
                 .trim();
     }
 
-    private Set<String> extractWords(String normalizedText, boolean filterStopWords){
+    private Set<String> extractWords(String normalizedText, boolean filterStopWords) {
         Set<String> words = new HashSet<String>();
         if (normalizedText.isEmpty()) {
             return words;
@@ -84,6 +85,7 @@ public class MatchEngine {
         return (" " + text1 + " ").contains(" " + text2 + " ")
                 || (" " + text2 + " ").contains(" " + text1 + " ");
     }
+
     // changes synonyms to the main word (mobile -> phone) and removes repeated words
     private String applySynonyms(String text) {
         String result = "";
@@ -102,15 +104,16 @@ public class MatchEngine {
         }
         return result.trim();
     }
+
     // same word, or only one extra letter (phone/phones)
-    private boolean isSimilarWord(String first, String second){
-        if(first.equals(second)){
+    private boolean isSimilarWord(String first, String second) {
+        if (first.equals(second)) {
             return true;
         }
-        if(first.matches(".*\\d.*") || second.matches(".*\\d.*")){
+        if (first.matches(".*\\d.*") || second.matches(".*\\d.*")) {
             return false;
         }
-        if(first.length()<5 || second.length()<5 || Math.abs(first.length() - second.length())>1){
+        if (first.length() < 5 || second.length() < 5 || Math.abs(first.length() - second.length()) > 1) {
             return false;
         }
         int i = 0;
@@ -128,17 +131,18 @@ public class MatchEngine {
         // same length but different letter (black/block) = not similar
         return false;
     }
+
     // similarity from 0.0 to 1.0 = common words / all different words
-    private double calculateJaccardSimilarity(Set<String> set1, Set<String> set2){
-        if(set1.isEmpty() || set2.isEmpty()){
+    private double calculateJaccardSimilarity(Set<String> set1, Set<String> set2) {
+        if (set1.isEmpty() || set2.isEmpty()) {
             return 0.0;
         }
         // copy of set2, so each word can be matched only once
         Set<String> remaining = new HashSet<String>(set2);
         int common = 0;
-        for(String word : set1){
-            for(String other : remaining){
-                if(isSimilarWord(word, other)){
+        for (String word : set1) {
+            for (String other : remaining) {
+                if (isSimilarWord(word, other)) {
                     remaining.remove(other);
                     common++;
                     break;
@@ -149,58 +153,60 @@ public class MatchEngine {
         return (double) common / (set1.size() + set2.size() - common);
     }
 
-    public double calculateCategoryScore(String category1, String category2){
+    public double calculateCategoryScore(String category1, String category2) {
         String c1 = normalizeText(category1);
         String c2 = normalizeText(category2);
-        if(!c1.isEmpty() && c1.equals(c2)){
+        if (!c1.isEmpty() && c1.equals(c2)) {
             return MAX_CATEGORY_SCORE;
         }
         return 0.0;
     }
 
-    private boolean isAccessory(String name){
-        for(String word : name.split(" ")){
-            if(word.equals("charger") || word.equals("cover") || word.equals("case") || word.equals("cable")){
+    private boolean isAccessory(String name) {
+        for (String word : name.split(" ")) {
+            if (word.equals("charger") || word.equals("cover") || word.equals("case") || word.equals("cable")) {
                 return true;
             }
         }
         return false;
     }
-    public double calculateItemNameScore(String name1, String name2){
+
+    public double calculateItemNameScore(String name1, String name2) {
         String n1 = applySynonyms(normalizeText(name1));
         String n2 = applySynonyms(normalizeText(name2));
-        if(n1.isEmpty() || n2.isEmpty()){
+        if (n1.isEmpty() || n2.isEmpty()) {
             return 0.0;
         }
-        if(isAccessory(n1) != isAccessory(n2)){
+        if (isAccessory(n1) != isAccessory(n2)) {
             return 0.0;
         }
         // exact match = 40, one name inside the other = 30, else by word similarity
-        if(n1.equals(n2)){
+        if (n1.equals(n2)) {
             return MAX_ITEM_NAME_SCORE;
         }
-        if(isPartialPhraseMatch(n1, n2)){
+        if (isPartialPhraseMatch(n1, n2)) {
             return 30.0;
         }
         return calculateJaccardSimilarity(extractWords(n1, false), extractWords(n2, false)) * MAX_ITEM_NAME_SCORE;
     }
-    public double calculateDescriptionScore(String desc1, String desc2){
+
+    public double calculateDescriptionScore(String desc1, String desc2) {
         Set<String> words1 = extractWords(applySynonyms(normalizeText(desc1)), true);
         Set<String> words2 = extractWords(applySynonyms(normalizeText(desc2)), true);
         return calculateJaccardSimilarity(words1, words2) * MAX_DESCRIPTION_SCORE;
     }
 
-    public double calculateLocationScore(String loc1, String loc2){
+    public double calculateLocationScore(String loc1, String loc2) {
         String place1 = normalizeText(loc1);
         String place2 = normalizeText(loc2);
-        if(place1.isEmpty() || place2.isEmpty()){
+        if (place1.isEmpty() || place2.isEmpty()) {
             return 0.0;
         }
-        if(place1.equals(place2)){
+        if (place1.equals(place2)) {
             return MAX_LOCATION_SCORE;
         }
         // same place = 10, one place inside the other = 7
-        if(isPartialPhraseMatch(place1, place2)){
+        if (isPartialPhraseMatch(place1, place2)) {
             return 7.0;
         }
         return 0.0;
@@ -208,9 +214,9 @@ public class MatchEngine {
 
 
     //all calculations
-    public MatchResult calculateMatch(ItemReport first, ItemReport second){
-        ItemReport lostReport = "LOST".equalsIgnoreCase(first.getTypeLabel()) ? first:second;
-        ItemReport foundReport = "FOUND".equalsIgnoreCase(first.getTypeLabel()) ? first:second;
+    public MatchResult calculateMatch(ItemReport first, ItemReport second) {
+        ItemReport lostReport = "LOST".equalsIgnoreCase(first.getTypeLabel()) ? first : second;
+        ItemReport foundReport = "FOUND".equalsIgnoreCase(first.getTypeLabel()) ? first : second;
 
         double categoryScore = calculateCategoryScore(lostReport.getCategory(), foundReport.getCategory());
 
@@ -226,60 +232,64 @@ public class MatchEngine {
 
 
     // match whenever name score > 0, total >= 50, and the date makes sense
-    private boolean isPotentialMatch(MatchResult result){
+    private boolean isPotentialMatch(MatchResult result) {
         return result.getItemNameScore() > 0 && result.getMatchPercentage() >= MATCH_THRESHOLD && isDatePossible(result.getLostReport(), result.getFoundReport());
     }
+
     // nothing can be found before we lost it
-    private boolean isDatePossible(ItemReport lost, ItemReport found){
+    private boolean isDatePossible(ItemReport lost, ItemReport found) {
         String lostDate = lost.getReportDate();
         String foundDate = found.getReportDate();
         // if a date is missing, skips the date check
         // date compare works only for yyyy-MM-dd format
-        if(lostDate == null || foundDate == null){
+        if (lostDate == null || foundDate == null) {
             return true;
         }
         return lostDate.isEmpty() || foundDate.isEmpty() || foundDate.compareTo(lostDate) >= 0;
     }
-    public ArrayList<MatchResult> findMatches(ItemReport targetReport){
-        if(reportManager == null){
+
+    public ArrayList<MatchResult> findMatches(ItemReport targetReport) {
+        if (reportManager == null) {
             return new ArrayList<MatchResult>();
 
         }
         return findMatches(targetReport, reportManager.getAllReports());
     }
-    public ArrayList<MatchResult> findMatches(ItemReport targetReport, ArrayList<ItemReport> allReports){
+
+    public ArrayList<MatchResult> findMatches(ItemReport targetReport, ArrayList<ItemReport> allReports) {
         ArrayList<MatchResult> matches = new ArrayList<MatchResult>();
-        if(targetReport == null || allReports == null || targetReport.isResolved()){
+        if (targetReport == null || allReports == null || targetReport.isResolved()) {
             return matches;
         }
 // skip empty, resolved, and same-type reports
-        for(ItemReport candidate : allReports){
-            if(candidate == null || candidate.isResolved() || targetReport.getTypeLabel().equalsIgnoreCase(candidate.getTypeLabel())){
+        for (ItemReport candidate : allReports) {
+            if (candidate == null || candidate.isResolved() || targetReport.getTypeLabel().equalsIgnoreCase(candidate.getTypeLabel())) {
                 continue;
             }
 
             MatchResult result = calculateMatch(targetReport, candidate);
-            if(isPotentialMatch(result)){
+            if (isPotentialMatch(result)) {
                 matches.add(result);
             }
         }
         Collections.sort(matches);
         return matches;
     }
+
     // finds matches for every unresolved LOST report
-     public ArrayList<MatchResult> findAllMatches(ArrayList<ItemReport> allReports){
+    public ArrayList<MatchResult> findAllMatches(ArrayList<ItemReport> allReports) {
         ArrayList<MatchResult> matches = new ArrayList<MatchResult>();
-        if(allReports == null){
+        if (allReports == null) {
             return matches;
         }
-        for(ItemReport report : allReports){
-            if(report != null && !report.isResolved() && "LOST".equalsIgnoreCase(report.getTypeLabel())){
+        for (ItemReport report : allReports) {
+            if (report != null && !report.isResolved() && "LOST".equalsIgnoreCase(report.getTypeLabel())) {
                 matches.addAll(findMatches(report, allReports));
             }
         }
         Collections.sort(matches);
         return matches;
-     }
+    }
 
 }
 
