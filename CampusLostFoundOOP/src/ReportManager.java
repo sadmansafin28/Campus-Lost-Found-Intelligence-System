@@ -285,6 +285,74 @@ public class ReportManager {
     public ArrayList<ItemReport> getAllReports() {
         return new ArrayList<ItemReport>(reports);
     }
+
+
+    // search by keyword only
+    public ArrayList<ItemReport> searchReports(String keyword) {
+        return searchReports(keyword, "All", "All");
+    }
+
+    // search by keyword and category
+    public ArrayList<ItemReport> searchReports(String keyword, String category) {
+        return searchReports(keyword, category, "All");
+    }
+
+    // search by keyword, category and filter ("All", "Lost", "Found", "Active", "Resolved")
+    public ArrayList<ItemReport> searchReports(String keyword, String category, String filterOption) {
+        ArrayList<ItemReport> results = new ArrayList<ItemReport>();
+        String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
+        String cleanCategory = (category == null) ? "All" : category.trim();
+        String cleanFilter = (filterOption == null) ? "All" : filterOption.trim();
+
+        for (int i = 0; i < reports.size(); i++) {
+            ItemReport report = reports.get(i);
+
+            if (!matchesFilterOption(report, cleanFilter)) {
+                continue;
+            }
+
+            if (!cleanCategory.isEmpty()
+                    && !"All".equalsIgnoreCase(cleanCategory)
+                    && !"All Categories".equalsIgnoreCase(cleanCategory)
+                    && !report.getCategory().equalsIgnoreCase(cleanCategory)) {
+                continue;
+            }
+
+            if (cleanKeyword.isEmpty() || matchesKeyword(report, cleanKeyword)) {
+                results.add(report);
+            }
+        }
+        return results;
+    }
+
+    // true if keyword is inside name, category, description, location or id
+    private boolean matchesKeyword(ItemReport report, String lowerKeyword) {
+        return report.getItemName().toLowerCase().contains(lowerKeyword)
+                || report.getCategory().toLowerCase().contains(lowerKeyword)
+                || report.getDescription().toLowerCase().contains(lowerKeyword)
+                || report.getLocation().toLowerCase().contains(lowerKeyword)
+                || report.getReportId().toLowerCase().contains(lowerKeyword);
+    }
+
+    // checks type (Lost/Found) or status (Active/Resolved) filter
+    private boolean matchesFilterOption(ItemReport report, String filterOption) {
+        if ("All".equalsIgnoreCase(filterOption) || filterOption.isEmpty()) {
+            return true;
+        }
+        if ("Lost".equalsIgnoreCase(filterOption)) {
+            return "LOST".equalsIgnoreCase(report.getTypeLabel());
+        }
+        if ("Found".equalsIgnoreCase(filterOption)) {
+            return "FOUND".equalsIgnoreCase(report.getTypeLabel());
+        }
+        if ("Active".equalsIgnoreCase(filterOption)) {
+            return ItemReport.STATUS_ACTIVE.equalsIgnoreCase(report.getStatus());
+        }
+        if ("Resolved".equalsIgnoreCase(filterOption)) {
+            return ItemReport.STATUS_RESOLVED.equalsIgnoreCase(report.getStatus());
+        }
+        return true;
+    }
     // adds sample lost/found reports for demo, skips ones already present
     public int loadSampleDemoData() {
         int addedCount = 0;
