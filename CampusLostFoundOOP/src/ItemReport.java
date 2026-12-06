@@ -1,4 +1,6 @@
-package java.io.Serializable;
+package campuslostfound;
+
+import java.io.Serializable;
 
 /**
 * Abstract base class representing a lost or found item report.
@@ -16,7 +18,7 @@ public abstract class ItemReport implements Serializable {
 
 
    private String reportId;
-  private String reporterName;
+  private String reportName;
   private String studentId;
   private String contactInfo;
   private String itemName;
@@ -117,7 +119,7 @@ public abstract String getDetailsText();
   return reportName;
  }
 
- public voiid setReportName(String reportName) {
+ public void setReportName(String reportName) {
   this.reportName = safeTrim(reportName);
  }
 
@@ -133,10 +135,10 @@ public abstract String getDetailsText();
   return contactInfo;
  }
  public void setContactInfo(String contactInfo) {
-  this.conactInfo = safeTrim(contactInfo);
+  this.contactInfo = safeTrim(contactInfo);
  }
 
- public string getItemName() {
+ public String getItemName() {
   return itemName;
  }
 
@@ -177,7 +179,7 @@ public abstract String getDetailsText();
  }
 
  public String getStatus() {
-  retuurn status;
+  return status;
  }
 
  public void setStatus (String status) {
@@ -194,14 +196,14 @@ public abstract String getDetailsText();
  *
  * @return true if status is Resolved 
  */
- public boolen isResolved() {
+ public boolean isResolved() {
   return
    STATUS_RESOLVED.equalsIgnoreCase(this.status);
  }
 
  @Override
  public String toString() {
-  return "[" + getTypeLebel() + "] " + reportId + " - " + itemName + " (" + status + ")";
+  return "[" + getTypeLabel() + "] " + reportId + " - " + itemName + " (" + status + ")";
  }
 }
  

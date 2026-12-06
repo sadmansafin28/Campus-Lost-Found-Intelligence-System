@@ -251,6 +251,40 @@ public class ReportManager {
         return null;
     }
 
+    // changes a report's status (Active/Resolved) and saves it
+    public boolean updateStatus(String reportId, String newStatus) {
+        this.lastErrorMessage = null;
+        if (isNullOrEmpty(reportId)) {
+            this.lastErrorMessage = "Please select a valid report ID.";
+            return false;
+        }
+
+        if (isNullOrEmpty(newStatus)
+                || (!ItemReport.STATUS_ACTIVE.equalsIgnoreCase(newStatus.trim())
+                && !ItemReport.STATUS_RESOLVED.equalsIgnoreCase(newStatus.trim()))) {
+            this.lastErrorMessage = "Invalid status. Status must be Active or Resolved.";
+            return false;
+        }
+
+        ItemReport target = findReportById(reportId);
+        if (target == null) {
+            this.lastErrorMessage = "Report not found: " + reportId;
+            return false;
+        }
+
+        String previousStatus = target.getStatus();
+        target.setStatus(newStatus);
+        if (!saveReports()) {
+            target.setStatus(previousStatus);
+            return false;
+        }
+        return true;
+    }
+
+    // returns a copy of all reports
+    public ArrayList<ItemReport> getAllReports() {
+        return new ArrayList<ItemReport>(reports);
+    }
     // adds sample lost/found reports for demo, skips ones already present
     public int loadSampleDemoData() {
         int addedCount = 0;
