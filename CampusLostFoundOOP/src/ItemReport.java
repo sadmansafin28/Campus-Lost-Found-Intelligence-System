@@ -110,7 +110,7 @@ public abstract String getDetailsText();
       return reportId;
      }
 
- public void set ReportId(String reportId) {
+ public void setReportId(String reportId) {
   this.reportId = safeTrim(reportId);
  }
  public String getReportName() {
@@ -118,7 +118,7 @@ public abstract String getDetailsText();
  }
 
  public voiid setReportName(String reportName) {
-  this.reportName m= safeTrim(reportName);
+  this.reportName = safeTrim(reportName);
  }
 
  public String getStudentId() {

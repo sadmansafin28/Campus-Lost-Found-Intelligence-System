@@ -13,7 +13,7 @@ import java.util.ArrayList;
 /**
  * Manages all lost and found item reports, searching, status updates,
  * statistics, and local file persistence using Java Serialization.
- *
+ * <p>
  * Demonstrates:
  * - Polymorphism: Stores both LostItem and FoundItem objects in ArrayList<ItemReport>.
  * - Method Overloading: Multiple searchReports(...) methods with different parameters.
@@ -25,17 +25,17 @@ public class ReportManager {
     public static final String DEFAULT_DATA_FILE = "campus_lost_found.dat";
 
     public static final String[] ITEM_CATEGORIES = {
-        "Electronics",
-        "Mobile Phones",
-        "Wallets",
-        "Bags",
-        "Books",
-        "Documents",
-        "Keys",
-        "Accessories",
-        "Other"
+            "Electronics",
+            "Mobile Phones",
+            "Wallets",
+            "Bags",
+            "Books",
+            "Documents",
+            "Keys",
+            "Accessories",
+            "Other"
     };
-    
+
     private ArrayList<ItemReport> reports;
     private String dataFilePath;
     private String lastErrorMessage;
@@ -62,55 +62,56 @@ public class ReportManager {
         this.lastErrorMessage = null;
         loadReports();
     }
-    
-/**
- * Validates required fields and date format before creating a report.
- * Contact Information is optional.
- *
- * @return null if all fields are valid, otherwise a clear error message
- */
-public static String validateReportFields(
-        String studentName,
-        String studentId,
-        String itemName,
-        String category,
-        String description,
-        String location,
-        String dateText) {
-    if (isNullOrEmpty(studentName)) {
-        return "Student Name is required.";
+
+    /**
+     * Validates required fields and date format before creating a report.
+     * Contact Information is optional.
+     *
+     * @return null if all fields are valid, otherwise a clear error message
+     */
+    public static String validateReportFields(
+            String studentName,
+            String studentId,
+            String itemName,
+            String category,
+            String description,
+            String location,
+            String dateText) {
+        if (isNullOrEmpty(studentName)) {
+            return "Student Name is required.";
+        }
+
+        if (isNullOrEmpty(studentId)) {
+            return "Student ID is required.";
+        }
+
+        if (isNullOrEmpty(itemName)) {
+            return "Item Name is required.";
+        }
+
+        if (isNullOrEmpty(category)) {
+            return "Category is required.";
+        }
+
+        if (isNullOrEmpty(description)) {
+            return "Description is required.";
+        }
+
+        if (isNullOrEmpty(location)) {
+            return "Location is required.";
+        }
+
+        if (isNullOrEmpty(dateText)) {
+            return "Date is required (use YYYY-MM-DD format).";
+        }
+
+        if (!isValidDate(dateText)) {
+            return "Invalid date format. Please enter a valid calendar date in YYYY-MM-DD format (e.g., 2026-12-04).";
+        }
+
+        return null;
     }
 
-    if (isNullOrEmpty(studentId)) {
-        return "Student ID is required.";
-    }
-
-    if (isNullOrEmpty(itemName)) {
-        return "Item Name is required.";
-    }
-
-    if (isNullOrEmpty(category)) {
-        return "Category is required.";
-    }
-
-    if (isNullOrEmpty(description)) {
-        return "Description is required.";
-    }
-
-    if (isNullOrEmpty(location)) {
-        return "Location is required.";
-    }
-
-    if (isNullOrEmpty(dateText)) {
-        return "Date is required (use YYYY-MM-DD format).";
-    }
-
-    if (!isValidDate(dateText)) {
-        return "Invalid date format. Please enter a valid calendar date in YYYY-MM-DD format (e.g., 2026-12-04).";
-    }
-
-    return null;
-}
     /**
      * Checks whether a date string strictly matches YYYY-MM-DD and represents a real date.
      *
@@ -136,8 +137,8 @@ public static String validateReportFields(
     private static boolean isNullOrEmpty(String text) {
         return text == null || text.trim().isEmpty();
     }
-    
-     /**
+
+    /**
      * Generates a unique report ID (e.g., LOST-1001 or FOUND-1001)
      * that will never collide with existing saved reports.
      *
@@ -173,8 +174,8 @@ public static String validateReportFields(
         }
         return candidate;
     }
-    
-     /**
+
+    /**
      * Checks whether a report ID is already present in the list.
      *
      * @param reportId Report ID to check
@@ -229,7 +230,7 @@ public static String validateReportFields(
         }
         return true;
     }
-    
+
     /**
      * Finds a report by its unique ID (case-insensitive).
      *
@@ -249,6 +250,89 @@ public static String validateReportFields(
         }
         return null;
     }
+
+    // adds sample lost/found reports for demo, skips ones already present
+    public int loadSampleDemoData() {
+        int addedCount = 0;
+
+        if (addSampleIfNotPresent("LOST", "Ayesha Rahman", "STU-2024-014",
+                "ayesha.r@university.edu | 01711-000111",
+                "Samsung Phone", "Electronics",
+                "Black Samsung smartphone with a blue cover.",
+                "University Library", "2026-12-01")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("FOUND", "Rafiq Hasan", "STU-2023-088",
+                "rafiq.h@university.edu | 01812-222333",
+                "Samsung Mobile Phone", "Electronics",
+                "Black phone with a blue back cover.",
+                "University Library", "2026-12-02")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("LOST", "Nadia Karim", "STU-2025-042",
+                "nadia.k@university.edu",
+                "Black Leather Wallet", "Wallets",
+                "Brown and black leather wallet containing student ID card and library card.",
+                "Main Cafeteria", "2026-12-02")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("FOUND", "Tariq Ahmed", "STU-2024-119",
+                "tariq.a@university.edu",
+                "Leather Wallet", "Wallets",
+                "Black leather wallet with a student ID card inside.",
+                "Cafeteria", "2026-12-03")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("LOST", "Sadia Islam", "STU-2025-105",
+                "sadia.i@university.edu",
+                "Silver Hostel Keys", "Keys",
+                "Bunch of three silver keys with a red plastic keychain.",
+                "Science Building Room 302", "2026-12-03")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("FOUND", "Imran Chowdhury", "STU-2022-055",
+                "imran.c@university.edu",
+                "Blue Sports Water Bottle", "Accessories",
+                "Insulated blue stainless steel bottle left near the basketball court.",
+                "Sports Complex", "2026-12-03")) {
+            addedCount++;
+        }
+
+        return addedCount;
+    }
+
+    // adds one sample report only if the same one is not already saved
+    private boolean addSampleIfNotPresent(String type, String reporterName, String studentId,
+                                          String contactInfo, String itemName, String category,
+                                          String description, String location, String reportDate) {
+        for (int i = 0; i < reports.size(); i++) {
+            ItemReport existing = reports.get(i);
+            if (existing.getTypeLabel().equalsIgnoreCase(type)
+                    && existing.getReporterName().equalsIgnoreCase(reporterName)
+                    && existing.getItemName().equalsIgnoreCase(itemName)
+                    && existing.getReportDate().equals(reportDate)) {
+                return false;
+            }
+        }
+
+        String id = generateUniqueReportId(type);
+        ItemReport sample = "LOST".equalsIgnoreCase(type)
+                ? new LostItem(id, reporterName, studentId, contactInfo,
+                itemName, category, description, location, reportDate)
+                : new FoundItem(id, reporterName, studentId, contactInfo,
+                itemName, category, description, location, reportDate);
+        return addReport(sample);
+    }
+
+    public String getDataFilePath() {
+        return dataFilePath;
+    }
+
+    public String getLastErrorMessage() {
+        return lastErrorMessage;
+    }
+}
+
 
 
     
