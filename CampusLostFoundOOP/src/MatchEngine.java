@@ -8,6 +8,9 @@ import java.util.Set;
 import java.util.ArrayList;
 import java.util.Collections;
 
+// threshold is minimum total score
+// and max score also counts by category,itemname, description,location
+// and compares found and lost report and gives a matching score
 public class MatchEngine {
     public static final double MATCH_THRESHOLD = 50.0;
     public static final double MAX_CATEGORY_SCORE = 35.0;
@@ -120,13 +123,14 @@ private String normalizeText(String text){
         if (rest2.length() > rest1.length()) {
             return rest2.substring(1).equals(rest1);
         }
-        return rest1.substring(1).equals(rest2.substring(1));
+        return false;
     }
-
+    // similarity from 0.0 to 1.0 = common words / all different words
     private double calculateJaccardSimilarity(Set<String> set1, Set<String> set2){
         if(set1.isEmpty() || set2.isEmpty()){
             return 0.0;
         }
+        // copy of set2, so each word can be matched only once
         Set<String> remaining = new HashSet<String>(set2);
         int common = 0;
         for(String word : set1){
@@ -168,6 +172,7 @@ private String normalizeText(String text){
         if(isAccessory(n1) != isAccessory(n2)){
             return 0.0;
         }
+        // exact matches = 40 and one name inside other gets partial 30 and else by word similarity
         if(n1.equals(n2)){
             return MAX_ITEM_NAME_SCORE;
         }
@@ -216,7 +221,7 @@ private String normalizeText(String text){
     }
 
 
-
+     // matching when name score > 0, total >= 50, and the date makes sense
     private boolean isPotentialMatch(MatchResult result){
         return result.getItemNameScore() > 0 && result.getMatchPercentage() >= MATCH_THRESHOLD && isDatePossible(result.getLostReport(), result.getFoundReport());
     }
@@ -224,6 +229,9 @@ private String normalizeText(String text){
     private boolean isDatePossible(ItemReport lost, ItemReport found){
         String lostDate = lost.getReportDate();
         String foundDate = found.getReportDate();
+        if(lostDate == null || foundDate == null){
+            return true;
+        }
         return lostDate.isEmpty() || foundDate.isEmpty() || foundDate.compareTo(lostDate) >= 0;
     }
     public ArrayList<MatchResult> findMatches(ItemReport targetReport){
@@ -238,7 +246,7 @@ private String normalizeText(String text){
         if(targetReport == null || allReports == null || targetReport.isResolved()){
             return matches;
         }
-
+        //for empty,solved,same-type report just skips
         for(ItemReport candidate : allReports){
             if(candidate == null || candidate.isResolved() || targetReport.getTypeLabel().equalsIgnoreCase(candidate.getTypeLabel())){
                 continue;
