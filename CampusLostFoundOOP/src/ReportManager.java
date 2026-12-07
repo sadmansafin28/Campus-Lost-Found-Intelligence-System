@@ -39,26 +39,24 @@ public class ReportManager {
     private String lastErrorMessage;
 
 
-    /**
-     * Default constructor using the default storage file "campus_lost_found.dat".
-     * Uses constructor chaining with this(...).
-     */
+ 
+    // Default constructor
     public ReportManager() {
         this(DEFAULT_DATA_FILE);
     }
 
-    /**
-     * Parameterized constructor allowing a custom file path (useful for testing).
-     * Automatically loads saved reports when initialized.
-     *
-     * @param dataFilePath Path to the serialized data file
-     */
+    // Parameterized constructor
     public ReportManager(String dataFilePath) {
-        this.reports = new ArrayList<ItemReport>();
-        this.dataFilePath = (dataFilePath == null || dataFilePath.trim().isEmpty())
+
+        this.reports = new ArrayList<>();
+
+        this.dataFilePath =
+                (dataFilePath == null || dataFilePath.trim().isEmpty())
                 ? DEFAULT_DATA_FILE
                 : dataFilePath.trim();
+
         this.lastErrorMessage = null;
+
         loadReports();
     }
 
