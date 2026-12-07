@@ -460,6 +460,39 @@ public class ReportManager {
             return false;
         }
     }
+    
+    /**
+     * Loads reports from the local binary data file.
+     * Handles missing files safely without crashing and reports corrupted files clearly.
+     *
+     * @return true if loaded cleanly or no file exists yet; false if the file is corrupted/unreadable
+     */
+    @SuppressWarnings("unchecked")
+        public boolean loadReports() {
+        this.lastErrorMessage = null;
+        File file = new File(dataFilePath);
+
+        if (!file.exists()) {
+            this.reports = new ArrayList<ItemReport>();
+            return true;
+        }
+
+        if (file.length() == 0) {
+            this.reports = new ArrayList<ItemReport>();
+            this.lastErrorMessage = "The data file '" + dataFilePath
+                    + "' is empty or corrupted. Starting with an empty report list.";
+            return false;
+        }
+
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            Object loadedObj = in.readObject();
+            if (!(loadedObj instanceof ArrayList<?>)) {
+                this.reports = new ArrayList<ItemReport>();
+                this.lastErrorMessage = "Invalid data format in '" + dataFilePath
+                        + "'. Starting with an empty report list.";
+                return false;
+            }
+
 
 
 
