@@ -567,6 +567,27 @@ public class ReportManager {
 
         return addedCount;
     }
+     private boolean addSampleIfNotPresent(String type, String reporterName, String studentId,
+                                          String contactInfo, String itemName, String category,
+                                          String description, String location, String reportDate) {
+        for (int i = 0; i < reports.size(); i++) {
+            ItemReport existing = reports.get(i);
+            if (existing.getTypeLabel().equalsIgnoreCase(type)
+                    && existing.getReporterName().equalsIgnoreCase(reporterName)
+                    && existing.getItemName().equalsIgnoreCase(itemName)
+                    && existing.getReportDate().equals(reportDate)) {
+                return false;
+            }
+        }
+
+        String id = generateUniqueReportId(type);
+        ItemReport sample = "LOST".equalsIgnoreCase(type)
+                ? new LostItem(id, reporterName, studentId, contactInfo,
+                        itemName, category, description, location, reportDate)
+                : new FoundItem(id, reporterName, studentId, contactInfo,
+                        itemName, category, description, location, reportDate);
+        return addReport(sample);
+    }
 
 
 
