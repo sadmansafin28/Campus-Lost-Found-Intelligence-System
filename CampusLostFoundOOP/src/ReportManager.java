@@ -10,9 +10,14 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 /**
- * Manages lost and found item reports.
- * Handles validation, searching, status updates,
- * statistics, and file persistence.
+ * Manages all lost and found item reports, searching, status updates,
+ * statistics, and local file persistence using Java Serialization.
+ * <p>
+ * Demonstrates:
+ * - Polymorphism: Stores both LostItem and FoundItem objects in ArrayList<ItemReport>.
+ * - Method Overloading: Multiple searchReports(...) methods with different parameters.
+ * - Parameterized Methods: addReport, updateStatus, searchReports, findReportById.
+ * - Encapsulation: Private reports list accessed only through public methods.
  */
 public class ReportManager {
 
@@ -22,18 +27,17 @@ public class ReportManager {
 
     // Available item categories
     public static final String[] ITEM_CATEGORIES = {
-        "Electronics",
-        "Mobile Phones",
-        "Wallets",
-        "Bags",
-        "Books",
-        "Documents",
-        "Keys",
-        "Accessories",
-        "Other"
+            "Electronics",
+            "Mobile Phones",
+            "Wallets",
+            "Bags",
+            "Books",
+            "Documents",
+            "Keys",
+            "Accessories",
+            "Other"
     };
 
-  // Private instance variables
     private ArrayList<ItemReport> reports;
     private String dataFilePath;
     private String lastErrorMessage;
@@ -59,9 +63,12 @@ public class ReportManager {
 
         loadReports();
     }
-   /**
-     * Validates all required report fields.
-     * Contact information is optional.
+
+    /**
+     * Validates required fields and date format before creating a report.
+     * Contact Information is optional.
+     *
+     * @return null if all fields are valid, otherwise a clear error message
      */
     public static String validateReportFields(
             String studentName,
@@ -71,7 +78,6 @@ public class ReportManager {
             String description,
             String location,
             String dateText) {
-
         if (isNullOrEmpty(studentName)) {
             return "Student Name is required.";
         }
@@ -97,17 +103,21 @@ public class ReportManager {
         }
 
         if (isNullOrEmpty(dateText)) {
-            return "Date is required (YYYY-MM-DD).";
+            return "Date is required (use YYYY-MM-DD format).";
         }
 
         if (!isValidDate(dateText)) {
-            return "Invalid date. Use YYYY-MM-DD format.";
+            return "Invalid date format. Please enter a valid calendar date in YYYY-MM-DD format (e.g., 2026-12-04).";
         }
 
         return null;
     }
-     /**
-     * Checks whether the provided date is valid.
+
+    /**
+     * Checks whether a date string strictly matches YYYY-MM-DD and represents a real date.
+     *
+     * @param dateText Date string to verify
+     * @return true if valid YYYY-MM-DD calendar date
      */
     public static boolean isValidDate(String dateText) {
 
@@ -138,8 +148,11 @@ public class ReportManager {
     }
 
     /**
-     * Generates a unique report ID.
-     * Example: LOST-1001 or FOUND-1001.
+     * Generates a unique report ID (e.g., LOST-1001 or FOUND-1001)
+     * that will never collide with existing saved reports.
+     *
+     * @param typePrefix "LOST" or "FOUND"
+     * @return Unique report ID string
      */
     public String generateUniqueReportId(String typePrefix) {
 
@@ -180,8 +193,12 @@ public class ReportManager {
 
         return candidate;
     }
-      /**
-     * Checks whether a report ID already exists.
+
+    /**
+     * Checks whether a report ID is already present in the list.
+     *
+     * @param reportId Report ID to check
+     * @return true if duplicate exists
      */
     public boolean reportIdExists(String reportId) {
 
@@ -236,9 +253,11 @@ public class ReportManager {
         return true;
     }
 
-   /**
-     * Finds a report using its unique ID.
-     * Search is case-insensitive.
+    /**
+     * Finds a report by its unique ID (case-insensitive).
+     *
+     * @param reportId Report ID to look up
+     * @return Matching ItemReport or null if not found
      */
     public ItemReport findReportById(String reportId) {
 
@@ -260,14 +279,7 @@ public class ReportManager {
         return null;
     }
 
-    /**
-     * Updates the status of an existing report ("Active" or "Resolved")
-     * and saves the change automatically.
-     *
-     * @param reportId  ID of the report to update
-     * @param newStatus New status ("Active" or "Resolved")
-     * @return true if found, updated, and saved successfully
-     */
+    // changes a report's status (Active/Resolved) and saves it
     public boolean updateStatus(String reportId, String newStatus) {
         this.lastErrorMessage = null;
         if (isNullOrEmpty(reportId)) {
@@ -296,54 +308,24 @@ public class ReportManager {
         }
         return true;
     }
-    
-    /**
-     * Returns a defensive copy of all stored reports.
-     *
-     * @return ArrayList of all ItemReport objects
-     */
+
+    // returns a copy of all reports
     public ArrayList<ItemReport> getAllReports() {
         return new ArrayList<ItemReport>(reports);
     }
 
-    // =========================================================================
-    // OVERLOADED SEARCH METHODS (Demonstrates Method Overloading)
-    // =========================================================================
 
-    /**
-     * Overloaded Search Method 1:
-     * Searches reports case-insensitively by keyword across item name,
-     * category, description, location, and report ID.
-     *
-     * @param keyword Text to search for (empty returns all reports)
-     * @return Matching reports
-     */
+    // search by keyword only
     public ArrayList<ItemReport> searchReports(String keyword) {
         return searchReports(keyword, "All", "All");
     }
 
-    /**
-     * Overloaded Search Method 2:
-     * Searches reports using both a keyword and a specific item category.
-     *
-     * @param keyword  Text to search for
-     * @param category Category filter ("All" or empty matches any category)
-     * @return Matching reports
-     */
+    // search by keyword and category
     public ArrayList<ItemReport> searchReports(String keyword, String category) {
         return searchReports(keyword, category, "All");
     }
 
-    /**
-     * Overloaded Search Method 3:
-     * Searches reports by keyword, category, and status/type filter
-     * ("All", "Lost", "Found", "Active", or "Resolved").
-     *
-     * @param keyword      Text to search for
-     * @param category     Category filter
-     * @param filterOption Filter option ("All", "Lost", "Found", "Active", "Resolved")
-     * @return Matching reports
-     */
+    // search by keyword, category and filter ("All", "Lost", "Found", "Active", "Resolved")
     public ArrayList<ItemReport> searchReports(String keyword, String category, String filterOption) {
         ArrayList<ItemReport> results = new ArrayList<ItemReport>();
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
@@ -370,7 +352,8 @@ public class ReportManager {
         }
         return results;
     }
-    
+
+    // true if keyword is inside name, category, description, location or id
     private boolean matchesKeyword(ItemReport report, String lowerKeyword) {
         return report.getItemName().toLowerCase().contains(lowerKeyword)
                 || report.getCategory().toLowerCase().contains(lowerKeyword)
@@ -378,7 +361,8 @@ public class ReportManager {
                 || report.getLocation().toLowerCase().contains(lowerKeyword)
                 || report.getReportId().toLowerCase().contains(lowerKeyword);
     }
-    
+
+    // checks type (Lost/Found) or status (Active/Resolved) filter
     private boolean matchesFilterOption(ItemReport report, String filterOption) {
         if ("All".equalsIgnoreCase(filterOption) || filterOption.isEmpty()) {
             return true;
@@ -397,11 +381,8 @@ public class ReportManager {
         }
         return true;
     }
-    
-    // =========================================================================
-    // DASHBOARD SUMMARY COUNTS
-    // =========================================================================
 
+    // dashboard counts
     public int getTotalReportsCount() {
         return reports.size();
     }
@@ -409,7 +390,6 @@ public class ReportManager {
     public int getLostReportsCount() {
         int count = 0;
         for (int i = 0; i < reports.size(); i++) {
-            // Runtime polymorphism: getTypeLabel() resolves to LostItem or FoundItem
             if ("LOST".equalsIgnoreCase(reports.get(i).getTypeLabel())) {
                 count++;
             }
@@ -426,7 +406,8 @@ public class ReportManager {
         }
         return count;
     }
-      public int getResolvedReportsCount() {
+
+    public int getResolvedReportsCount() {
         int count = 0;
         for (int i = 0; i < reports.size(); i++) {
             if (reports.get(i).isResolved()) {
@@ -435,16 +416,8 @@ public class ReportManager {
         }
         return count;
     }
-    
-    // =========================================================================
-    // LOCAL FILE PERSISTENCE (JAVA SERIALIZATION)
-    // =========================================================================
 
-    /**
-     * Saves the ArrayList of reports to the local binary data file.
-     *
-     * @return true if saved successfully
-     */
+    // saves all reports to the data file
     public boolean saveReports() {
         File file = new File(dataFilePath);
         File parent = file.getParentFile();
@@ -460,65 +433,7 @@ public class ReportManager {
             return false;
         }
     }
-    
-    /**
-     * Loads reports from the local binary data file.
-     * Handles missing files safely without crashing and reports corrupted files clearly.
-     *
-     * @return true if loaded cleanly or no file exists yet; false if the file is corrupted/unreadable
-     */
-    @SuppressWarnings("unchecked")
-        public boolean loadReports() {
-        this.lastErrorMessage = null;
-        File file = new File(dataFilePath);
-
-        if (!file.exists()) {
-            this.reports = new ArrayList<ItemReport>();
-            return true;
-        }
-
-        if (file.length() == 0) {
-            this.reports = new ArrayList<ItemReport>();
-            this.lastErrorMessage = "The data file '" + dataFilePath
-                    + "' is empty or corrupted. Starting with an empty report list.";
-            return false;
-        }
-
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
-            Object loadedObj = in.readObject();
-            if (!(loadedObj instanceof ArrayList<?>)) {
-                this.reports = new ArrayList<ItemReport>();
-                this.lastErrorMessage = "Invalid data format in '" + dataFilePath
-                        + "'. Starting with an empty report list.";
-                return false;
-            }
-           ArrayList<?> rawList = (ArrayList<?>) loadedObj;
-            ArrayList<ItemReport> validatedList = new ArrayList<ItemReport>();
-            for (int i = 0; i < rawList.size(); i++) {
-                Object element = rawList.get(i);
-                if (element instanceof ItemReport) {
-                    validatedList.add((ItemReport) element);
-                } else {
-                    throw new ClassCastException("Unexpected object found inside saved report list.");
-                }
-            }
-
-            this.reports = validatedList;
-            return true;
-        } catch (IOException | ClassNotFoundException | ClassCastException ex) {
-            this.reports = new ArrayList<ItemReport>();
-            this.lastErrorMessage = "Could not load saved reports from '" + dataFilePath
-                    + "' (file may be corrupted): " + ex.getMessage();
-            return false;
-        }
-    }
-    
-    /**
-     * Adds sample Lost and Found reports for demonstration and viva presentation.
-     * Generates unique IDs sequentially and skips samples that are already present.
-     *
-     * @return Number of sample reports added
-     */
+    // adds sample lost/found reports for demo, skips ones already present
     public int loadSampleDemoData() {
         int addedCount = 0;
 
@@ -567,7 +482,9 @@ public class ReportManager {
 
         return addedCount;
     }
-     private boolean addSampleIfNotPresent(String type, String reporterName, String studentId,
+
+    // adds one sample report only if the same one is not already saved
+    private boolean addSampleIfNotPresent(String type, String reporterName, String studentId,
                                           String contactInfo, String itemName, String category,
                                           String description, String location, String reportDate) {
         for (int i = 0; i < reports.size(); i++) {
@@ -583,11 +500,12 @@ public class ReportManager {
         String id = generateUniqueReportId(type);
         ItemReport sample = "LOST".equalsIgnoreCase(type)
                 ? new LostItem(id, reporterName, studentId, contactInfo,
-                        itemName, category, description, location, reportDate)
+                itemName, category, description, location, reportDate)
                 : new FoundItem(id, reporterName, studentId, contactInfo,
-                        itemName, category, description, location, reportDate);
+                itemName, category, description, location, reportDate);
         return addReport(sample);
     }
+
     public String getDataFilePath() {
         return dataFilePath;
     }
@@ -596,7 +514,6 @@ public class ReportManager {
         return lastErrorMessage;
     }
 }
-
 
 
 

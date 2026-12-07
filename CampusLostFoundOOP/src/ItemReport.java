@@ -1,6 +1,5 @@
 package campuslostfound;
 
-
 import java.io.Serializable;
 
 /**
@@ -19,8 +18,8 @@ public abstract class ItemReport implements Serializable {
    // private final String reportName;
 
 
-    private String reportId;
-  private String reporterName;
+   private String reportId;
+  private String reportName;
   private String studentId;
   private String contactInfo;
   private String itemName;
@@ -121,8 +120,8 @@ public abstract String getDetailsText();
   return reporterName;
  }
 
- public void setReporterName(String reporterName) {
-  this.reporterName = safeTrim(reporterName);
+ public void setReportName(String reportName) {
+  this.reportName = safeTrim(reportName);
  }
 
  public String getStudentId() {

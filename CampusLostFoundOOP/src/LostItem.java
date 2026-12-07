@@ -85,7 +85,7 @@ public class LostItem extends ItemReport {
                 + "Date Lost          : " + getReportDate() + "\n"
                 + "Description        : " + getDescription() + "\n"
                 + "----------------------------------------\n"
-                + "Reported By        : " + getReporterName() + "\n"
+                + "Reported By        : " + getReportName() + "\n"
                 + "Student ID         : " + getStudentId() + "\n"
                 + "Owner Contact      : " + contactDisplay + "\n"
                 + "Note               : " + ownerNote;
