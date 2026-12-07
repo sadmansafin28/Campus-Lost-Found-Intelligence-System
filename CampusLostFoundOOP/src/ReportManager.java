@@ -9,7 +9,6 @@ import java.io.ObjectOutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-
 /**
  * Manages all lost and found item reports, searching, status updates,
  * statistics, and local file persistence using Java Serialization.
@@ -22,8 +21,11 @@ import java.util.ArrayList;
  */
 public class ReportManager {
 
-    public static final String DEFAULT_DATA_FILE = "campus_lost_found.dat";
+    // Default storage file
+    public static final String DEFAULT_DATA_FILE =
+            "campus_lost_found.dat";
 
+    // Available item categories
     public static final String[] ITEM_CATEGORIES = {
             "Electronics",
             "Mobile Phones",
@@ -40,26 +42,25 @@ public class ReportManager {
     private String dataFilePath;
     private String lastErrorMessage;
 
-    /**
-     * Default constructor using the default storage file "campus_lost_found.dat".
-     * Uses constructor chaining with this(...).
-     */
+
+ 
+    // Default constructor
     public ReportManager() {
         this(DEFAULT_DATA_FILE);
     }
 
-    /**
-     * Parameterized constructor allowing a custom file path (useful for testing).
-     * Automatically loads saved reports when initialized.
-     *
-     * @param dataFilePath Path to the serialized data file
-     */
+    // Parameterized constructor
     public ReportManager(String dataFilePath) {
-        this.reports = new ArrayList<ItemReport>();
-        this.dataFilePath = (dataFilePath == null || dataFilePath.trim().isEmpty())
+
+        this.reports = new ArrayList<>();
+
+        this.dataFilePath =
+                (dataFilePath == null || dataFilePath.trim().isEmpty())
                 ? DEFAULT_DATA_FILE
                 : dataFilePath.trim();
+
         this.lastErrorMessage = null;
+
         loadReports();
     }
 
@@ -119,22 +120,30 @@ public class ReportManager {
      * @return true if valid YYYY-MM-DD calendar date
      */
     public static boolean isValidDate(String dateText) {
+
         if (isNullOrEmpty(dateText)) {
             return false;
         }
+
         String trimmed = dateText.trim();
+
         if (!trimmed.matches("\\d{4}-\\d{2}-\\d{2}")) {
             return false;
         }
-        try {
+      try {
             LocalDate.parse(trimmed);
             return true;
+
         } catch (DateTimeParseException ex) {
             return false;
         }
     }
 
+    /**
+     * Checks whether a string is null or empty.
+     */
     private static boolean isNullOrEmpty(String text) {
+
         return text == null || text.trim().isEmpty();
     }
 
@@ -146,32 +155,42 @@ public class ReportManager {
      * @return Unique report ID string
      */
     public String generateUniqueReportId(String typePrefix) {
+
         String prefix = (typePrefix == null || typePrefix.trim().isEmpty())
                 ? "REP"
                 : typePrefix.trim().toUpperCase();
 
         int maxNumber = 1000;
-        for (int i = 0; i < reports.size(); i++) {
+         for (int i = 0; i < reports.size(); i++) {
+
             String existingId = reports.get(i).getReportId();
-            if (existingId != null && existingId.toUpperCase().startsWith(prefix + "-")) {
-                String numberPart = existingId.substring(prefix.length() + 1);
+
+            if (existingId != null
+                    && existingId.toUpperCase().startsWith(prefix + "-")) {
+
+                String numberPart =
+                        existingId.substring(prefix.length() + 1);
+
                 try {
                     int parsed = Integer.parseInt(numberPart);
+
                     if (parsed > maxNumber) {
                         maxNumber = parsed;
                     }
+
                 } catch (NumberFormatException ignored) {
-                    // Ignore non-numeric custom IDs
+                    // Ignore invalid numeric IDs
                 }
             }
         }
-
-        int nextNumber = maxNumber + 1;
+       int nextNumber = maxNumber + 1;
         String candidate = prefix + "-" + nextNumber;
+
         while (reportIdExists(candidate)) {
             nextNumber++;
             candidate = prefix + "-" + nextNumber;
         }
+
         return candidate;
     }
 
@@ -182,17 +201,17 @@ public class ReportManager {
      * @return true if duplicate exists
      */
     public boolean reportIdExists(String reportId) {
+
         return findReportById(reportId) != null;
     }
-
-    /**
-     * Adds a new report (LostItem or FoundItem) to the system and saves automatically.
-     *
-     * @param report ItemReport object (demonstrates polymorphism)
-     * @return true if added and saved successfully, false otherwise
+/**
+     * Adds a new report to the system.
+     * Automatically saves the report after adding.
      */
     public boolean addReport(ItemReport report) {
+
         this.lastErrorMessage = null;
+
         if (report == null) {
             this.lastErrorMessage = "Cannot add a null report.";
             return false;
@@ -204,7 +223,8 @@ public class ReportManager {
         }
 
         if (reportIdExists(report.getReportId())) {
-            this.lastErrorMessage = "Duplicate Report ID detected: " + report.getReportId();
+            this.lastErrorMessage =
+                    "Duplicate Report ID: " + report.getReportId();
             return false;
         }
 
@@ -217,17 +237,19 @@ public class ReportManager {
                 report.getLocation(),
                 report.getReportDate()
         );
+
         if (validationError != null) {
             this.lastErrorMessage = validationError;
             return false;
         }
 
         reports.add(report);
+
         if (!saveReports()) {
-            // Roll back in-memory add if persistence fails
             reports.remove(reports.size() - 1);
             return false;
         }
+
         return true;
     }
 
@@ -238,16 +260,22 @@ public class ReportManager {
      * @return Matching ItemReport or null if not found
      */
     public ItemReport findReportById(String reportId) {
+
         if (isNullOrEmpty(reportId)) {
             return null;
         }
+
         String target = reportId.trim();
+
         for (int i = 0; i < reports.size(); i++) {
+
             ItemReport current = reports.get(i);
+
             if (current.getReportId().equalsIgnoreCase(target)) {
                 return current;
             }
         }
+
         return null;
     }
 

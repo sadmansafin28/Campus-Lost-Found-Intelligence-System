@@ -15,6 +15,7 @@ public abstract class ItemReport implements Serializable {
 
   public static final String STATUS_ACTIVE = "Active";
    public static final String STATUS_RESOLVED = "Resolved";
+   // private final String reportName;
 
 
    private String reportId;
@@ -33,7 +34,7 @@ public abstract class ItemReport implements Serializable {
   */
 public ItemReport() {
   this.reportId = "";
-  this.reportName = "";
+  this.reporterName = "";
 this.studentId = "";
 this.contactInfo = "";
 this.itemName = "";
@@ -47,7 +48,7 @@ this.status =
   /**
   * Paremeterized constructor initializing all common report properties.
   *
-  *@param repoortId
+  *@param reportId
   Unique report identifier (e.g.,Lost-1001)
   * @param reportName Full name of the students submitting the report
   * @param studentId  University student Id
@@ -64,7 +65,7 @@ this.status =
                     String location, String reportDate, String status) {
 
       this.reportId = safeTrim(reportId);
-  this.reportName = safeTrim(reportName);
+  this.reporterName = safeTrim(reportName);
 this.studentId = safeTrim(studentId);
 this.contactInfo = safeTrim(contactInfo);
 this.itemName = safeTrim(itemName);
@@ -115,8 +116,8 @@ public abstract String getDetailsText();
  public void setReportId(String reportId) {
   this.reportId = safeTrim(reportId);
  }
- public String getReportName() {
-  return reportName;
+ public String getReporterName() {
+  return reporterName;
  }
 
  public void setReportName(String reportName) {
@@ -142,7 +143,7 @@ public abstract String getDetailsText();
   return itemName;
  }
 
- public void setItemName(String itemNae) {
+ public void setItemName(String itemName) {
   this.itemName = safeTrim(itemName);
 }
 
