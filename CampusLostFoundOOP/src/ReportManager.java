@@ -187,15 +187,14 @@ public class ReportManager {
 
         return findReportById(reportId) != null;
     }
-
-    /**
-     * Adds a new report (LostItem or FoundItem) to the system and saves automatically.
-     *
-     * @param report ItemReport object (demonstrates polymorphism)
-     * @return true if added and saved successfully, false otherwise
+/**
+     * Adds a new report to the system.
+     * Automatically saves the report after adding.
      */
     public boolean addReport(ItemReport report) {
+
         this.lastErrorMessage = null;
+
         if (report == null) {
             this.lastErrorMessage = "Cannot add a null report.";
             return false;
@@ -207,7 +206,8 @@ public class ReportManager {
         }
 
         if (reportIdExists(report.getReportId())) {
-            this.lastErrorMessage = "Duplicate Report ID detected: " + report.getReportId();
+            this.lastErrorMessage =
+                    "Duplicate Report ID: " + report.getReportId();
             return false;
         }
 
@@ -220,17 +220,19 @@ public class ReportManager {
                 report.getLocation(),
                 report.getReportDate()
         );
+
         if (validationError != null) {
             this.lastErrorMessage = validationError;
             return false;
         }
 
         reports.add(report);
+
         if (!saveReports()) {
-            // Roll back in-memory add if persistence fails
             reports.remove(reports.size() - 1);
             return false;
         }
+
         return true;
     }
 
