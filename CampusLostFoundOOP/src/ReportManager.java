@@ -422,6 +422,30 @@ public class ReportManager {
                     + "' is empty or corrupted. Starting with an empty report list.";
             return false;
         }
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            Object loadedObj = in.readObject();
+            if (!(loadedObj instanceof ArrayList<?>)) {
+                this.reports = new ArrayList<ItemReport>();
+                this.lastErrorMessage = "Invalid data format in '" + dataFilePath
+                        + "'. Starting with an empty report list.";
+                return false;
+            }
+
+            ArrayList<?> rawList = (ArrayList<?>) loadedObj;
+            ArrayList<ItemReport> validatedList = new ArrayList<ItemReport>();
+            for (int i = 0; i < rawList.size(); i++) {
+                Object element = rawList.get(i);
+                if (element instanceof ItemReport) {
+                    validatedList.add((ItemReport) element);
+                } else {
+                    throw new ClassCastException("Unexpected object found inside saved report list.");
+                }
+            }
+
+            this.reports = validatedList;
+            return true;
+        }
+    }
 
 
     // adds sample lost/found reports for demo, skips ones already present
