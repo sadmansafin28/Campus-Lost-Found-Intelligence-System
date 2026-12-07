@@ -170,12 +170,14 @@ public class ReportManager {
                 }
             }
         }
-        int nextNumber = maxNumber + 1;
+       int nextNumber = maxNumber + 1;
         String candidate = prefix + "-" + nextNumber;
+
         while (reportIdExists(candidate)) {
             nextNumber++;
             candidate = prefix + "-" + nextNumber;
         }
+
         return candidate;
     }
 
