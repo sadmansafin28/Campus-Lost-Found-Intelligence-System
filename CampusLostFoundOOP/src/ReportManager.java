@@ -236,23 +236,27 @@ public class ReportManager {
         return true;
     }
 
-    /**
-     * Finds a report by its unique ID (case-insensitive).
-     *
-     * @param reportId Report ID to look up
-     * @return Matching ItemReport or null if not found
+   /**
+     * Finds a report using its unique ID.
+     * Search is case-insensitive.
      */
     public ItemReport findReportById(String reportId) {
+
         if (isNullOrEmpty(reportId)) {
             return null;
         }
+
         String target = reportId.trim();
+
         for (int i = 0; i < reports.size(); i++) {
+
             ItemReport current = reports.get(i);
+
             if (current.getReportId().equalsIgnoreCase(target)) {
                 return current;
             }
         }
+
         return null;
     }
 
