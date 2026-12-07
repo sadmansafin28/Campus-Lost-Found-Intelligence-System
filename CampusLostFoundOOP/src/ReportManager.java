@@ -435,6 +435,31 @@ public class ReportManager {
         }
         return count;
     }
+    
+    // =========================================================================
+    // LOCAL FILE PERSISTENCE (JAVA SERIALIZATION)
+    // =========================================================================
+
+    /**
+     * Saves the ArrayList of reports to the local binary data file.
+     *
+     * @return true if saved successfully
+     */
+    public boolean saveReports() {
+        File file = new File(dataFilePath);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
+            out.writeObject(reports);
+            return true;
+        } catch (IOException ex) {
+            this.lastErrorMessage = "Failed to save reports to '" + dataFilePath + "': " + ex.getMessage();
+            return false;
+        }
+    }
 
 
 
