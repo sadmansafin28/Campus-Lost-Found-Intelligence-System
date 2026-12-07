@@ -31,7 +31,7 @@ import javax.swing.table.DefaultTableModel;
 
 /**
  * Main Java Swing graphical interface for the Campus Lost and Found Intelligent System.
- *
+ * <p>
  * Uses standard Java Swing components only (JFrame, JPanel, JLabel, JTextField,
  * JTextArea, JButton, JComboBox, JTable, JScrollPane, JTabbedPane, JOptionPane,
  * BorderLayout, GridLayout, FlowLayout, DefaultTableModel).
