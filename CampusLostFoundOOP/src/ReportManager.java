@@ -405,6 +405,25 @@ public class ReportManager {
             return false;
         }
     }
+
+    // loads reports from the data file; a missing file is fine, a corrupted file gives an error message
+    public boolean loadReports() {
+        this.lastErrorMessage = null;
+        File file = new File(dataFilePath);
+
+        if (!file.exists()) {
+            this.reports = new ArrayList<ItemReport>();
+            return true;
+        }
+
+        if (file.length() == 0) {
+            this.reports = new ArrayList<ItemReport>();
+            this.lastErrorMessage = "The data file '" + dataFilePath
+                    + "' is empty or corrupted. Starting with an empty report list.";
+            return false;
+        }
+
+
     // adds sample lost/found reports for demo, skips ones already present
     public int loadSampleDemoData() {
         int addedCount = 0;
