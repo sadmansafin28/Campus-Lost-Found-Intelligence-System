@@ -120,18 +120,22 @@ public class ReportManager {
         if (!trimmed.matches("\\d{4}-\\d{2}-\\d{2}")) {
             return false;
         }
-        try {
+      try {
             LocalDate.parse(trimmed);
             return true;
+
         } catch (DateTimeParseException ex) {
             return false;
         }
     }
 
+    /**
+     * Checks whether a string is null or empty.
+     */
     private static boolean isNullOrEmpty(String text) {
+
         return text == null || text.trim().isEmpty();
     }
-
     /**
      * Generates a unique report ID (e.g., LOST-1001 or FOUND-1001)
      * that will never collide with existing saved reports.
