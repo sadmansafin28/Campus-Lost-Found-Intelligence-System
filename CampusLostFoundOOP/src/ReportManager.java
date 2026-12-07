@@ -492,7 +492,26 @@ public class ReportManager {
                         + "'. Starting with an empty report list.";
                 return false;
             }
+           ArrayList<?> rawList = (ArrayList<?>) loadedObj;
+            ArrayList<ItemReport> validatedList = new ArrayList<ItemReport>();
+            for (int i = 0; i < rawList.size(); i++) {
+                Object element = rawList.get(i);
+                if (element instanceof ItemReport) {
+                    validatedList.add((ItemReport) element);
+                } else {
+                    throw new ClassCastException("Unexpected object found inside saved report list.");
+                }
+            }
 
+            this.reports = validatedList;
+            return true;
+        } catch (IOException | ClassNotFoundException | ClassCastException ex) {
+            this.reports = new ArrayList<ItemReport>();
+            this.lastErrorMessage = "Could not load saved reports from '" + dataFilePath
+                    + "' (file may be corrupted): " + ex.getMessage();
+            return false;
+        }
+    }
 
 
 
