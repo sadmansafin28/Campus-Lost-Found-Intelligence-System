@@ -9,31 +9,28 @@ import java.io.ObjectOutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-
 /**
- * Manages all lost and found item reports, searching, status updates,
- * statistics, and local file persistence using Java Serialization.
- * <p>
- * Demonstrates:
- * - Polymorphism: Stores both LostItem and FoundItem objects in ArrayList<ItemReport>.
- * - Method Overloading: Multiple searchReports(...) methods with different parameters.
- * - Parameterized Methods: addReport, updateStatus, searchReports, findReportById.
- * - Encapsulation: Private reports list accessed only through public methods.
+ * Manages lost and found item reports.
+ * Handles validation, searching, status updates,
+ * statistics, and file persistence.
  */
 public class ReportManager {
 
-    public static final String DEFAULT_DATA_FILE = "campus_lost_found.dat";
+    // Default storage file
+    public static final String DEFAULT_DATA_FILE =
+            "campus_lost_found.dat";
 
+    // Available item categories
     public static final String[] ITEM_CATEGORIES = {
-            "Electronics",
-            "Mobile Phones",
-            "Wallets",
-            "Bags",
-            "Books",
-            "Documents",
-            "Keys",
-            "Accessories",
-            "Other"
+        "Electronics",
+        "Mobile Phones",
+        "Wallets",
+        "Bags",
+        "Books",
+        "Documents",
+        "Keys",
+        "Accessories",
+        "Other"
     };
 
     private ArrayList<ItemReport> reports;
