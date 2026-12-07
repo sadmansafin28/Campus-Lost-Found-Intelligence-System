@@ -180,14 +180,11 @@ public class ReportManager {
 
         return candidate;
     }
-
-    /**
-     * Checks whether a report ID is already present in the list.
-     *
-     * @param reportId Report ID to check
-     * @return true if duplicate exists
+      /**
+     * Checks whether a report ID already exists.
      */
     public boolean reportIdExists(String reportId) {
+
         return findReportById(reportId) != null;
     }
 
