@@ -378,6 +378,25 @@ public class ReportManager {
                 || report.getLocation().toLowerCase().contains(lowerKeyword)
                 || report.getReportId().toLowerCase().contains(lowerKeyword);
     }
+    
+    private boolean matchesFilterOption(ItemReport report, String filterOption) {
+        if ("All".equalsIgnoreCase(filterOption) || filterOption.isEmpty()) {
+            return true;
+        }
+        if ("Lost".equalsIgnoreCase(filterOption)) {
+            return "LOST".equalsIgnoreCase(report.getTypeLabel());
+        }
+        if ("Found".equalsIgnoreCase(filterOption)) {
+            return "FOUND".equalsIgnoreCase(report.getTypeLabel());
+        }
+        if ("Active".equalsIgnoreCase(filterOption)) {
+            return ItemReport.STATUS_ACTIVE.equalsIgnoreCase(report.getStatus());
+        }
+        if ("Resolved".equalsIgnoreCase(filterOption)) {
+            return ItemReport.STATUS_RESOLVED.equalsIgnoreCase(report.getStatus());
+        }
+        return true;
+    }
 
 
 
