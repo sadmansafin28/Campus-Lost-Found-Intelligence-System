@@ -136,14 +136,13 @@ public class ReportManager {
 
         return text == null || text.trim().isEmpty();
     }
+
     /**
-     * Generates a unique report ID (e.g., LOST-1001 or FOUND-1001)
-     * that will never collide with existing saved reports.
-     *
-     * @param typePrefix "LOST" or "FOUND"
-     * @return Unique report ID string
+     * Generates a unique report ID.
+     * Example: LOST-1001 or FOUND-1001.
      */
     public String generateUniqueReportId(String typePrefix) {
+
         String prefix = (typePrefix == null || typePrefix.trim().isEmpty())
                 ? "REP"
                 : typePrefix.trim().toUpperCase();
