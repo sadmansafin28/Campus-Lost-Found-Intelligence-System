@@ -260,38 +260,42 @@ public class ReportManager {
         return null;
     }
 
-    @SuppressWarnings("unchecked")
-
-    public void loadReports() {
-        File file = new File(dataFilePath);
-        if (!file.exists()) {
-            return;
-        }
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
-            reports = (ArrayList<ItemReport>) in.readObject();
-        } catch (IOException | ClassNotFoundException ex) {
-            lastErrorMessage = "Could not load reports: " + ex.getMessage();
-        }
-    }
-
-    public boolean saveReports() {
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(dataFilePath))) {
-            out.writeObject(reports);
-            return true;
-        } catch (IOException ex) {
-            lastErrorMessage = "Could not save reports: " + ex.getMessage();
+    /**
+     * Updates the status of an existing report ("Active" or "Resolved")
+     * and saves the change automatically.
+     *
+     * @param reportId  ID of the report to update
+     * @param newStatus New status ("Active" or "Resolved")
+     * @return true if found, updated, and saved successfully
+     */
+    public boolean updateStatus(String reportId, String newStatus) {
+        this.lastErrorMessage = null;
+        if (isNullOrEmpty(reportId)) {
+            this.lastErrorMessage = "Please select a valid report ID.";
             return false;
         }
-    }
 
-    public ArrayList<ItemReport> getAllReports() {
-        return new ArrayList<ItemReport>(reports);
-    }
+        if (isNullOrEmpty(newStatus)
+                || (!ItemReport.STATUS_ACTIVE.equalsIgnoreCase(newStatus.trim())
+                && !ItemReport.STATUS_RESOLVED.equalsIgnoreCase(newStatus.trim()))) {
+            this.lastErrorMessage = "Invalid status. Status must be Active or Resolved.";
+            return false;
+        }
 
-    public String getLastErrorMessage() {
-        return lastErrorMessage;
+        ItemReport target = findReportById(reportId);
+        if (target == null) {
+            this.lastErrorMessage = "Report not found: " + reportId;
+            return false;
+        }
+
+        String previousStatus = target.getStatus();
+        target.setStatus(newStatus);
+        if (!saveReports()) {
+            target.setStatus(previousStatus);
+            return false;
+        }
+        return true;
     }
-}
 
 
     
