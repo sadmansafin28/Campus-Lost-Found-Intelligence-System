@@ -33,9 +33,11 @@ public class ReportManager {
         "Other"
     };
 
+  // Private instance variables
     private ArrayList<ItemReport> reports;
     private String dataFilePath;
     private String lastErrorMessage;
+
 
     /**
      * Default constructor using the default storage file "campus_lost_found.dat".
