@@ -59,12 +59,9 @@ public class ReportManager {
 
         loadReports();
     }
-
-    /**
-     * Validates required fields and date format before creating a report.
-     * Contact Information is optional.
-     *
-     * @return null if all fields are valid, otherwise a clear error message
+   /**
+     * Validates all required report fields.
+     * Contact information is optional.
      */
     public static String validateReportFields(
             String studentName,
@@ -74,6 +71,7 @@ public class ReportManager {
             String description,
             String location,
             String dateText) {
+
         if (isNullOrEmpty(studentName)) {
             return "Student Name is required.";
         }
