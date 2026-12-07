@@ -512,6 +512,61 @@ public class ReportManager {
             return false;
         }
     }
+    
+    /**
+     * Adds sample Lost and Found reports for demonstration and viva presentation.
+     * Generates unique IDs sequentially and skips samples that are already present.
+     *
+     * @return Number of sample reports added
+     */
+    public int loadSampleDemoData() {
+        int addedCount = 0;
+
+        if (addSampleIfNotPresent("LOST", "Ayesha Rahman", "STU-2024-014",
+                "ayesha.r@university.edu | 01711-000111",
+                "Samsung Phone", "Electronics",
+                "Black Samsung smartphone with a blue cover.",
+                "University Library", "2026-12-01")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("FOUND", "Rafiq Hasan", "STU-2023-088",
+                "rafiq.h@university.edu | 01812-222333",
+                "Samsung Mobile Phone", "Electronics",
+                "Black phone with a blue back cover.",
+                "University Library", "2026-12-02")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("LOST", "Nadia Karim", "STU-2025-042",
+                "nadia.k@university.edu",
+                "Black Leather Wallet", "Wallets",
+                "Brown and black leather wallet containing student ID card and library card.",
+                "Main Cafeteria", "2026-12-02")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("FOUND", "Tariq Ahmed", "STU-2024-119",
+                "tariq.a@university.edu",
+                "Leather Wallet", "Wallets",
+                "Black leather wallet with a student ID card inside.",
+                "Cafeteria", "2026-12-03")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("LOST", "Sadia Islam", "STU-2025-105",
+                "sadia.i@university.edu",
+                "Silver Hostel Keys", "Keys",
+                "Bunch of three silver keys with a red plastic keychain.",
+                "Science Building Room 302", "2026-12-03")) {
+            addedCount++;
+        }
+        if (addSampleIfNotPresent("FOUND", "Imran Chowdhury", "STU-2022-055",
+                "imran.c@university.edu",
+                "Blue Sports Water Bottle", "Accessories",
+                "Insulated blue stainless steel bottle left near the basketball court.",
+                "Sports Complex", "2026-12-03")) {
+            addedCount++;
+        }
+
+        return addedCount;
+    }
 
 
 
