@@ -370,6 +370,15 @@ public class ReportManager {
         }
         return results;
     }
+    
+    private boolean matchesKeyword(ItemReport report, String lowerKeyword) {
+        return report.getItemName().toLowerCase().contains(lowerKeyword)
+                || report.getCategory().toLowerCase().contains(lowerKeyword)
+                || report.getDescription().toLowerCase().contains(lowerKeyword)
+                || report.getLocation().toLowerCase().contains(lowerKeyword)
+                || report.getReportId().toLowerCase().contains(lowerKeyword);
+    }
+
 
 
     
