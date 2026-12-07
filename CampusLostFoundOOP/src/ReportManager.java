@@ -388,6 +388,23 @@ public class ReportManager {
         }
         return count;
     }
+
+    // saves all reports to the data file
+    public boolean saveReports() {
+        File file = new File(dataFilePath);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
+            out.writeObject(reports);
+            return true;
+        } catch (IOException ex) {
+            this.lastErrorMessage = "Failed to save reports to '" + dataFilePath + "': " + ex.getMessage();
+            return false;
+        }
+    }
     // adds sample lost/found reports for demo, skips ones already present
     public int loadSampleDemoData() {
         int addedCount = 0;
