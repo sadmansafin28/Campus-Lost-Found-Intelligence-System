@@ -97,11 +97,11 @@ public class ReportManager {
         }
 
         if (isNullOrEmpty(dateText)) {
-            return "Date is required (use YYYY-MM-DD format).";
+            return "Date is required (YYYY-MM-DD).";
         }
 
         if (!isValidDate(dateText)) {
-            return "Invalid date format. Please enter a valid calendar date in YYYY-MM-DD format (e.g., 2026-12-04).";
+            return "Invalid date. Use YYYY-MM-DD format.";
         }
 
         return null;
