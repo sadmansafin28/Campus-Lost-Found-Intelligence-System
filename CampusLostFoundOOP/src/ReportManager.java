@@ -397,6 +397,35 @@ public class ReportManager {
         }
         return true;
     }
+    
+    // =========================================================================
+    // DASHBOARD SUMMARY COUNTS
+    // =========================================================================
+
+    public int getTotalReportsCount() {
+        return reports.size();
+    }
+
+    public int getLostReportsCount() {
+        int count = 0;
+        for (int i = 0; i < reports.size(); i++) {
+            // Runtime polymorphism: getTypeLabel() resolves to LostItem or FoundItem
+            if ("LOST".equalsIgnoreCase(reports.get(i).getTypeLabel())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int getFoundReportsCount() {
+        int count = 0;
+        for (int i = 0; i < reports.size(); i++) {
+            if ("FOUND".equalsIgnoreCase(reports.get(i).getTypeLabel())) {
+                count++;
+            }
+        }
+        return count;
+    }
 
 
 
