@@ -426,6 +426,16 @@ public class ReportManager {
         }
         return count;
     }
+      public int getResolvedReportsCount() {
+        int count = 0;
+        for (int i = 0; i < reports.size(); i++) {
+            if (reports.get(i).isResolved()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
 
 
 
