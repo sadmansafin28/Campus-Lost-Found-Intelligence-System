@@ -296,6 +296,80 @@ public class ReportManager {
         }
         return true;
     }
+    
+    /**
+     * Returns a defensive copy of all stored reports.
+     *
+     * @return ArrayList of all ItemReport objects
+     */
+    public ArrayList<ItemReport> getAllReports() {
+        return new ArrayList<ItemReport>(reports);
+    }
+
+    // =========================================================================
+    // OVERLOADED SEARCH METHODS (Demonstrates Method Overloading)
+    // =========================================================================
+
+    /**
+     * Overloaded Search Method 1:
+     * Searches reports case-insensitively by keyword across item name,
+     * category, description, location, and report ID.
+     *
+     * @param keyword Text to search for (empty returns all reports)
+     * @return Matching reports
+     */
+    public ArrayList<ItemReport> searchReports(String keyword) {
+        return searchReports(keyword, "All", "All");
+    }
+
+    /**
+     * Overloaded Search Method 2:
+     * Searches reports using both a keyword and a specific item category.
+     *
+     * @param keyword  Text to search for
+     * @param category Category filter ("All" or empty matches any category)
+     * @return Matching reports
+     */
+    public ArrayList<ItemReport> searchReports(String keyword, String category) {
+        return searchReports(keyword, category, "All");
+    }
+
+    /**
+     * Overloaded Search Method 3:
+     * Searches reports by keyword, category, and status/type filter
+     * ("All", "Lost", "Found", "Active", or "Resolved").
+     *
+     * @param keyword      Text to search for
+     * @param category     Category filter
+     * @param filterOption Filter option ("All", "Lost", "Found", "Active", "Resolved")
+     * @return Matching reports
+     */
+    public ArrayList<ItemReport> searchReports(String keyword, String category, String filterOption) {
+        ArrayList<ItemReport> results = new ArrayList<ItemReport>();
+        String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
+        String cleanCategory = (category == null) ? "All" : category.trim();
+        String cleanFilter = (filterOption == null) ? "All" : filterOption.trim();
+
+        for (int i = 0; i < reports.size(); i++) {
+            ItemReport report = reports.get(i);
+
+            if (!matchesFilterOption(report, cleanFilter)) {
+                continue;
+            }
+
+            if (!cleanCategory.isEmpty()
+                    && !"All".equalsIgnoreCase(cleanCategory)
+                    && !"All Categories".equalsIgnoreCase(cleanCategory)
+                    && !report.getCategory().equalsIgnoreCase(cleanCategory)) {
+                continue;
+            }
+
+            if (cleanKeyword.isEmpty() || matchesKeyword(report, cleanKeyword)) {
+                results.add(report);
+            }
+        }
+        return results;
+    }
 
 
     
