@@ -588,6 +588,14 @@ public class ReportManager {
                         itemName, category, description, location, reportDate);
         return addReport(sample);
     }
+    public String getDataFilePath() {
+        return dataFilePath;
+    }
+
+    public String getLastErrorMessage() {
+        return lastErrorMessage;
+    }
+}
 
 
 
