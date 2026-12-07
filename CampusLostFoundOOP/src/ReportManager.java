@@ -445,6 +445,12 @@ public class ReportManager {
             this.reports = validatedList;
             return true;
         }
+        catch (IOException | ClassNotFoundException | ClassCastException ex) {
+            this.reports = new ArrayList<ItemReport>();
+            this.lastErrorMessage = "Could not load saved reports from '" + dataFilePath
+                    + "' (file may be corrupted): " + ex.getMessage();
+            return false;
+        }
     }
 
 
