@@ -148,21 +148,28 @@ public class ReportManager {
                 : typePrefix.trim().toUpperCase();
 
         int maxNumber = 1000;
-        for (int i = 0; i < reports.size(); i++) {
+         for (int i = 0; i < reports.size(); i++) {
+
             String existingId = reports.get(i).getReportId();
-            if (existingId != null && existingId.toUpperCase().startsWith(prefix + "-")) {
-                String numberPart = existingId.substring(prefix.length() + 1);
+
+            if (existingId != null
+                    && existingId.toUpperCase().startsWith(prefix + "-")) {
+
+                String numberPart =
+                        existingId.substring(prefix.length() + 1);
+
                 try {
                     int parsed = Integer.parseInt(numberPart);
+
                     if (parsed > maxNumber) {
                         maxNumber = parsed;
                     }
+
                 } catch (NumberFormatException ignored) {
-                    // Ignore non-numeric custom IDs
+                    // Ignore invalid numeric IDs
                 }
             }
         }
-
         int nextNumber = maxNumber + 1;
         String candidate = prefix + "-" + nextNumber;
         while (reportIdExists(candidate)) {
