@@ -184,9 +184,10 @@ public abstract String getDetailsText();
   String cleaned = safeTrim(status);
   if (STATUS_RESOLVED.equalsIgnoreCase(cleaned)) {
    this.status = STATUS_RESOLVED;
-  } else {
+  } else
+       {
    this.status = STATUS_ACTIVE;
-  }
+   }
  }
 
  /**
