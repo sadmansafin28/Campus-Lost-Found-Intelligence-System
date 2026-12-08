@@ -2,31 +2,10 @@ package campuslostfound;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -61,9 +40,89 @@ public class CampusLostFoundGUI extends JFrame {
     private static final Font FONT_STAT_VALUE = new Font("SansSerif", Font.BOLD, 30);
 
     private static final String[] REPORT_TABLE_COLUMNS = {
-        "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
+            "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
     };
 
     private static final String[] MATCH_TABLE_COLUMNS = {
-        "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
+            "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
     };
+
+    // Core backend objects
+    private final ReportManager reportManager;
+    private final MatchEngine matchEngine;
+
+    // Navigation & tabs
+    private JTabbedPane tabbedPane;
+    private JButton[] navButtons;
+
+    // Dashboard labels
+    private JLabel lblTotalReports;
+    private JLabel lblLostItems;
+    private JLabel lblFoundItems;
+    private JLabel lblResolvedReports;
+
+    // Browse tab components
+    private DefaultTableModel browseTableModel;
+    private JTable browseTable;
+
+    // Search tab components
+    private JTextField txtSearchKeyword;
+    private JComboBox<String> cmbSearchFilter;
+    private JComboBox<String> cmbSearchCategory;
+    private DefaultTableModel searchTableModel;
+    private JTable searchTable;
+    private JLabel lblSearchStatus;
+
+    // Matching tab components
+    private JComboBox<String> cmbMatchTargetReport;
+    private DefaultTableModel matchTableModel;
+    private JTable matchTable;
+    private JLabel lblMatchStatus;
+    private ArrayList<MatchResult> currentMatchResults;
+
+    /**
+     * Default constructor using the standard data file "campus_lost_found.dat".
+     */
+    public CampusLostFoundGUI() {
+        this(new ReportManager());
+    }
+
+    /**
+     * Parameterized constructor accepting an existing ReportManager instance.
+     *
+     * @param reportManager Manager handling storage and search
+     */
+    public CampusLostFoundGUI(ReportManager reportManager) {
+        this.reportManager = reportManager;
+        this.matchEngine = new MatchEngine(this.reportManager);
+        this.currentMatchResults = new ArrayList<MatchResult>();
+
+        initializeFrame();
+        // Notify user gracefully if a corrupted data file was detected during startup
+        final String loadError = reportManager.getLastErrorMessage();
+        if (loadError != null && !loadError.isEmpty()) {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    JOptionPane.showMessageDialog(
+                            CampusLostFoundGUI.this,
+                            loadError,
+                            "Data Loading Warning",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
+            });
+        }
+    }
+
+    private void initializeFrame() {
+        setTitle("Campus Lost and Found Intelligent System");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(1120, 720);
+        setMinimumSize(new Dimension(960, 620));
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+        getContentPane().setBackground(COLOR_BG_LIGHT);
+    }
+}
+

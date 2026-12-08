@@ -8,8 +8,5 @@
  * @author SADMAN
  */
 public class FoundItem {
-  sadman class nicce;
-  niloy bujhtese;
 
-  String name;
 }
