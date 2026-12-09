@@ -2,6 +2,7 @@ package campuslostfound;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.util.ArrayList;
@@ -123,6 +124,72 @@ public class CampusLostFoundGUI extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         getContentPane().setBackground(COLOR_BG_LIGHT);
+    }
+
+    // ==========================================================================
+    // UI STYLING HELPERS
+    // =========================================================================
+
+    private JPanel createWhiteCardPanel(java.awt.LayoutManager layout) {
+        JPanel card = new JPanel(layout);
+        card.setBackground(COLOR_CARD_WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(16, 18, 16, 18)
+        ));
+        return card;
+    }
+
+    private JButton createActionButton(String text, Color bgColor) {
+        JButton btn = new JButton(text);
+        btn.setFont(FONT_LABEL);
+        btn.setForeground(Color.WHITE);
+        btn.setBackground(bgColor);
+        btn.setOpaque(true);
+        btn.setFocusPainted(false);
+        btn.setBorder(BorderFactory.createEmptyBorder(9, 15, 9, 15));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
+    private JLabel createFormLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(FONT_LABEL);
+        label.setForeground(COLOR_TEXT_DARK);
+        return label;
+    }
+
+    private JTextField createInputField() {
+        JTextField field = new JTextField();
+        field.setFont(FONT_BODY);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)
+        ));
+        return field;
+    }
+
+    private DefaultTableModel createReadOnlyTableModel(String[] columns) {
+        return new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    private JTable createStyledTable(DefaultTableModel model) {
+        JTable table = new JTable(model);
+        table.setFont(FONT_BODY);
+        table.setRowHeight(28);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setGridColor(new Color(230, 236, 244));
+        table.setShowGrid(true);
+        table.getTableHeader().setFont(FONT_LABEL);
+        table.getTableHeader().setBackground(new Color(236, 242, 250));
+        table.getTableHeader().setForeground(COLOR_HEADER_NAVY);
+        table.getTableHeader().setReorderingAllowed(false);
+        return table;
     }
 }
 
