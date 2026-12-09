@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.GridLayout;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.event.ChangeEvent;
@@ -395,7 +396,75 @@ public class CampusLostFoundGUI extends JFrame {
         topGroup.add(welcomeCard, BorderLayout.NORTH);
         topGroup.add(statsGrid, BorderLayout.CENTER);
 
+        // Quick actions card
+        JPanel quickActionsCard = createWhiteCardPanel(new BorderLayout(10, 10));
+        JLabel actionsTitle = new JLabel("Quick Actions");
+        actionsTitle.setFont(FONT_SECTION);
+        actionsTitle.setForeground(COLOR_TEXT_DARK);
+
+        JPanel actionButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        actionButtons.setBackground(COLOR_CARD_WHITE);
+
+        JButton btnQuickLost = createActionButton("Report Lost Item", COLOR_PRIMARY_BLUE);
+        btnQuickLost.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                switchToTab(1);
+            }
+        });
+
+        JButton btnQuickFound = createActionButton("Report Found Item", COLOR_PRIMARY_BLUE);
+        btnQuickFound.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                switchToTab(2);
+            }
+        });
+
+        JButton btnQuickBrowse = createActionButton("Browse All Reports", COLOR_SECONDARY_SLATE);
+        btnQuickBrowse.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                switchToTab(3);
+            }
+        });
+
+        actionButtons.add(btnQuickLost);
+        actionButtons.add(btnQuickFound);
+        actionButtons.add(btnQuickBrowse);
+
+        quickActionsCard.add(actionsTitle, BorderLayout.NORTH);
+        quickActionsCard.add(actionButtons, BorderLayout.CENTER);
+
+        // Matching rules info card
+        JPanel infoCard = createWhiteCardPanel(new BorderLayout(8, 8));
+        JLabel infoTitle = new JLabel("How the Intelligent Rule-Based Matching Works");
+        infoTitle.setFont(FONT_SECTION);
+        infoTitle.setForeground(COLOR_TEXT_DARK);
+
+        JLabel infoText = new JLabel(
+                "<html><ul>"
+                        + "<li><b>Category Similarity (35 pts):</b> Exact category match awards 35 points.</li>"
+                        + "<li><b>Item Name Similarity (40 pts):</b> Exact match (40), partial match (30), or word overlap.</li>"
+                        + "<li><b>Description Similarity (15 pts):</b> Compares important keywords while ignoring common filler words.</li>"
+                        + "<li><b>Location Similarity (10 pts):</b> Exact location (10) or partial location match (7).</li>"
+                        + "<li><b>Smart Rules:</b> Compares only active Lost vs Found reports and shows matches scoring <b>50% or higher</b>.</li>"
+                        + "</ul></html>");
+        infoText.setFont(FONT_BODY);
+        infoText.setForeground(COLOR_TEXT_DARK);
+
+        infoCard.add(infoTitle, BorderLayout.NORTH);
+        infoCard.add(infoText, BorderLayout.CENTER);
+
+        // Bottom section: quick actions on top, info card below
+        JPanel bottomSection = new JPanel(new GridLayout(2, 1, 14, 14));
+        bottomSection.setBackground(COLOR_BG_LIGHT);
+        bottomSection.add(quickActionsCard);
+        bottomSection.add(infoCard);
+
+        // Final assembly: welcome and statistics on top, bottom section fills the rest
         panel.add(topGroup, BorderLayout.NORTH);
+        panel.add(bottomSection, BorderLayout.CENTER);
         return panel;
     }
 }
