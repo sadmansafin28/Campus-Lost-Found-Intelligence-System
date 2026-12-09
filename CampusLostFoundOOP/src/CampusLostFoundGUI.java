@@ -8,6 +8,11 @@ import java.awt.Font;
 import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 /**
  * Main Java Swing graphical interface for the Campus Lost and Found Intelligent System.
@@ -99,6 +104,7 @@ public class CampusLostFoundGUI extends JFrame {
         this.currentMatchResults = new ArrayList<MatchResult>();
 
         initializeFrame();
+        buildMainLayout();
         // Notify user gracefully if a corrupted data file was detected during startup
         final String loadError = reportManager.getLastErrorMessage();
         if (loadError != null && !loadError.isEmpty()) {
@@ -190,6 +196,140 @@ public class CampusLostFoundGUI extends JFrame {
         table.getTableHeader().setForeground(COLOR_HEADER_NAVY);
         table.getTableHeader().setReorderingAllowed(false);
         return table;
+    }
+
+    // =========================================================================
+    // MAIN LAYOUT
+    // =========================================================================
+
+    private void buildMainLayout() {
+        add(createHeaderPanel(), BorderLayout.NORTH);
+        add(createSidebarPanel(), BorderLayout.WEST);
+
+        tabbedPane = new JTabbedPane();
+        tabbedPane.setFont(FONT_LABEL);
+        tabbedPane.setBackground(COLOR_BG_LIGHT);
+
+        // Placeholder tab: porer part e real panel diye replace hobe
+        tabbedPane.addTab("Dashboard", new JPanel());
+        tabbedPane.addTab("Submit Lost", new JPanel());
+        tabbedPane.addTab("Submit Found", new JPanel());
+        tabbedPane.addTab("Browse Reports", new JPanel());
+        tabbedPane.addTab("Search", new JPanel());
+        tabbedPane.addTab("Matches", new JPanel());
+
+        tabbedPane.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                updateSidebarHighlight(tabbedPane.getSelectedIndex());
+            }
+        });
+
+        add(tabbedPane, BorderLayout.CENTER);
+        updateSidebarHighlight(0);
+    }
+
+    // =========================================================================
+    // HEADER & SIDEBAR NAVIGATION
+    // =========================================================================
+
+    private JPanel createHeaderPanel() {
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(COLOR_HEADER_NAVY);
+        header.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
+
+        JLabel title = new JLabel("Campus Lost & Found Intelligent System");
+        title.setFont(FONT_TITLE);
+        title.setForeground(Color.WHITE);
+
+        JLabel subtitle = new JLabel("University OOP Desktop Application  |  File Storage & Intelligent Matching");
+        subtitle.setFont(FONT_BODY);
+        subtitle.setForeground(new Color(191, 219, 254));
+
+        header.add(title, BorderLayout.WEST);
+        header.add(subtitle, BorderLayout.EAST);
+        return header;
+    }
+
+    private JPanel createSidebarPanel() {
+        JPanel sidebar = new JPanel(new BorderLayout());
+        sidebar.setBackground(COLOR_SIDEBAR_NAVY);
+        sidebar.setPreferredSize(new Dimension(215, 0));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(18, 12, 18, 12));
+
+        JPanel navContainer = new JPanel(new GridLayout(7, 1, 0, 10));
+        navContainer.setBackground(COLOR_SIDEBAR_NAVY);
+
+        JLabel menuHeader = new JLabel("NAVIGATION");
+        menuHeader.setFont(new Font("SansSerif", Font.BOLD, 11));
+        menuHeader.setForeground(new Color(147, 197, 253));
+        menuHeader.setBorder(BorderFactory.createEmptyBorder(0, 6, 4, 0));
+        navContainer.add(menuHeader);
+
+        String[] labels = {
+                "Dashboard",
+                "Submit Lost Item",
+                "Submit Found Item",
+                "Browse All Reports",
+                "Search Reports",
+                "Intelligent Matcher"
+        };
+
+        navButtons = new JButton[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            final int tabIndex = i;
+            JButton btn = createSidebarButton(labels[i]);
+            btn.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    switchToTab(tabIndex);
+                }
+            });
+            navButtons[i] = btn;
+            navContainer.add(btn);
+        }
+
+        JLabel footerInfo = new JLabel("<html>Storage: Local File<br><b>campus_lost_found.dat</b></html>");
+        footerInfo.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        footerInfo.setForeground(new Color(191, 219, 254));
+        footerInfo.setBorder(BorderFactory.createEmptyBorder(10, 6, 0, 6));
+
+        sidebar.add(navContainer, BorderLayout.NORTH);
+        sidebar.add(footerInfo, BorderLayout.SOUTH);
+        return sidebar;
+    }
+
+    private JButton createSidebarButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(FONT_LABEL);
+        button.setForeground(Color.WHITE);
+        button.setBackground(COLOR_SIDEBAR_NAVY);
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return button;
+    }
+
+    private void updateSidebarHighlight(int activeIndex) {
+        if (navButtons == null) {
+            return;
+        }
+        for (int i = 0; i < navButtons.length; i++) {
+            if (i == activeIndex) {
+                navButtons[i].setBackground(COLOR_SIDEBAR_ACTIVE);
+            } else {
+                navButtons[i].setBackground(COLOR_SIDEBAR_NAVY);
+            }
+        }
+    }
+
+    private void switchToTab(int tabIndex) {
+        if (tabbedPane != null && tabIndex >= 0 && tabIndex < tabbedPane.getTabCount()) {
+            tabbedPane.setSelectedIndex(tabIndex);
+            updateSidebarHighlight(tabIndex);
+        }
     }
 }
 
