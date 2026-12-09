@@ -211,7 +211,7 @@ public class CampusLostFoundGUI extends JFrame {
         tabbedPane.setBackground(COLOR_BG_LIGHT);
 
         // Placeholder tab: porer part e real panel diye replace hobe
-        tabbedPane.addTab("Dashboard", new JPanel());
+        tabbedPane.addTab("Dashboard", createDashboardPanel());
         tabbedPane.addTab("Submit Lost", new JPanel());
         tabbedPane.addTab("Submit Found", new JPanel());
         tabbedPane.addTab("Browse Reports", new JPanel());
@@ -353,6 +353,50 @@ public class CampusLostFoundGUI extends JFrame {
         card.add(lblTitle, BorderLayout.NORTH);
         card.add(valueLabel, BorderLayout.CENTER);
         return card;
+    }
+
+    private JPanel createDashboardPanel() {
+        JPanel panel = new JPanel(new BorderLayout(16, 16));
+        panel.setBackground(COLOR_BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+
+        // Welcome banner
+        JPanel welcomeCard = createWhiteCardPanel(new BorderLayout(8, 8));
+        JLabel welcomeTitle = new JLabel("Welcome to the Campus Lost and Found Intelligent System");
+        welcomeTitle.setFont(FONT_SECTION);
+        welcomeTitle.setForeground(COLOR_HEADER_NAVY);
+
+        JLabel welcomeDesc = new JLabel(
+                "<html>Report lost or found belongings on campus, search saved records, and run the "
+                        + "rule-based Intelligent Matcher to connect lost items with potential found items.</html>");
+        welcomeDesc.setFont(FONT_BODY);
+        welcomeDesc.setForeground(COLOR_TEXT_MUTED);
+
+        welcomeCard.add(welcomeTitle, BorderLayout.NORTH);
+        welcomeCard.add(welcomeDesc, BorderLayout.CENTER);
+
+        // Summary statistics cards (4 columns)
+        JPanel statsGrid = new JPanel(new GridLayout(1, 4, 14, 14));
+        statsGrid.setBackground(COLOR_BG_LIGHT);
+
+        lblTotalReports = new JLabel("0");
+        lblLostItems = new JLabel("0");
+        lblFoundItems = new JLabel("0");
+        lblResolvedReports = new JLabel("0");
+
+        statsGrid.add(createStatCard("Total Reports", lblTotalReports, COLOR_PRIMARY_BLUE));
+        statsGrid.add(createStatCard("Lost Items", lblLostItems, COLOR_WARNING_AMBER));
+        statsGrid.add(createStatCard("Found Items", lblFoundItems, COLOR_SUCCESS_GREEN));
+        statsGrid.add(createStatCard("Resolved Reports", lblResolvedReports, COLOR_SECONDARY_SLATE));
+
+        // Welcome card on top, statistics cards below
+        JPanel topGroup = new JPanel(new BorderLayout(14, 14));
+        topGroup.setBackground(COLOR_BG_LIGHT);
+        topGroup.add(welcomeCard, BorderLayout.NORTH);
+        topGroup.add(statsGrid, BorderLayout.CENTER);
+
+        panel.add(topGroup, BorderLayout.NORTH);
+        return panel;
     }
 }
 
