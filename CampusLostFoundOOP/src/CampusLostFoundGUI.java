@@ -331,5 +331,28 @@ public class CampusLostFoundGUI extends JFrame {
             updateSidebarHighlight(tabIndex);
         }
     }
+
+    // =========================================================================
+    // TAB 0: DASHBOARD
+    // =========================================================================
+
+    private JPanel createStatCard(String title, JLabel valueLabel, Color accentColor) {
+        JPanel card = createWhiteCardPanel(new BorderLayout(6, 6));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(4, 0, 0, 0, accentColor),
+                BorderFactory.createEmptyBorder(14, 16, 14, 16)
+        ));
+
+        JLabel lblTitle = new JLabel(title);
+        lblTitle.setFont(FONT_LABEL);
+        lblTitle.setForeground(COLOR_TEXT_MUTED);
+
+        valueLabel.setFont(FONT_STAT_VALUE);
+        valueLabel.setForeground(accentColor);
+
+        card.add(lblTitle, BorderLayout.NORTH);
+        card.add(valueLabel, BorderLayout.CENTER);
+        return card;
+    }
 }
 
