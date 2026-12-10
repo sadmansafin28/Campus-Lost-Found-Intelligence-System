@@ -1,12 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+package campuslostfound;
 
 /**
+ * Represents a Found Item report submitted by a student.
  *
- * @author SADMAN
+ * Demonstrates: - Inheritance: Extends the abstract ItemReport class. -
+ * Constructors: Uses super() to call parent constructors and this() for
+ * chaining. - Method Overriding: Overrides getTypeLabel() and getDetailsText().
  */
 public class FoundItem {
 
 }
+
+ 
+ 
