@@ -467,5 +467,103 @@ public class CampusLostFoundGUI extends JFrame {
         panel.add(bottomSection, BorderLayout.CENTER);
         return panel;
     }
+
+    // =========================================================================
+    // TAB 1 & TAB 2: SUBMIT LOST ITEM & SUBMIT FOUND ITEM
+    // =========================================================================
+
+    /**
+     * Reusable form component shared by the Lost Item and Found Item tabs,
+     * so the layout and submission logic are written only once.
+     */
+    private class ReportFormPanel {
+        private final JPanel containerPanel;
+        private final JTextField txtStudentName;
+        private final JTextField txtStudentId;
+        private final JTextField txtContactInfo;
+        private final JTextField txtItemName;
+        private final JComboBox<String> cmbCategory;
+        private final JTextField txtLocation;
+        private final JTextField txtDate;
+        private final JTextArea txtDescription;
+        private final boolean isLostForm;
+
+        ReportFormPanel(String heading, String locationLabel, String dateLabel,
+                        String submitBtnLabel, boolean isLostForm) {
+            this.isLostForm = isLostForm;
+            this.containerPanel = new JPanel(new BorderLayout(12, 12));
+            this.containerPanel.setBackground(COLOR_BG_LIGHT);
+            this.containerPanel.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+
+            JPanel card = createWhiteCardPanel(new BorderLayout(14, 14));
+
+            // Heading and hint
+            JPanel headerPanel = new JPanel(new BorderLayout());
+            headerPanel.setBackground(COLOR_CARD_WHITE);
+            JLabel lblHeading = new JLabel(heading);
+            lblHeading.setFont(FONT_SECTION);
+            lblHeading.setForeground(COLOR_HEADER_NAVY);
+            JLabel lblHint = new JLabel("Fields marked with * are required. Contact Info is optional. Date format: YYYY-MM-DD");
+            lblHint.setFont(FONT_BODY);
+            lblHint.setForeground(COLOR_TEXT_MUTED);
+            headerPanel.add(lblHeading, BorderLayout.NORTH);
+            headerPanel.add(lblHint, BorderLayout.SOUTH);
+
+            // Input fields (7 rows, label + field)
+            JPanel fieldsPanel = new JPanel(new GridLayout(7, 2, 12, 10));
+            fieldsPanel.setBackground(COLOR_CARD_WHITE);
+
+            txtStudentName = createInputField();
+            txtStudentId = createInputField();
+            txtContactInfo = createInputField();
+            txtItemName = createInputField();
+            cmbCategory = new JComboBox<String>(ReportManager.ITEM_CATEGORIES);
+            cmbCategory.setFont(FONT_BODY);
+            cmbCategory.setBackground(Color.WHITE);
+            txtLocation = createInputField();
+            txtDate = createInputField();
+            txtDate.setToolTipText("Enter date in YYYY-MM-DD format, e.g. 2026-12-04");
+
+            fieldsPanel.add(createFormLabel("Student Name *"));
+            fieldsPanel.add(txtStudentName);
+            fieldsPanel.add(createFormLabel("Student ID *"));
+            fieldsPanel.add(txtStudentId);
+            fieldsPanel.add(createFormLabel("Contact Information (Optional)"));
+            fieldsPanel.add(txtContactInfo);
+            fieldsPanel.add(createFormLabel("Item Name *"));
+            fieldsPanel.add(txtItemName);
+            fieldsPanel.add(createFormLabel("Category *"));
+            fieldsPanel.add(cmbCategory);
+            fieldsPanel.add(createFormLabel(locationLabel));
+            fieldsPanel.add(txtLocation);
+            fieldsPanel.add(createFormLabel(dateLabel));
+            fieldsPanel.add(txtDate);
+
+            // Description box
+            JPanel descPanel = new JPanel(new BorderLayout(8, 6));
+            descPanel.setBackground(COLOR_CARD_WHITE);
+            descPanel.add(createFormLabel("Description * (Color, brand, distinguishing marks)"), BorderLayout.NORTH);
+
+            txtDescription = new JTextArea(4, 30);
+            txtDescription.setFont(FONT_BODY);
+            txtDescription.setLineWrap(true);
+            txtDescription.setWrapStyleWord(true);
+            txtDescription.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+            JScrollPane descScroll = new JScrollPane(txtDescription);
+            descScroll.setBorder(BorderFactory.createLineBorder(COLOR_BORDER_LIGHT));
+            descPanel.add(descScroll, BorderLayout.CENTER);
+
+            // Fields on top, description fills the rest
+            JPanel formCenter = new JPanel(new BorderLayout(12, 12));
+            formCenter.setBackground(COLOR_CARD_WHITE);
+            formCenter.add(fieldsPanel, BorderLayout.NORTH);
+            formCenter.add(descPanel, BorderLayout.CENTER);
+
+            card.add(headerPanel, BorderLayout.NORTH);
+            card.add(formCenter, BorderLayout.CENTER);
+
+            this.containerPanel.add(card, BorderLayout.CENTER);
+        }
+    }
 }
 
