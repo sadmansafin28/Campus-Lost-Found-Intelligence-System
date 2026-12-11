@@ -802,4 +802,47 @@ public class WebPortalServer {
         }
     }
 
-  
+   private static void sendJsonSafe(HttpExchange ex, int status, String json) {
+        try {
+            sendJson(ex, status, json);
+        } catch (DataStorageException ignored) {
+            // Client already disconnected
+        }
+    }
+
+    private static String readBody(HttpExchange ex) throws IOException {
+        try (InputStream in = ex.getRequestBody();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int read;
+            while ((read = in.read(buf)) != -1) {
+                out.write(buf, 0, read);
+                if (out.size() > 1024 * 512) {
+                    break;
+                }
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static Map<String, String> parseQueryParams(String rawQuery) {
+        Map<String, String> map = new HashMap<String, String>();
+        if (rawQuery == null || rawQuery.trim().isEmpty()) {
+            return map;
+        }
+        String[] pairs = rawQuery.split("&");
+        for (int i = 0; i < pairs.length; i++) {
+            String pair = pairs[i];
+            int idx = pair.indexOf('=');
+            try {
+                if (idx > 0) {
+                    String k = URLDecoder.decode(pair.substring(0, idx), "UTF-8");
+                    String v = URLDecoder.decode(pair.substring(idx + 1), "UTF-8");
+                    map.put(k, v);
+                }
+            } catch (Exception ignored) {
+                // Skip malformed param
+            }
+        }
+        return map;
+    }
