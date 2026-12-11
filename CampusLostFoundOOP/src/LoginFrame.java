@@ -19,6 +19,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import java.awt.Cursor;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 /**
  * Split-screen Login and Student Registration interface for the Campus Lost & Found System.
  * Authenticates StudentUser and StaffUser accounts via AuthManager before launching
@@ -218,16 +223,162 @@ public class LoginFrame extends JFrame {
     }
 
     private JPanel createLoginCard() {
-        return new JPanel();
+        JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(12, 12));
+        card.setBorder(BorderFactory.createEmptyBorder(26, 28, 22, 28));
+
+        JPanel header = new JPanel(new BorderLayout(4, 4));
+        header.setBackground(ThemePalette.CARD_WHITE);
+        JLabel title = new JLabel("Welcome Back");
+        title.setFont(ThemePalette.FONT_HERO);
+        title.setForeground(ThemePalette.TEXT_DARK);
+
+        JLabel subtitle = new JLabel("Sign in with your campus account to continue.");
+        subtitle.setFont(ThemePalette.FONT_BODY);
+        subtitle.setForeground(ThemePalette.TEXT_MUTED);
+
+        header.add(title, BorderLayout.NORTH);
+        header.add(subtitle, BorderLayout.SOUTH);
+
+        JPanel formPanel = new JPanel();
+        formPanel.setBackground(ThemePalette.CARD_WHITE);
+        formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
+
+        txtLoginUsername = ThemePalette.createInputField();
+        txtLoginUsername.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        txtLoginUsername.setAlignmentX(LEFT_ALIGNMENT);
+
+        txtLoginPassword = ThemePalette.createPasswordField();
+        txtLoginPassword.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        txtLoginPassword.setAlignmentX(LEFT_ALIGNMENT);
+        defaultEchoChar = txtLoginPassword.getEchoChar();
+
+        chkShowPassword = new JCheckBox("Show password");
+        chkShowPassword.setFont(ThemePalette.FONT_SMALL);
+        chkShowPassword.setBackground(ThemePalette.CARD_WHITE);
+        chkShowPassword.setForeground(ThemePalette.TEXT_MUTED);
+        chkShowPassword.setAlignmentX(LEFT_ALIGNMENT);
+        chkShowPassword.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                txtLoginPassword.setEchoChar(chkShowPassword.isSelected() ? (char) 0 : defaultEchoChar);
+            }
+        });
+
+        lblLoginError = new JLabel(" ");
+        lblLoginError.setFont(ThemePalette.FONT_SMALL.deriveFont(Font.BOLD));
+        lblLoginError.setForeground(ThemePalette.DANGER_RED);
+        lblLoginError.setAlignmentX(LEFT_ALIGNMENT);
+
+        btnSignIn = ThemePalette.createActionButton("Sign In", ThemePalette.PRIMARY_BLUE);
+        btnSignIn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        btnSignIn.setAlignmentX(LEFT_ALIGNMENT);
+        btnSignIn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleSignIn();
+            }
+        });
+
+        JLabel lblUser = ThemePalette.createFormLabel("Username");
+        lblUser.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel lblPass = ThemePalette.createFormLabel("Password");
+        lblPass.setAlignmentX(LEFT_ALIGNMENT);
+
+        formPanel.add(Box.createVerticalStrut(6));
+        formPanel.add(lblUser);
+        formPanel.add(Box.createVerticalStrut(5));
+        formPanel.add(txtLoginUsername);
+        formPanel.add(Box.createVerticalStrut(14));
+        formPanel.add(lblPass);
+        formPanel.add(Box.createVerticalStrut(5));
+        formPanel.add(txtLoginPassword);
+        formPanel.add(Box.createVerticalStrut(6));
+        formPanel.add(chkShowPassword);
+        formPanel.add(Box.createVerticalStrut(8));
+        formPanel.add(lblLoginError);
+        formPanel.add(Box.createVerticalStrut(10));
+        formPanel.add(btnSignIn);
+
+        // Register toggle
+        JPanel footer = new JPanel(new BorderLayout(8, 10));
+        footer.setBackground(ThemePalette.CARD_WHITE);
+        footer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, ThemePalette.BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(12, 0, 0, 0)
+        ));
+
+        JPanel registerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+        registerRow.setBackground(ThemePalette.CARD_WHITE);
+        JLabel lblNew = new JLabel("New to campus portal?");
+        lblNew.setFont(ThemePalette.FONT_BODY);
+        lblNew.setForeground(ThemePalette.TEXT_MUTED);
+
+        JButton btnGoRegister = new JButton("Create Student Account");
+        btnGoRegister.setFont(ThemePalette.FONT_LABEL);
+        btnGoRegister.setForeground(ThemePalette.PRIMARY_BLUE);
+        btnGoRegister.setContentAreaFilled(false);
+        btnGoRegister.setBorderPainted(false);
+        btnGoRegister.setFocusPainted(false);
+        btnGoRegister.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnGoRegister.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                showRegisterCard();
+            }
+        });
+
+        registerRow.add(lblNew);
+        registerRow.add(btnGoRegister);
+
+        footer.add(registerRow, BorderLayout.SOUTH);
+
+        card.add(header, BorderLayout.NORTH);
+        card.add(formPanel, BorderLayout.CENTER);
+        card.add(footer, BorderLayout.SOUTH);
+        return card;
+    }
+
+    private void showLoginCard() {
+        setInlineError(lblLoginError, null);
+        cardLayout.show(rightCardsPanel, CARD_LOGIN);
+        if (getRootPane() != null) {
+            getRootPane().setDefaultButton(btnSignIn);
+        }
+    }
+
+    // ===== Temporary stubs: replaced in the next parts =====
+
+    private void showRegisterCard() {
+        cardLayout.show(rightCardsPanel, CARD_REGISTER);
+    }
+
+    private void handleSignIn() {
+    }
+
+    private void setInlineError(JLabel label, String message) {
+        if (label == null) {
+            return;
+        }
+        if (message == null || message.trim().isEmpty()) {
+            label.setText(" ");
+            label.setOpaque(false);
+            label.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        } else {
+            label.setText("  " + message.trim());
+            label.setOpaque(true);
+            label.setBackground(new Color(64, 20, 30));
+            label.setForeground(new Color(252, 140, 140));
+            label.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(new Color(120, 40, 52)),
+                    BorderFactory.createEmptyBorder(4, 6, 4, 6)
+            ));
+        }
     }
 
     private JPanel createRegisterCard() {
         return new JPanel();
     }
 
-    private void showLoginCard() {
-        cardLayout.show(rightCardsPanel, CARD_LOGIN);
-    }
 
     private void checkStartupErrors() {
     }
