@@ -25,3 +25,7 @@ import java.time.format.DateTimeFormatter;
     private String relatedReportId;
     private String createdAt;
     private boolean read;
+        
+    public NotificationItem() {
+    this("", "ALL", CAT_SYSTEM, "", "", "");
+    }
