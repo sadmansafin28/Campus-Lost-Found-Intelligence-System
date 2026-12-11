@@ -408,3 +408,225 @@ public class WebPortalServer {
 
         throw new InvalidInputException("Unsupported HTTP method for /api/reports.");
     }
+
+    private void handleResolveReport(HttpExchange ex, Map<String, String> body) throws CampusSystemException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            throw new InvalidInputException("POST required.");
+        }
+        UserAccount user = requireAuth(ex);
+        String reportId = body.get("reportId");
+        synchronized (lock) {
+            ItemReport report = reportManager.findReportById(reportId);
+            if (report == null) {
+                throw new InvalidInputException("Report not found: " + reportId);
+            }
+            if (!user.canManageReport(report)) {
+                throw new AuthenticationException("You can only resolve your own reports. Use Submit Claim instead.");
+            }
+            reportManager.updateStatusChecked(reportId, ItemReport.STATUS_RESOLVED);
+            activityLogger.log(user, "WEB_RESOLVE", "Marked " + reportId + " as Resolved via Web/Mobile.");
+        }
+        sendJson(ex, 200, "{\"ok\":true}");
+    }
+
+    private void handleDeleteReport(HttpExchange ex, Map<String, String> body) throws CampusSystemException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            throw new InvalidInputException("POST required.");
+        }
+        UserAccount user = requireAuth(ex);
+        String reportId = body.get("reportId");
+        synchronized (lock) {
+            ItemReport report = reportManager.findReportById(reportId);
+            if (report == null) {
+                throw new InvalidInputException("Report not found: " + reportId);
+            }
+            if (!user.canManageReport(report)) {
+                throw new AuthenticationException("Only Staff/Admin or report owner can delete this report.");
+            }
+            reportManager.deleteReportChecked(reportId);
+            activityLogger.log(user, "WEB_DELETE", "Deleted " + reportId + " via Web/Mobile.");
+        }
+        sendJson(ex, 200, "{\"ok\":true}");
+    }
+
+    private void handleMatches(HttpExchange ex, Map<String, String> query) throws CampusSystemException {
+        requireAuth(ex);
+        String targetId = query.get("reportId");
+        synchronized (lock) {
+            ArrayList<MatchResult> matches;
+            if (targetId != null && !targetId.trim().isEmpty()) {
+                ItemReport target = reportManager.findReportById(targetId);
+                matches = (target == null)
+                        ? new ArrayList<MatchResult>()
+                        : matchEngine.findMatches(target, reportManager.getAllReports());
+            } else {
+                matches = matchEngine.findAllMatches(reportManager.getAllReports());
+            }
+            StringBuilder sb = new StringBuilder("{\"matches\":[");
+            for (int i = 0; i < matches.size(); i++) {
+                if (i > 0) {
+                    sb.append(',');
+                }
+                sb.append(matchToJson(matches.get(i)));
+            }
+            sb.append("]}");
+            sendJson(ex, 200, sb.toString());
+        }
+    }
+
+    private void handleClaims(HttpExchange ex, Map<String, String> body) throws CampusSystemException {
+        UserAccount user = requireAuth(ex);
+        if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            synchronized (lock) {
+                ArrayList<ClaimRequest> list = claimManager.getClaimsForUser(user);
+                StringBuilder sb = new StringBuilder("{\"claims\":[");
+                for (int i = 0; i < list.size(); i++) {
+                    if (i > 0) {
+                        sb.append(',');
+                    }
+                    sb.append(claimToJson(list.get(i)));
+                }
+                sb.append("]}");
+                sendJson(ex, 200, sb.toString());
+            }
+            return;
+        }
+        if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            String reportId = body.get("reportId");
+            String contact = body.get("contactInfo");
+            String proof = body.get("proofDetails");
+            synchronized (lock) {
+                ItemReport target = reportManager.findReportById(reportId);
+                if (target == null) {
+                    throw new InvalidInputException("Report not found: " + reportId);
+                }
+                ClaimRequest created = claimManager.submitClaimChecked(target, user, contact, proof);
+                activityLogger.log(user, "WEB_CLAIM", "Submitted claim " + created.getClaimId() + " for " + reportId);
+                notificationManager.notifyClaimSubmitted(created);
+                sendJson(ex, 200, "{\"claim\":" + claimToJson(created) + "}");
+            }
+            return;
+        }
+        throw new InvalidInputException("Unsupported HTTP method for /api/claims.");
+    }
+
+    private void handleReviewClaim(HttpExchange ex, Map<String, String> body) throws CampusSystemException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            throw new InvalidInputException("POST required.");
+        }
+        UserAccount user = requireAuth(ex);
+        String claimId = body.get("claimId");
+        String action = safeStr(body.get("action"), "");
+        String notes = body.get("notes");
+
+        synchronized (lock) {
+            if ("WITHDRAW".equalsIgnoreCase(action)) {
+                claimManager.withdrawClaimChecked(claimId, user);
+                activityLogger.log(user, "WEB_WITHDRAW_CLAIM", "Withdrew claim " + claimId);
+            } else if ("APPROVE".equalsIgnoreCase(action)) {
+                claimManager.approveClaimChecked(claimId, user, notes, reportManager);
+                ClaimRequest updated = claimManager.findClaimById(claimId);
+                notificationManager.notifyClaimReviewed(updated);
+                activityLogger.log(user, "WEB_APPROVE_CLAIM", "Approved claim " + claimId);
+            } else if ("REJECT".equalsIgnoreCase(action)) {
+                claimManager.rejectClaimChecked(claimId, user, notes);
+                ClaimRequest updated = claimManager.findClaimById(claimId);
+                notificationManager.notifyClaimReviewed(updated);
+                activityLogger.log(user, "WEB_REJECT_CLAIM", "Rejected claim " + claimId);
+            } else {
+                throw new InvalidInputException("Invalid claim review action: " + action);
+            }
+        }
+        sendJson(ex, 200, "{\"ok\":true}");
+    }
+
+    private void handleNotifications(HttpExchange ex, Map<String, String> body) throws CampusSystemException {
+        UserAccount user = requireAuth(ex);
+        if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            synchronized (lock) {
+                ArrayList<NotificationItem> list = notificationManager.getNotificationsForUser(user);
+                StringBuilder sb = new StringBuilder("{\"notifications\":[");
+                for (int i = 0; i < list.size(); i++) {
+                    if (i > 0) {
+                        sb.append(',');
+                    }
+                    NotificationItem n = list.get(i);
+                    sb.append("{\"id\":").append(q(n.getNotificationId()))
+                            .append(",\"category\":").append(q(n.getCategory()))
+                            .append(",\"title\":").append(q(n.getTitle()))
+                            .append(",\"message\":").append(q(n.getMessage()))
+                            .append(",\"reportId\":").append(q(n.getRelatedReportId()))
+                            .append(",\"createdAt\":").append(q(n.getCreatedAt()))
+                            .append(",\"read\":").append(n.isRead()).append("}");
+                }
+                sb.append("]}");
+                sendJson(ex, 200, sb.toString());
+            }
+            return;
+        }
+        if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            synchronized (lock) {
+                String id = body.get("id");
+                if (id == null || id.trim().isEmpty()) {
+                    notificationManager.markAllAsRead(user);
+                } else {
+                    notificationManager.markAsRead(id);
+                }
+            }
+            sendJson(ex, 200, "{\"ok\":true}");
+            return;
+        }
+        throw new InvalidInputException("Unsupported HTTP method for /api/notifications.");
+    }
+
+    private void handleLoadDemo(HttpExchange ex) throws CampusSystemException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            throw new InvalidInputException("POST required.");
+        }
+        UserAccount user = requireAuth(ex);
+        int added;
+        synchronized (lock) {
+            added = reportManager.loadSampleDemoData();
+            if (added > 0) {
+                activityLogger.log(user, "WEB_LOAD_DEMO", "Loaded " + added + " demo reports via Web/Mobile.");
+            }
+        }
+        sendJson(ex, 200, "{\"added\":" + added + "}");
+    }
+
+    private void handleExportCsv(HttpExchange ex) throws IOException {
+        try {
+            String token = parseQueryParams(ex.getRequestURI().getRawQuery()).get("token");
+            if (token == null || sessions.get(token) == null) {
+                requireAuth(ex);
+            }
+            StringBuilder csv = new StringBuilder();
+            csv.append("Report ID,Type,Item Name,Category,Location,Date,Status,Reporter Name,Student ID,Description\n");
+            synchronized (lock) {
+                ArrayList<ItemReport> all = reportManager.getAllReports();
+                for (int i = 0; i < all.size(); i++) {
+                    ItemReport r = all.get(i);
+                    csv.append(CsvExporter.escapeCsv(r.getReportId())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getTypeLabel())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getItemName())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getCategory())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getLocation())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getReportDate())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getStatus())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getReporterName())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getStudentId())).append(',')
+                            .append(CsvExporter.escapeCsv(r.getDescription())).append('\n');
+                }
+            }
+            byte[] bytes = csv.toString().getBytes(StandardCharsets.UTF_8);
+            Headers h = ex.getResponseHeaders();
+            h.set("Content-Type", "text/csv; charset=UTF-8");
+            h.set("Content-Disposition", "attachment; filename=\"campus_lost_found_reports.csv\"");
+            ex.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = ex.getResponseBody()) {
+                os.write(bytes);
+            }
+        } catch (AuthenticationException authEx) {
+            sendJsonSafe(ex, 401, "{\"error\":" + q(authEx.getMessage()) + "}");
+        }
+    }
