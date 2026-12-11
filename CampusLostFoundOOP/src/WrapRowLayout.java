@@ -33,3 +33,22 @@ public class WrapRowLayout implements LayoutManager {
         this.vgap = vgap;
         this.stretch = stretch;
     }
+@Override
+public void addLayoutComponent(String name, Component comp) {
+}
+
+@Override
+public void removeLayoutComponent(Component comp) {
+}
+
+@Override
+public Dimension preferredLayoutSize(Container parent) {
+    synchronized (parent.getTreeLock()) {
+        Insets in = parent.getInsets();
+        int avail = parent.getWidth() - in.left - in.right;
+        int[] r = measure(parent, avail > 0 ? avail : Integer.MAX_VALUE);
+        lastPrefRows = r[2];
+        int maxRowW = r[0];
+        return new Dimension(in.left + in.right + maxRowW, in.top + in.bottom + r[1]);
+    }
+}
