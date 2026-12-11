@@ -69,3 +69,10 @@ import java.time.format.DateTimeFormatter;
     public String getCreatedAt() {
         return createdAt;
     }
+        public boolean isRead() {
+        return read;
+    }
+
+    public void setRead(boolean read) {
+        this.read = read;
+    }
