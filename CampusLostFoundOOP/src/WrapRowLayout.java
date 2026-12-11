@@ -68,3 +68,31 @@ public Dimension minimumLayoutSize(Container parent) {
         return new Dimension(in.left + in.right + widest, in.top + in.bottom + maxH);
     }
 }
+@Override
+public void layoutContainer(Container parent) {
+    synchronized (parent.getTreeLock()) {
+        Insets in = parent.getInsets();
+        int avail = parent.getWidth() - in.left - in.right;
+        java.util.ArrayList<Component> row = new java.util.ArrayList<Component>();
+        int rowW = 0;
+        int y = in.top;
+        int rows = 0;
+        for (Component c : parent.getComponents()) {
+            if (!c.isVisible()) {
+                continue;
+            }
+            int w = c.getPreferredSize().width;
+            if (!row.isEmpty() && rowW + hgap + w > avail) {
+                y += placeRow(row, in.left, y, avail) + vgap;
+                rows++;
+                row.clear();
+                rowW = 0;
+            }
+            rowW += (row.isEmpty() ? 0 : hgap) + w;
+            row.add(c);
+        }
+        if (!row.isEmpty()) {
+            placeRow(row, in.left, y, avail);
+            rows++;
+        }
+        rows = Math.max(rows, 1);
