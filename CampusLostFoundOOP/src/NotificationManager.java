@@ -1,4 +1,4 @@
-ackage campuslostfound;
+package campuslostfound;
 
 import java.io.File;
 import java.io.FileInputStream;
