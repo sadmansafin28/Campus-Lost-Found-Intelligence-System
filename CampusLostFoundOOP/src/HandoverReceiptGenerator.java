@@ -137,3 +137,4 @@ public final class HandoverReceiptGenerator {
         return lastErrorMessage;
     }
 }
+
