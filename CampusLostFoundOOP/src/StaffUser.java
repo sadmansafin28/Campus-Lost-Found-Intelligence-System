@@ -47,3 +47,63 @@ public class StaffUser extends UserAccount {
                 ? "Admin Building, Room 104"
                 : safeTrim(deskLocation);
     }
+
+     public String getDesignation() {
+        return designation;
+    }
+
+    public void setDesignation(String designation) {
+        this.designation = safeTrim(designation);
+    }
+
+    public String getDeskLocation() {
+        return deskLocation;
+    }
+
+    public void setDeskLocation(String deskLocation) {
+        this.deskLocation = safeTrim(deskLocation);
+    }
+
+    /** Shows "STAFF-001" style IDs as "ADMIN-001" (stored ID is unchanged for report ownership). */
+    @Override
+    public String getDisplayId() {
+        String id = getUniversityId();
+        if (id != null && id.toUpperCase().startsWith("STAFF-")) {
+            return "ADMIN-" + id.substring(6);
+        }
+        return id;
+    }
+
+    @Override
+    public String getRoleLabel() {
+        return "ADMIN";
+    }
+
+    @Override
+    public String getRoleDisplayName() {
+        return "Admin";
+    }
+
+    @Override
+    public boolean hasAdminPrivileges() {
+        return true;
+    }
+
+     @Override
+    public String getProfileDetailsText() {
+        String emailDisplay = getEmail().isEmpty() ? "Not provided" : getEmail();
+        return "Account Role   : " + getRoleDisplayName() + "\n"
+                + "Username       : " + getUsername() + "\n"
+                + "Full Name      : " + getFullName() + "\n"
+                + "Admin ID       : " + getDisplayId() + "\n"
+                + "Department     : " + getDepartment() + "\n"
+                + "Designation    : " + designation + "\n"
+                + "Desk Location  : " + deskLocation + "\n"
+                + "Email          : " + emailDisplay + "\n"
+                + "Member Since   : " + getCreatedDate() + "\n"
+                + "Permissions    : Full access (resolve/delete any report, approve/reject claims, manage logs)";
+    }
+}
+
+
+   
