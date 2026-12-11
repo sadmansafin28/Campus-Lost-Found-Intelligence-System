@@ -24,7 +24,7 @@ public class StudentUser extends UserAccount {
         this.batchYear = "2026";
     }
 
- /**
+    /**
      * Convenience constructor chaining to full constructor with default batch year.
      */
     public StudentUser(String username, String passwordHash, String fullName,
@@ -34,7 +34,7 @@ public class StudentUser extends UserAccount {
                 program, "2026");
     }
 
-     /**
+    /**
      * Full constructor initializing student-specific details.
      */
     public StudentUser(String username, String passwordHash, String fullName,
@@ -45,14 +45,14 @@ public class StudentUser extends UserAccount {
         this.batchYear = safeTrim(batchYear).isEmpty() ? "2026" : safeTrim(batchYear);
     }
 
-   public String getProgram() {
-       return program;
-   }
-    
+    public String getProgram() {
+        return program;
+    }
+
     public void setProgram(String program) {
-        thie.program = safeTrim(program)
-            }
-  
+        this.program = safeTrim(program);
+    }
+
     public String getBatchYear() {
         return batchYear;
     }
@@ -76,7 +76,7 @@ public class StudentUser extends UserAccount {
         return false;
     }
 
-     @Override
+    @Override
     public String getProfileDetailsText() {
         String emailDisplay = getEmail().isEmpty() ? "Not provided" : getEmail();
         return "Account Role   : " + getRoleDisplayName() + "\n"
@@ -91,10 +91,3 @@ public class StudentUser extends UserAccount {
                 + "Permissions    : Submit reports, search & match, submit ownership claims, resolve own reports";
     }
 }
-
-
-
-
-
-
-
