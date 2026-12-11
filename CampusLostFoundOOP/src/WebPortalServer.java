@@ -700,3 +700,46 @@ public class WebPortalServer {
                 + "}";
     }
 
+     private static String q(String s) {
+        if (s == null) {
+            return "\"\"";
+        }
+        StringBuilder sb = new StringBuilder("\"");
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            switch (ch) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\b': sb.append("\\b"); break;
+                case '\f': sb.append("\\f"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (ch < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) ch));
+                    } else {
+                        sb.append(ch);
+                    }
+            }
+        }
+        sb.append('"');
+        return sb.toString();
+    }
+
+    private static String safeStr(String val, String fallback) {
+        return (val == null || val.trim().isEmpty()) ? fallback : val.trim();
+    }
+
+    // --- Lightweight Request Parsing & Error Mapping ---
+
+    private interface RouteAction {
+        void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException;
+    }
+
+    private class JsonHandler implements HttpHandler {
+        private final RouteAction action;
+
+        JsonHandler(RouteAction action) {
+            this.action = action;
+        }
