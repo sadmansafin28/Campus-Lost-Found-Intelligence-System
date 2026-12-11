@@ -50,6 +50,7 @@ public class WebPortalServer {
     private HttpServer server;
     private ExecutorService executor;
     private boolean running = false;
+
     public WebPortalServer(ReportManager reportManager, AuthManager authManager,
                            ClaimManager claimManager, ActivityLogger activityLogger,
                            NotificationManager notificationManager, int port) {
@@ -127,7 +128,8 @@ public class WebPortalServer {
         }
         return requestedPort;
     }
-     /**
+
+    /**
      * Returns localhost and active LAN IPv4 URLs for PC and Mobile devices.
      */
     public ArrayList<String> getAccessUrls() {
@@ -238,6 +240,7 @@ public class WebPortalServer {
             }
         });
     }
+
     private UserAccount requireAuth(HttpExchange ex) throws AuthenticationException {
         String token = ex.getRequestHeaders().getFirst("X-Auth-Token");
         if (token == null || token.trim().isEmpty()) {
@@ -374,6 +377,7 @@ public class WebPortalServer {
             }
             return;
         }
+
         if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
             String type = safeStr(body.get("type"), "LOST").toUpperCase();
             boolean isLost = !"FOUND".equalsIgnoreCase(type);
@@ -391,9 +395,9 @@ public class WebPortalServer {
                 String reportId = reportManager.generateUniqueReportId(isLost ? "LOST" : "FOUND");
                 ItemReport report = isLost
                         ? new LostItem(reportId, studentName, studentId, contact, itemName,
-                        category, description, location, date, ItemReport.STATUS_ACTIVE, extra)
+                                category, description, location, date, ItemReport.STATUS_ACTIVE, extra)
                         : new FoundItem(reportId, studentName, studentId, contact, itemName,
-                        category, description, location, date, ItemReport.STATUS_ACTIVE, extra);
+                                category, description, location, date, ItemReport.STATUS_ACTIVE, extra);
                 reportManager.addReportChecked(report);
                 activityLogger.log(user, isLost ? "WEB_SUBMIT_LOST" : "WEB_SUBMIT_FOUND",
                         "Submitted " + reportId + " (" + report.getItemName() + ") via Web/Mobile.");
@@ -700,7 +704,7 @@ public class WebPortalServer {
                 + "}";
     }
 
-     private static String q(String s) {
+    private static String q(String s) {
         if (s == null) {
             return "\"\"";
         }
@@ -744,7 +748,7 @@ public class WebPortalServer {
             this.action = action;
         }
 
-         @Override
+        @Override
         public void handle(HttpExchange ex) {
             try {
                 if ("OPTIONS".equalsIgnoreCase(ex.getRequestMethod())) {
@@ -802,7 +806,7 @@ public class WebPortalServer {
         }
     }
 
-   private static void sendJsonSafe(HttpExchange ex, int status, String json) {
+    private static void sendJsonSafe(HttpExchange ex, int status, String json) {
         try {
             sendJson(ex, status, json);
         } catch (DataStorageException ignored) {
@@ -846,7 +850,16 @@ public class WebPortalServer {
         }
         return map;
     }
- String s = json.trim();
+
+    /**
+     * Parses a flat JSON object {"key":"value", ...} safely without external JSON libraries.
+     */
+    static Map<String, String> parseFlatJsonObject(String json) {
+        Map<String, String> map = new HashMap<String, String>();
+        if (json == null) {
+            return map;
+        }
+        String s = json.trim();
         if (s.length() < 2 || s.charAt(0) != '{') {
             return map;
         }
@@ -875,14 +888,7 @@ public class WebPortalServer {
             if (s.charAt(i) == '"') {
                 String val = readJsonString(s, i, nextIdx);
                 i = nextIdx[0];
-                map.put(/**
-     * Parses a flat JSON object {"key":"value", ...} safely without external JSON libraries.
-     */
-    static Map<String, String> parseFlatJsonObject(String json) {
-        Map<String, String> map = new HashMap<String, String>();
-        if (json == null) {
-            return map;
-        }key, val);
+                map.put(key, val);
             } else {
                 int start = i;
                 while (i < n && s.charAt(i) != ',' && s.charAt(i) != '}') {
@@ -896,7 +902,8 @@ public class WebPortalServer {
         }
         return map;
     }
-private static String readJsonString(String s, int quoteStart, int[] outNextIndex) {
+
+    private static String readJsonString(String s, int quoteStart, int[] outNextIndex) {
         StringBuilder sb = new StringBuilder();
         int i = quoteStart + 1;
         int n = s.length();
@@ -926,18 +933,8 @@ private static String readJsonString(String s, int quoteStart, int[] outNextInde
         outNextIndex[0] = n;
         return sb.toString();
     }
- private static final String MANIFEST_JSON = "{\n"
-            + "  \"name\": \"Campus Lost & Found Intelligent System\",\n"
-            + "  \"short_name\": \"CampusL&F\",\n"
-            + "  \"start_url\": \"/\",\n"
-            + "  \"display\": \"standalone\",\n"
-            + "  \"background_color\": \"#F3F6FB\",\n"
-            + "  \"theme_color\": \"#0F172A\",\n"
-            + "  \"icons\": [\n"
-            + "    {\"src\": \"/icon.svg\", \"sizes\": \"any\", \"type\": \"image/svg+xml\"}\n"
-            + "  ]\n"
-            + "}";
-  private static final String MANIFEST_JSON = "{\n"
+
+    private static final String MANIFEST_JSON = "{\n"
             + "  \"name\": \"Campus Lost & Found Intelligent System\",\n"
             + "  \"short_name\": \"CampusL&F\",\n"
             + "  \"start_url\": \"/\",\n"
@@ -949,9 +946,7 @@ private static String readJsonString(String s, int quoteStart, int[] outNextInde
             + "  ]\n"
             + "}";
 
-   6.6 44.6Z' fill='#A855F7'/>"
-            + "<circle cx='64' cy='52' r='4.5' fill='#A855F7'/>"
-            + "</svg>"; private static final String ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'>"
+    private static final String ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'>"
             + "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
             + "<stop offset='0%' stop-color='#22143A'/><stop offset='100%' stop-color='#08050E'/>"
             + "</linearGradient></defs>"
@@ -960,5 +955,7 @@ private static String readJsonString(String s, int quoteStart, int[] outNextInde
             + "<circle cx='64' cy='52' r='30' fill='#FFFFFF'/>"
             + "<path d='M64 110C56 98 40 78 36 62H92C88 78 72 98 64 110Z' fill='#FFFFFF'/>"
             + "<path d='M79 52A15 15 0 1 1 69.13 37.9' fill='none' stroke='#A855F7' stroke-width='6.5' stroke-linecap='round'/>"
-            + "<path d='M78.5 41.5L71.3 31L6
+            + "<path d='M78.5 41.5L71.3 31L66.6 44.6Z' fill='#A855F7'/>"
+            + "<circle cx='64' cy='52' r='4.5' fill='#A855F7'/>"
+            + "</svg>";
 }
