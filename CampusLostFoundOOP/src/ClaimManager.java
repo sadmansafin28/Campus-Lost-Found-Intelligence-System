@@ -331,3 +331,112 @@ public class ClaimManager implements DataRepository {
         Collections.sort(visible);
         return visible;
     }
+public ArrayList<ClaimRequest> getAllClaims() {
+        ArrayList<ClaimRequest> copy = new ArrayList<ClaimRequest>(claims);
+        Collections.sort(copy);
+        return copy;
+    }
+
+    public int getPendingClaimsCount() {
+        int count = 0;
+        for (int i = 0; i < claims.size(); i++) {
+            if (claims.get(i).isPending()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int getPendingClaimsCountForUser(UserAccount user) {
+        ArrayList<ClaimRequest> visible = getClaimsForUser(user);
+        int count = 0;
+        for (int i = 0; i < visible.size(); i++) {
+            if (visible.get(i).isPending()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public void saveClaimsChecked() throws DataStorageException {
+        File file = new File(dataFilePath);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
+            out.writeObject(claims);
+        } catch (IOException | SecurityException ex) {
+            throw new DataStorageException("Failed to save claims: " + ex.getMessage(), ex);
+        }
+    }
+
+    public boolean saveClaims() {
+        try {
+            saveClaimsChecked();
+            return true;
+        } catch (DataStorageException ex) {
+            this.lastErrorMessage = ex.getMessage();
+            return false;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public boolean loadClaims() {
+        this.lastErrorMessage = null;
+        File file = new File(dataFilePath);
+        if (!file.exists()) {
+            this.claims = new ArrayList<ClaimRequest>();
+            return true;
+        }
+        if (file.length() == 0) {
+            this.claims = new ArrayList<ClaimRequest>();
+            this.lastErrorMessage = "Claims file '" + dataFilePath + "' is empty or corrupted.";
+            return false;
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            Object obj = in.readObject();
+            if (!(obj instanceof ArrayList<?>)) {
+                this.claims = new ArrayList<ClaimRequest>();
+                this.lastErrorMessage = "Invalid claims data format.";
+                return false;
+            }
+            ArrayList<?> raw = (ArrayList<?>) obj;
+            ArrayList<ClaimRequest> loaded = new ArrayList<ClaimRequest>();
+            for (int i = 0; i < raw.size(); i++) {
+                Object elem = raw.get(i);
+                if (elem instanceof ClaimRequest) {
+                    loaded.add((ClaimRequest) elem);
+                } else {
+                    throw new ClassCastException("Invalid object inside claims list.");
+                }
+            }
+            this.claims = loaded;
+            return true;
+        } catch (IOException | ClassNotFoundException | ClassCastException ex) {
+            this.claims = new ArrayList<ClaimRequest>();
+            this.lastErrorMessage = "Could not load claims (file may be corrupted): " + ex.getMessage();
+            return false;
+        }
+    }
+
+    @Override
+    public boolean saveData() {
+        return saveClaims();
+    }
+
+    @Override
+    public boolean loadData() {
+        return loadClaims();
+    }
+
+    @Override
+    public String getDataFilePath() {
+        return dataFilePath;
+    }
+
+    @Override
+    public String getLastErrorMessage() {
+        return lastErrorMessage;
+    }
+}
