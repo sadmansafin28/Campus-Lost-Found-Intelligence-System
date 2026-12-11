@@ -1,4 +1,4 @@
- campuslostfound;
+package campuslostfound;
 /**
 * Base checked exception for all domain, authentication, validation, and storage
   * error in the Campus Lost & Found Intelligent System.
