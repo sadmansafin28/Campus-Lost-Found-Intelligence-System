@@ -165,4 +165,24 @@ public ArrayList<ActivityLogEntry>getAllEntries(String actionFilter) {
             return false;
         }
     }  
-    
+
+    @Overrride
+    public boolen saveData() {
+        return saveLogs();
+    }
+
+    @Override 
+    public boolen loadData() {
+        return Load loadLogs();
+    }
+
+    @Override
+    public String getDataFilePath() {
+        return dataFilePath;
+    }
+
+    @Override 
+    Public String getLastErrorMessage() {
+        return lastErrorMessage;
+    }
+}
