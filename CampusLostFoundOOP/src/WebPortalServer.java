@@ -50,3 +50,80 @@ public class WebPortalServer {
     private HttpServer server;
     private ExecutorService executor;
     private boolean running = false;
+    public WebPortalServer(ReportManager reportManager, AuthManager authManager,
+                           ClaimManager claimManager, ActivityLogger activityLogger,
+                           NotificationManager notificationManager, int port) {
+        this.reportManager = reportManager != null ? reportManager : new ReportManager();
+        this.authManager = authManager != null ? authManager : new AuthManager();
+        this.claimManager = claimManager != null ? claimManager : new ClaimManager();
+        this.activityLogger = activityLogger != null ? activityLogger : new ActivityLogger();
+        this.notificationManager = notificationManager != null
+                ? notificationManager
+                : new NotificationManager();
+        this.matchEngine = new MatchEngine(this.reportManager);
+        this.requestedPort = port;
+    }
+
+    public static void main(String[] args) {
+        int port = DEFAULT_PORT;
+        if (args != null && args.length > 0) {
+            try {
+                port = Integer.parseInt(args[0]);
+            } catch (NumberFormatException ignored) {
+                port = DEFAULT_PORT;
+            }
+        }
+        WebPortalServer portal = new WebPortalServer(
+                new ReportManager(), new AuthManager(), new ClaimManager(),
+                new ActivityLogger(), new NotificationManager(), port
+        );
+        try {
+            portal.start();
+            System.out.println("Campus Lost & Found Mobile/PC Portal running:");
+            for (String url : portal.getAccessUrls()) {
+                System.out.println("  -> " + url);
+            }
+        } catch (DataStorageException ex) {
+            System.err.println("Could not start WebPortalServer: " + ex.getMessage());
+        }
+    }
+
+    public synchronized void start() throws DataStorageException {
+        if (running) {
+            return;
+        }
+        try {
+            server = HttpServer.create(new InetSocketAddress(requestedPort), 0);
+            executor = Executors.newFixedThreadPool(8);
+            server.setExecutor(executor);
+            registerRoutes(server);
+            server.start();
+            running = true;
+        } catch (IOException ex) {
+            throw new DataStorageException("Failed to start Mobile/PC Web Portal on port "
+                    + requestedPort + ": " + ex.getMessage(), ex);
+        }
+    }
+
+    public synchronized void stop() {
+        if (server != null) {
+            server.stop(0);
+            server = null;
+        }
+        if (executor != null) {
+            executor.shutdownNow();
+            executor = null;
+        }
+        running = false;
+    }
+
+    public synchronized boolean isRunning() {
+        return running;
+    }
+
+    public synchronized int getPort() {
+        if (server != null) {
+            return server.getAddress().getPort();
+        }
+        return requestedPort;
+    }
