@@ -33,3 +33,4 @@ public class WrapRowLayout implements LayoutManager {
         this.vgap = vgap;
         this.stretch = stretch;
     }
+}

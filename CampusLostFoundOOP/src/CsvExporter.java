@@ -13,13 +13,13 @@ import java.util.List;
  * Utility class exporting Lost & Found reports and claim records to UTF-8 CSV files
  * compatible with Microsoft Excel and Google Sheets.
  */
+
 public final class CsvExporter {
 
     private static String lastErrorMessage = null;
 
     private CsvExporter() {
     }
-
     /**
      * Exports a list of ItemReport objects and throws checked exceptions on failure.
      */

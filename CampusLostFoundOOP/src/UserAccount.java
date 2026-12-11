@@ -139,4 +139,5 @@ public abstract class UserAccount implements Serializable {
             return Integer.toHexString(input.hashCode());
         }
     }
+}
 

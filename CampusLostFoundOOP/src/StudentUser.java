@@ -50,7 +50,7 @@ public class StudentUser extends UserAccount {
    }
     
     public void setProgram(String program) {
-        thie.program = safeTrim(program)
+        thie.program = safeTrim(program);
             }
   
     public String getBatchYear() {

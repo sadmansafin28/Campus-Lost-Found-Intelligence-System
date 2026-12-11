@@ -16,15 +16,14 @@ public CampusSystemException(String massage) {
   this("SYSTEM_ERROR" , massage);
 }
 
-public CampuSystemException(String errorCode, String massage) {
-  super(massage);
-  this.errorCode = (errorCode == null || errorCode.trim().isEmpty())
-    ? "SYSTEM_ERROR"
-    : errorCode.trim();
-}
-
+  public CampusSystemException(String errorCode, String message) {
+    super(message);
+    this.errorCode = (errorCode == null || errorCode.trim().isEmpty())
+            ? "SYSTEM_ERROR"
+            : errorCode.trim();
+  }
   public CampusSystemException(String errorCode, String massage, Throwable cause) {
-    super(massage, cause):
+    super(massage, cause);
     this.errorCode = (errorCode == null || errorCode.trim().isEmpty())
       ? "SYSTEM_ERROR"
       : errorCode.trim();
