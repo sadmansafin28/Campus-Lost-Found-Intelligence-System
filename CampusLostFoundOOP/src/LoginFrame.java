@@ -7,11 +7,13 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -203,11 +205,11 @@ public class LoginFrame extends JFrame {
 
         JLabel features = new JLabel(
                 "<html><br>"
-                        + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Smart lost-vs-found matching<br><br>"
-                        + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Ownership verification &amp; claims desk<br><br>"
-                        + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Student &amp; coordinator roles<br><br>"
-                        + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Desktop app + mobile/PC web portal"
-                        + "</html>");
+                + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Smart lost-vs-found matching<br><br>"
+                + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Ownership verification &amp; claims desk<br><br>"
+                + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Student &amp; coordinator roles<br><br>"
+                + "<span style='color:#A855F7'>&#9679;</span>&nbsp; Desktop app + mobile/PC web portal"
+                + "</html>");
         features.setFont(ThemePalette.FONT_BODY);
         features.setForeground(new Color(214, 200, 240));
         features.setAlignmentX(LEFT_ALIGNMENT);
