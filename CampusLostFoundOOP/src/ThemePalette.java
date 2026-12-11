@@ -620,3 +620,183 @@ public final class ThemePalette {
         avatar.setPreferredSize(new Dimension(38, 38));
         return avatar;
     }
+private static String extractInitials(String fullName) {
+        if (fullName == null || fullName.trim().isEmpty()) {
+            return "U";
+        }
+        String[] parts = fullName.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, 1).toUpperCase();
+        }
+        return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
+    }
+
+    static Color blend(Color a, Color b, float t) {
+        return new Color(
+                Math.round(a.getRed() + (b.getRed() - a.getRed()) * t),
+                Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * t),
+                Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * t));
+    }
+
+    /**
+     * Rounded input border with an optional soft focus ring.
+     */
+    private static class RoundedFieldBorder extends AbstractBorder {
+        private static final long serialVersionUID = 1L;
+        private final Color color;
+        private final boolean focused;
+
+        RoundedFieldBorder(Color color, boolean focused) {
+            this.color = color;
+            this.focused = focused;
+        }
+
+        @Override
+        public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            Color parentBg = c.getParent() != null ? c.getParent().getBackground() : CARD_WHITE;
+            // mask square corners so the field reads as rounded
+            g2.setColor(parentBg);
+            Area outside = new Area(new Rectangle(x, y, w, h));
+            outside.subtract(new Area(new RoundRectangle2D.Double(x, y, w - 1, h - 1, 10, 10)));
+            g2.fill(outside);
+            if (focused) {
+                g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), 40));
+                g2.setStroke(new BasicStroke(3f));
+                g2.draw(new RoundRectangle2D.Double(x + 1.5, y + 1.5, w - 4, h - 4, 9, 9));
+            }
+            g2.setColor(color);
+            g2.setStroke(new BasicStroke(focused ? 1.4f : 1f));
+            g2.draw(new RoundRectangle2D.Double(x + 0.5, y + 0.5, w - 2, h - 2, 10, 10));
+            g2.dispose();
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c) {
+            return new Insets(7, 11, 7, 11);
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c, Insets insets) {
+            insets.set(7, 11, 7, 11);
+            return insets;
+        }
+    }
+
+    /**
+     * Custom rounded JButton supporting both solid and outline modern styles.
+     */
+    private static class ModernButton extends JButton {
+        private static final long serialVersionUID = 1L;
+
+        private Color baseColor;
+        private Color textColor;
+        private final boolean outline;
+        private boolean hovered = false;
+        private boolean pressed = false;
+        boolean ghost = false;
+
+        ModernButton(String text, Color baseColor, Color textColor, boolean outline) {
+            super(text);
+            this.baseColor = baseColor;
+            this.textColor = textColor;
+            this.outline = outline;
+
+            setFont(FONT_LABEL);
+            setForeground(textColor);
+            setBackground(baseColor);
+            setContentAreaFilled(false);
+            setFocusPainted(false);
+            setOpaque(false);
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hovered = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hovered = false;
+                    pressed = false;
+                    repaint();
+                }
+
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    pressed = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseReleased(MouseEvent e) {
+                    pressed = false;
+                    repaint();
+                }
+            });
+        }
+
+        @Override
+        public void setBackground(Color bg) {
+            super.setBackground(bg);
+            if (bg != null) {
+                this.baseColor = bg;
+                repaint();
+            }
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+            int arc = 8;
+
+            if (!isEnabled()) {
+                g2.setColor(new Color(36, 28, 56));
+                g2.fillRoundRect(0, 0, w, h, arc, arc);
+                g2.setColor(new Color(110, 98, 138));
+            } else if (ghost) {
+                g2.setColor(pressed ? new Color(52, 38, 82)
+                        : (hovered ? new Color(36, 28, 56) : CARD_WHITE));
+                g2.fillRoundRect(0, 0, w - 1, h - 1, arc, arc);
+                g2.setColor(hovered ? new Color(78, 62, 112) : BORDER_LIGHT);
+                g2.setStroke(new BasicStroke(1f));
+                g2.drawRoundRect(0, 0, w - 1, h - 1, arc, arc);
+                g2.setColor(getForeground());
+            } else if (outline) {
+                g2.setColor(pressed ? new Color(52, 38, 82)
+                        : (hovered ? SUBTLE_SURFACE : CARD_WHITE));
+                g2.fillRoundRect(0, 0, w - 1, h - 1, arc, arc);
+                g2.setColor(hovered ? baseColor : new Color(78, 62, 112));
+                g2.setStroke(new BasicStroke(1f));
+                g2.drawRoundRect(0, 0, w - 1, h - 1, arc, arc);
+                g2.setColor(baseColor);
+            } else {
+                Color fill = baseColor;
+                if (pressed) {
+                    fill = blend(baseColor, Color.BLACK, 0.22f);
+                } else if (hovered) {
+                    fill = blend(baseColor, Color.BLACK, 0.10f);
+                }
+                g2.setColor(fill);
+                g2.fillRoundRect(0, 0, w, h, arc, arc);
+                g2.setColor(textColor);
+            }
+
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setFont(getFont());
+            FontMetrics fm = g2.getFontMetrics();
+            String label = getText() == null ? "" : getText();
+            int tx = (w - fm.stringWidth(label)) / 2;
+            int ty = ((h - fm.getHeight()) / 2) + fm.getAscent();
+            g2.drawString(label, tx, ty);
+            g2.dispose();
+        }
+    }
+}
