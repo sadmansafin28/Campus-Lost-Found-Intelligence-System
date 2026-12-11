@@ -41,3 +41,38 @@ public class CategoryChartPanel extends JPanel {
         setBackground(ThemePalette.CARD_WHITE);
         setPreferredSize(new Dimension(360, 220));
     }
+ /**
+     * Updates chart data. Map entries store int[]{lostCount, foundCount}.
+     * The grow-in animation replays only when the numbers actually change.
+     */
+    public void setCategoryData(Map<String, int[]> data) {
+        LinkedHashMap<String, int[]> next = new LinkedHashMap<String, int[]>();
+        if (data != null) {
+            for (Map.Entry<String, int[]> entry : data.entrySet()) {
+                int[] counts = entry.getValue();
+                if (counts != null && counts.length >= 2) {
+                    next.put(entry.getKey(), new int[] { counts[0], counts[1] });
+                }
+            }
+        }
+        boolean changed = !sameData(categoryCounts, next);
+        categoryCounts.clear();
+        categoryCounts.putAll(next);
+        if (changed) {
+            startAnimation();
+        }
+        repaint();
+    }
+
+    private static boolean sameData(Map<String, int[]> a, Map<String, int[]> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (Map.Entry<String, int[]> e : a.entrySet()) {
+            int[] other = b.get(e.getKey());
+            if (other == null || !Arrays.equals(other, e.getValue())) {
+                return false;
+            }
+        }
+        return true;
+    }
