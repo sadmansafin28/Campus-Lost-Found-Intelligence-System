@@ -34,7 +34,96 @@ public class AuthManager implements DataRepository {
                 ? DEFAULT_USERS_FILE
                 : dataFilePath.trim();
         this.lastErrorMessage = null;
-        loadUsers();
+        boolean loaded = loadUsers();
+        if (seedDefaults && loaded && users.isEmpty()) {
+            seedDemoAccounts();
+        }
+    }
+    /**
+     * Seeds default demo Staff/Admin and Student accounts for instant login and viva demos.
+     */
+    public void seedDemoAccounts() {
+        boolean changed = false;
+
+        if (findUserByUsername("admin") == null) {
+            users.add(new StaffUser(
+                    "admin",
+                    UserAccount.hashPassword("admin123"),
+                    "Dr. Mahmud Hasan",
+                    "ADMIN-001",
+                    "lostfound@university.edu",
+                    "Student Affairs",
+                    "Lost & Found Coordinator",
+                    "Admin Building, Room 104"
+            ));
+            changed = true;
+        }
+
+        if (findUserByUsername("ayesha") == null) {
+            users.add(new StudentUser(
+                    "ayesha",
+                    UserAccount.hashPassword("student123"),
+                    "Ayesha Rahman",
+                    "STU-2024-014",
+                    "ayesha.r@university.edu",
+                    "Computer Science & Engineering",
+                    "BSc in CSE",
+                    "2024"
+            ));
+            changed = true;
+        }
+
+        if (findUserByUsername("rafiq") == null) {
+            users.add(new StudentUser(
+                    "rafiq",
+                    UserAccount.hashPassword("student123"),
+                    "Rafiq Hasan",
+                    "STU-2023-088",
+                    "rafiq.h@university.edu",
+                    "Electrical & Electronic Engineering",
+                    "BSc in EEE",
+                    "2023"
+            ));
+            changed = true;
+        }
+
+        if (changed) {
+            saveUsers();
+        }
+    }
+
+    /**
+     * Authenticates a user and throws typed exceptions on invalid input or credentials.
+     */
+    public UserAccount loginChecked(String username, String rawPassword)
+            throws InvalidInputException, AuthenticationException {
+        this.lastErrorMessage = null;
+        if (isNullOrEmpty(username)) {
+            throw new InvalidInputException("Username is required.");
+        }
+        if (rawPassword == null || rawPassword.isEmpty()) {
+            throw new InvalidInputException("Password is required.");
+        }
+
+        UserAccount user = findUserByUsername(username);
+        if (user == null || !user.verifyPassword(rawPassword)) {
+            throw new AuthenticationException("Invalid username or password.");
+        }
+        return user;
+    }
+
+    /**
+     * Authenticates a user by username and plaintext password.
+     *
+     * @return Authenticated UserAccount, or null if credentials are invalid
+     */
+    public UserAccount login(String username, String rawPassword) {
+        try {
+            return loginChecked(username, rawPassword);
+        } catch (CampusSystemException ex) {
+            this.lastErrorMessage = ex.getMessage();
+            return null;
+        }
     }
 
     public UserAccount findUserByUsername(String username) {
