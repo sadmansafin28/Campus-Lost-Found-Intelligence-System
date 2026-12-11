@@ -30,14 +30,13 @@ import javax.swing.event.ChangeListener;
 import javax.swing.table.DefaultTableModel;
 /**
  * Main Java Swing graphical interface for the Campus Lost and Found Intelligent System.
- * <p>
+ *
  * Uses standard Java Swing components only (JFrame, JPanel, JLabel, JTextField,
  * JTextArea, JButton, JComboBox, JTable, JScrollPane, JTabbedPane, JOptionPane,
  * BorderLayout, GridLayout, FlowLayout, DefaultTableModel).
  */
-public class CampusLostFoundGUI extends JFrame {
 
-    private static final long serialVersionUID = 1L;
+public class CampusLostFoundGUI extends JFrame {
 
     // --- Color Palette (Navy Sidebar + Light Grey Workspace + Blue Action Buttons) ---
     private static final Color COLOR_HEADER_NAVY = new Color(16, 42, 67);
@@ -53,19 +52,22 @@ public class CampusLostFoundGUI extends JFrame {
     private static final Color COLOR_TEXT_DARK = new Color(30, 41, 59);
     private static final Color COLOR_TEXT_MUTED = new Color(100, 116, 139);
 
-    private static final Font FONT_TITLE = new Font("SansSerif", Font.BOLD, 20);
+
+     private static final Font FONT_TITLE = new Font("SansSerif", Font.BOLD, 20);
     private static final Font FONT_SECTION = new Font("SansSerif", Font.BOLD, 16);
     private static final Font FONT_LABEL = new Font("SansSerif", Font.BOLD, 13);
     private static final Font FONT_BODY = new Font("SansSerif", Font.PLAIN, 13);
     private static final Font FONT_STAT_VALUE = new Font("SansSerif", Font.BOLD, 30);
 
     private static final String[] REPORT_TABLE_COLUMNS = {
-            "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
+        "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
     };
 
+
     private static final String[] MATCH_TABLE_COLUMNS = {
-            "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
+        "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
     };
+
 
     // Core backend objects
     private final ReportManager reportManager;
