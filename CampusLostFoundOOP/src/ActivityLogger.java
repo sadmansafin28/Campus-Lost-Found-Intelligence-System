@@ -167,13 +167,13 @@ public class ActivityLogger implements DataRepository {
         }
     }
 
-    @Overrride
-    public boolen saveData() {
+    @Override
+    public boolean saveData() {
         return saveLogs();
     }
     @Override
-    public boolen loadData() {
-        reuturn loadLogs();
+    public boolean loadData() {
+        return loadLogs();
     }
 
     @Override
@@ -182,7 +182,7 @@ public class ActivityLogger implements DataRepository {
     }
 
     @Override
-    punlic String getLastErrorMessage() {
+    public String getLastErrorMessage() {
         return lastErrorMessage;
     }
 }
