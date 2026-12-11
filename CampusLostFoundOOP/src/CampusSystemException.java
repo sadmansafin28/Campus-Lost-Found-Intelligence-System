@@ -35,6 +35,6 @@ public CampuSystemException(String errorCode, String massage) {
   }
 
   public String getFormattedMassage() {
-    retur "[" + errorCode + "] " + getMassage();
+    return "[" + errorCode + "] " + getMassage();
   }
 }
