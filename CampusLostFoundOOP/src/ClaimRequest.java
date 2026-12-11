@@ -120,3 +120,100 @@ public class ClaimRequest implements Serializable, Comparable<ClaimRequest> {
                 + "Reviewed By       : " + reviewerDisplay + "\n"
                 + "Review Notes      : " + notesDisplay;
     }
+ private static String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    public String getClaimId() {
+        return claimId;
+    }
+
+    public String getReportId() {
+        return reportId;
+    }
+
+    public String getItemName() {
+        return itemName;
+    }
+
+    public String getReportType() {
+        return reportType;
+    }
+
+    public String getClaimantUsername() {
+        return claimantUsername;
+    }
+
+    public String getClaimantName() {
+        return claimantName;
+    }
+
+    public String getClaimantStudentId() {
+        return claimantStudentId;
+    }
+
+    public String getClaimantContact() {
+        return claimantContact;
+    }
+
+    public String getProofDetails() {
+        return proofDetails;
+    }
+
+    public String getSubmittedDateTime() {
+        return submittedDateTime;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        String clean = safeTrim(status);
+        if (STATUS_APPROVED.equalsIgnoreCase(clean)) {
+            this.status = STATUS_APPROVED;
+        } else if (STATUS_REJECTED.equalsIgnoreCase(clean)) {
+            this.status = STATUS_REJECTED;
+        } else {
+            this.status = STATUS_PENDING;
+        }
+    }
+
+    public String getReviewedBy() {
+        return reviewedBy;
+    }
+
+    public void setReviewedBy(String reviewedBy) {
+        this.reviewedBy = safeTrim(reviewedBy);
+    }
+
+    public String getReviewNotes() {
+        return reviewNotes;
+    }
+
+    public void setReviewNotes(String reviewNotes) {
+        this.reviewNotes = safeTrim(reviewNotes);
+    }
+
+    /**
+     * Sorts Pending claims first, then newest claim ID descending.
+     */
+    @Override
+    public int compareTo(ClaimRequest other) {
+        if (other == null) {
+            return -1;
+        }
+        if (this.isPending() && !other.isPending()) {
+            return -1;
+        }
+        if (!this.isPending() && other.isPending()) {
+            return 1;
+        }
+        return other.claimId.compareToIgnoreCase(this.claimId);
+    }
+
+    @Override
+    public String toString() {
+        return claimId + " -> " + reportId + " (" + status + ")";
+    }
+}
