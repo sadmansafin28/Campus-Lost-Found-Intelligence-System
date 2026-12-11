@@ -160,4 +160,31 @@ public boolean verifyPassword(String rawPassword) {
 public void updatePasswordFromPlaintext(String newRawPassword) {
     this.passwordHash = hashPassword(newRawPassword);
 }
+protected String safeTrim(String value) {
+    return value == null ? "" : value.trim();
+}
+
+public String getUsername() {
+    return username;
+}
+
+public void setUsername(String username) {
+    this.username = safeTrim(username);
+}
+
+public String getPasswordHash() {
+    return passwordHash;
+}
+
+public void setPasswordHash(String passwordHash) {
+    this.passwordHash = safeTrim(passwordHash);
+}
+
+public String getFullName() {
+    return fullName;
+}
+
+public void setFullName(String fullName) {
+    this.fullName = safeTrim(fullName);
+}
 
