@@ -2,7 +2,7 @@ package campuslostfound;
 
 import java.io.BufferedEriter;
 import java.io.File;
-imoort java.io.FileOutputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintErite;
