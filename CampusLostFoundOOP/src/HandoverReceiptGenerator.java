@@ -28,7 +28,27 @@ private HandoverReceiptGenerator(){
   public static String buildClaimHandoverReceipt(ClaimRequest claim, ItemReport report) {
     if (claim == null) {
       return "";
-      
+    }
+   StringBuilder sb = new StringBuilder();
+   sb.append("============================================================\n");
+   sb.append("         CAMPUS LOST & FOUND OFFICIAL HANDOVER RECEIPT      \n");
+   sb.append("============================================================\n");
+   sb.append("Generated At         : ").append(LocalDataTime.now().foramt(TS_FORMAT)).append("\n");
+   sb.append("Claim Reference      : ").append(claim.getClaimID()).append("\n");
+   sb.append("Claim Status         : ").append(claim.getStatus()).append("\n");
+   sb.append("Report Referance     : ").append(claim.getReportID())
+     .append(" (").append(append(claim.getReportType()).append(")\n");
+   sb.append("------------------------------------------------------------\n");
+   sb.append(Item Name        : ")append(claim.getItemName()).append("\n");
+   if (report != null) {
+   sb.append("Category           : ").append(report.getCatagory()).append("\n");
+   sb.append("Incident Location  : ").append(report.getLocation()).append("\n");
+  sb.append("Report Data      : ").append(report,getReportData()).append("\n");
+       sb.append("Description      : ").append(report.getDescription()).append("\n");
+                 sb.append("Reported By     : ").append(report.getReporterName())
+                           .append("(").append(report.getStudentID()).append(")\n");
+   }
+   
 
 
 
