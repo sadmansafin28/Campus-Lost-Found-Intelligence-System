@@ -2,6 +2,11 @@ package campuslostfound;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import javax.swing.BorderFactory;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
@@ -85,5 +90,39 @@ public class BadgeCellRenderer extends DefaultTableCellRenderer {
         this.drawPill = true;
         this.pillBg = bg;
         this.pillFg = fg;
+    }
+    @Override
+    protected void paintComponent(Graphics g) {
+        if (!drawPill) {
+            super.paintComponent(g);
+            return;
+        }
+
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        // Fill cell background
+        g2.setColor(rowBg);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+
+        Font badgeFont = ThemePalette.FONT_SMALL.deriveFont(Font.BOLD);
+        g2.setFont(badgeFont);
+        FontMetrics fm = g2.getFontMetrics();
+
+        int textW = fm.stringWidth(pillText);
+        int pillW = Math.min(getWidth() - 10, textW + 18);
+        int pillH = 20;
+        int pillX = Math.max(5, (getWidth() - pillW) / 2);
+        int pillY = (getHeight() - pillH) / 2;
+
+        g2.setColor(pillBg);
+        g2.fillRoundRect(pillX, pillY, pillW, pillH, 12, 12);
+
+        g2.setColor(pillFg);
+        int textX = pillX + (pillW - textW) / 2;
+        int textY = pillY + ((pillH - fm.getHeight()) / 2) + fm.getAscent();
+        g2.drawString(pillText, textX, textY);
+
+        g2.dispose();
     }
 }
