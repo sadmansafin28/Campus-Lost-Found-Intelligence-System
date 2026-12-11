@@ -55,3 +55,10 @@ import java.time.format.DateTimeFormatter;
     public String getCategory() {
         return category;
     }
+        public String getTitle() {
+        return title;
+    }
+
+    public String getMessage() {
+        return message;
+    }
