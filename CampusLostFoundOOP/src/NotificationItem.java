@@ -29,3 +29,15 @@ import java.time.format.DateTimeFormatter;
     public NotificationItem() {
     this("", "ALL", CAT_SYSTEM, "", "", "");
     }
+        
+    public NotificationItem(String notificationId, String recipientKey, String category,
+                            String title, String message, String relatedReportId) {
+        this.notificationId = safeTrim(notificationId);
+        this.recipientKey = safeTrim(recipientKey).isEmpty() ? "ALL" : safeTrim(recipientKey);
+        this.category = safeTrim(category).isEmpty() ? CAT_SYSTEM : safeTrim(category).toUpperCase();
+        this.title = safeTrim(title);
+        this.message = safeTrim(message);
+        this.relatedReportId = safeTrim(relatedReportId);
+        this.createdAt = LocalDateTime.now().format(TS_FORMAT);
+        this.read = false;
+    }
