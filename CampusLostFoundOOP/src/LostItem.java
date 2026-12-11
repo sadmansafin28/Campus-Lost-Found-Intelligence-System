@@ -28,8 +28,8 @@ public class LostItem extends ItemReport {
      * Chains to the full constructor using this().
      */
     public LostItem(String reportId, String reporterName, String studentId,
-            String contactInfo, String itemName, String category,
-            String description, String lastSeenLocation, String dateLost) {
+                    String contactInfo, String itemName, String category,
+                    String description, String lastSeenLocation, String dateLost) {
         this(reportId, reporterName, studentId, contactInfo, itemName, category,
                 description, lastSeenLocation, dateLost, STATUS_ACTIVE,
                 "Please contact the owner if found.");
@@ -39,9 +39,9 @@ public class LostItem extends ItemReport {
      * Full parameterized constructor calling the parent constructor with super().
      */
     public LostItem(String reportId, String reporterName, String studentId,
-            String contactInfo, String itemName, String category,
-            String description, String lastSeenLocation, String dateLost,
-            String status, String ownerNote) {
+                    String contactInfo, String itemName, String category,
+                    String description, String lastSeenLocation, String dateLost,
+                    String status, String ownerNote) {
         super(reportId, reporterName, studentId, contactInfo, itemName, category,
                 description, lastSeenLocation, dateLost, status);
         this.ownerNote = safeTrim(ownerNote).isEmpty()
