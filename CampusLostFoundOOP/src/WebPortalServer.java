@@ -238,3 +238,139 @@ public class WebPortalServer {
             }
         });
     }
+    private UserAccount requireAuth(HttpExchange ex) throws AuthenticationException {
+        String token = ex.getRequestHeaders().getFirst("X-Auth-Token");
+        if (token == null || token.trim().isEmpty()) {
+            throw new AuthenticationException("Missing authentication token. Please sign in.");
+        }
+        UserAccount user = sessions.get(token.trim());
+        if (user == null) {
+            throw new AuthenticationException("Session expired. Please sign in again.");
+        }
+        return user;
+    }
+
+    private void handleLogin(HttpExchange ex, Map<String, String> body) throws CampusSystemException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            throw new InvalidInputException("POST required for login.");
+        }
+        UserAccount user;
+        synchronized (lock) {
+            user = authManager.loginChecked(body.get("username"), body.get("password"));
+            activityLogger.log(user, "WEB_LOGIN", user.getFullName() + " signed in via Web/Mobile portal.");
+        }
+        String token = UUID.randomUUID().toString();
+        sessions.put(token, user);
+        sendJson(ex, 200, "{\"token\":" + q(token) + ",\"user\":" + userToJson(user) + "}");
+    }
+
+    private void handleRegister(HttpExchange ex, Map<String, String> body) throws CampusSystemException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            throw new InvalidInputException("POST required for registration.");
+        }
+        StudentUser created;
+        synchronized (lock) {
+            created = authManager.registerStudentChecked(
+                    body.get("fullName"),
+                    body.get("studentId"),
+                    body.get("department"),
+                    body.get("program"),
+                    body.get("email"),
+                    body.get("username"),
+                    body.get("password"),
+                    body.get("confirmPassword")
+            );
+            activityLogger.log(created, "WEB_REGISTER",
+                    "Registered student account via Web/Mobile: " + created.getUsername());
+        }
+        String token = UUID.randomUUID().toString();
+        sessions.put(token, created);
+        sendJson(ex, 200, "{\"token\":" + q(token) + ",\"user\":" + userToJson(created) + "}");
+    }
+
+    private void handleLogout(HttpExchange ex) {
+        String token = ex.getRequestHeaders().getFirst("X-Auth-Token");
+        if (token != null) {
+            UserAccount removed = sessions.remove(token.trim());
+            if (removed != null) {
+                synchronized (lock) {
+                    activityLogger.log(removed, "WEB_LOGOUT", removed.getFullName() + " signed out.");
+                }
+            }
+        }
+        sendJsonSafe(ex, 200, "{\"ok\":true}");
+    }
+
+    private void handleDashboard(HttpExchange ex) throws CampusSystemException {
+        UserAccount user = requireAuth(ex);
+        synchronized (lock) {
+            StringBuilder catJson = new StringBuilder("[");
+            LinkedHashMap<String, int[]> cats = reportManager.getCategoryLostFoundCounts();
+            boolean first = true;
+            for (Map.Entry<String, int[]> entry : cats.entrySet()) {
+                int lost = entry.getValue()[0];
+                int found = entry.getValue()[1];
+                if (lost + found == 0) {
+                    continue;
+                }
+                if (!first) {
+                    catJson.append(',');
+                }
+                first = false;
+                catJson.append("{\"category\":").append(q(entry.getKey()))
+                        .append(",\"lost\":").append(lost)
+                        .append(",\"found\":").append(found).append("}");
+            }
+            catJson.append("]");
+
+            StringBuilder actJson = new StringBuilder("[");
+            ArrayList<ActivityLogEntry> recent = activityLogger.getRecentEntries(6);
+            for (int i = 0; i < recent.size(); i++) {
+                if (i > 0) {
+                    actJson.append(',');
+                }
+                ActivityLogEntry a = recent.get(i);
+                actJson.append("{\"time\":").append(q(a.getTimestamp()))
+                        .append(",\"actor\":").append(q(a.getActorUsername()))
+                        .append(",\"action\":").append(q(a.getActionType()))
+                        .append(",\"summary\":").append(q(a.getSummary())).append("}");
+            }
+            actJson.append("]");
+
+            String json = "{"
+                    + "\"total\":" + reportManager.getTotalReportsCount() + ","
+                    + "\"lost\":" + reportManager.getLostReportsCount() + ","
+                    + "\"found\":" + reportManager.getFoundReportsCount() + ","
+                    + "\"resolved\":" + reportManager.getResolvedReportsCount() + ","
+                    + "\"pendingClaims\":" + claimManager.getPendingClaimsCountForUser(user) + ","
+                    + "\"unreadAlerts\":" + notificationManager.getUnreadCountForUser(user) + ","
+                    + "\"categories\":" + catJson.toString() + ","
+                    + "\"recentActivity\":" + actJson.toString()
+                    + "}";
+            sendJson(ex, 200, json);
+        }
+    }
+
+    private void handleReports(HttpExchange ex, Map<String, String> query, Map<String, String> body)
+            throws CampusSystemException {
+        UserAccount user = requireAuth(ex);
+        if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            synchronized (lock) {
+                ArrayList<ItemReport> list = reportManager.searchReports(
+                        query.get("q"),
+                        query.get("category"),
+                        query.get("filter"),
+                        user.getUniversityId()
+                );
+                StringBuilder sb = new StringBuilder("{\"reports\":[");
+                for (int i = 0; i < list.size(); i++) {
+                    if (i > 0) {
+                        sb.append(',');
+                    }
+                    sb.append(reportToJson(list.get(i), user));
+                }
+                sb.append("]}");
+                sendJson(ex, 200, sb.toString());
+            }
+            return;
+        }
