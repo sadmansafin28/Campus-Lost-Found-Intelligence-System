@@ -1,4 +1,6 @@
 package campuslostfound;
 
-public class WebPortalFrontend {
+final class WebPortalFrontend {
+    private WebPortalFrontend() {
+    }
 }
