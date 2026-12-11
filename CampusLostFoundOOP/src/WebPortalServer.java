@@ -926,3 +926,14 @@ private static String readJsonString(String s, int quoteStart, int[] outNextInde
         outNextIndex[0] = n;
         return sb.toString();
     }
+ private static final String MANIFEST_JSON = "{\n"
+            + "  \"name\": \"Campus Lost & Found Intelligent System\",\n"
+            + "  \"short_name\": \"CampusL&F\",\n"
+            + "  \"start_url\": \"/\",\n"
+            + "  \"display\": \"standalone\",\n"
+            + "  \"background_color\": \"#F3F6FB\",\n"
+            + "  \"theme_color\": \"#0F172A\",\n"
+            + "  \"icons\": [\n"
+            + "    {\"src\": \"/icon.svg\", \"sizes\": \"any\", \"type\": \"image/svg+xml\"}\n"
+            + "  ]\n"
+            + "}";
