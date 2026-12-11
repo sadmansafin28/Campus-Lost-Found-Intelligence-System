@@ -1,18 +1,18 @@
 package campuslostfound;
 
 /**
-* Checked exceotion thrown when reading, writing, exporting, or deserializing
-  * local files fails.
-  */
+ * Checked exception thrown when reading, writing, exporting, or deserializing
+ * local files fails.
+ */
 public class DataStorageException extends CampusSystemException {
 
-private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-public DataStorageException(String massage) {
-  super("STORAGE_ERROR", massage);
-}
+    public DataStorageException(String message) {
+        super("STORAGE_ERROR", message);
+    }
 
-public DataStorageException(StringMassage, Throwable cause) {
-  super("STORAGE_ERROR", massage, cause);
-}
+    public DataStorageException(String message, Throwable cause) {
+        super("STORAGE_ERROR", message, cause);
+    }
 }
