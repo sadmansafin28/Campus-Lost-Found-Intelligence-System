@@ -1755,3 +1755,512 @@ public class CampusLostFoundGUI extends JFrame {
         panel.add(card, BorderLayout.CENTER);
         return panel;
     }
+// =========================================================================
+    // TAB 5: INTELLIGENT MATCHING SYSTEM
+    // =========================================================================
+
+    private JPanel createMatchingPanel() {
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setBackground(ThemePalette.BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+
+        JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(12, 12));
+
+        JPanel topPanel = new JPanel(new BorderLayout(8, 8));
+        topPanel.setBackground(ThemePalette.CARD_WHITE);
+
+        JLabel title = new JLabel("Intelligent Rule-Based Matching System");
+        title.setFont(ThemePalette.FONT_SECTION);
+        title.setForeground(ThemePalette.HEADER_NAVY);
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        controls.setBackground(ThemePalette.CARD_WHITE);
+
+        cmbMatchTargetReport = new JComboBox<String>();
+        ThemePalette.styleComboBox(cmbMatchTargetReport);
+        cmbMatchTargetReport.setPreferredSize(new Dimension(320, 32));
+
+        JButton btnMatchSelected = ThemePalette.createActionButton("Find Matches for Report", ThemePalette.PRIMARY_BLUE);
+        btnMatchSelected.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                runMatchesForComboSelection();
+            }
+        });
+
+        JButton btnScanAll = ThemePalette.createActionButton("Scan All Active Lost vs Found", ThemePalette.SUCCESS_GREEN);
+        btnScanAll.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                runAllMatchesScan();
+            }
+        });
+
+        controls.add(ThemePalette.createFormLabel("Active Report:"));
+        controls.add(cmbMatchTargetReport);
+        controls.add(btnMatchSelected);
+        controls.add(btnScanAll);
+
+        topPanel.add(title, BorderLayout.NORTH);
+        topPanel.add(controls, BorderLayout.CENTER);
+
+        matchTableModel = ThemePalette.createReadOnlyTableModel(MATCH_TABLE_COLUMNS);
+        matchTable = ThemePalette.createStyledTable(matchTableModel);
+        matchTable.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && matchTable.getSelectedRow() >= 0) {
+                    handleViewMatchComparison();
+                }
+            }
+        });
+        JScrollPane scrollPane = ThemePalette.createModernScrollPane(matchTable);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.setBackground(ThemePalette.CARD_WHITE);
+
+        lblMatchStatus = new JLabel("Select an active report or click 'Scan All Active Lost vs Found' to detect matches (>= 50%).");
+        lblMatchStatus.setFont(ThemePalette.FONT_LABEL);
+        lblMatchStatus.setForeground(ThemePalette.TEXT_MUTED);
+
+        JPanel actionButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        actionButtons.setBackground(ThemePalette.CARD_WHITE);
+
+        JButton btnCompareDetails = ThemePalette.createActionButton("View Match Comparison", ThemePalette.PRIMARY_BLUE);
+        btnCompareDetails.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleViewMatchComparison();
+            }
+        });
+
+        JButton btnResolvePair = ThemePalette.createActionButton("Mark Pair as Resolved", ThemePalette.SUCCESS_GREEN);
+        btnResolvePair.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleResolveMatchedPair();
+            }
+        });
+
+        actionButtons.add(btnCompareDetails);
+        actionButtons.add(btnResolvePair);
+
+        bottomPanel.add(lblMatchStatus, BorderLayout.WEST);
+        bottomPanel.add(actionButtons, BorderLayout.EAST);
+
+        card.add(topPanel, BorderLayout.NORTH);
+        card.add(scrollPane, BorderLayout.CENTER);
+        card.add(bottomPanel, BorderLayout.SOUTH);
+
+        panel.add(card, BorderLayout.CENTER);
+        return panel;
+    }
+
+    // =========================================================================
+    // TAB 6: CLAIMS DESK (OWNERSHIP VERIFICATION WORKFLOW)
+    // =========================================================================
+
+    private JPanel createClaimsDeskPanel() {
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setBackground(ThemePalette.BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+
+        JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(12, 12));
+
+        JPanel topPanel = new JPanel(new BorderLayout(8, 8));
+        topPanel.setBackground(ThemePalette.CARD_WHITE);
+
+        JLabel title = new JLabel("Ownership Claims & Verification Desk");
+        title.setFont(ThemePalette.FONT_SECTION);
+        title.setForeground(ThemePalette.HEADER_NAVY);
+
+        String desc = currentUser.hasAdminPrivileges()
+                ? "Review submitted ownership proofs, verify claimant details, and approve or reject pending claims."
+                : "Track ownership claims you have submitted. To claim an item, select it in Browse or Search and click 'Submit Claim'.";
+        JLabel subtitle = new JLabel(desc);
+        subtitle.setFont(ThemePalette.FONT_BODY);
+        subtitle.setForeground(ThemePalette.TEXT_MUTED);
+
+        JPanel filterRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        filterRow.setBackground(ThemePalette.CARD_WHITE);
+
+        cmbClaimFilter = new JComboBox<String>(new String[] {"All", "Pending", "Approved", "Rejected"});
+        ThemePalette.styleComboBox(cmbClaimFilter);
+        cmbClaimFilter.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                refreshClaimsTable();
+            }
+        });
+
+        JButton btnRefreshClaims = ThemePalette.createActionButton("Refresh Claims", ThemePalette.SECONDARY_SLATE);
+        btnRefreshClaims.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                refreshClaimsTable();
+            }
+        });
+
+        filterRow.add(ThemePalette.createFormLabel("Claim Status:"));
+        filterRow.add(cmbClaimFilter);
+        filterRow.add(btnRefreshClaims);
+
+        JPanel titleGroup = new JPanel(new BorderLayout(2, 2));
+        titleGroup.setBackground(ThemePalette.CARD_WHITE);
+        titleGroup.add(title, BorderLayout.NORTH);
+        titleGroup.add(subtitle, BorderLayout.SOUTH);
+
+        topPanel.add(titleGroup, BorderLayout.NORTH);
+        topPanel.add(filterRow, BorderLayout.SOUTH);
+
+        claimTableModel = ThemePalette.createReadOnlyTableModel(CLAIM_TABLE_COLUMNS);
+        claimTable = ThemePalette.createStyledTable(claimTableModel);
+        claimTable.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && claimTable.getSelectedRow() >= 0) {
+                    handleViewClaimDetails();
+                }
+            }
+        });
+        JScrollPane scrollPane = ThemePalette.createModernScrollPane(claimTable);
+
+        JPanel bottomBar = new JPanel(new BorderLayout());
+        bottomBar.setBackground(ThemePalette.CARD_WHITE);
+
+        lblClaimStatus = new JLabel("Showing 0 claim(s).");
+        lblClaimStatus.setFont(ThemePalette.FONT_LABEL);
+        lblClaimStatus.setForeground(ThemePalette.TEXT_MUTED);
+
+        JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        actionBar.setBackground(ThemePalette.CARD_WHITE);
+
+        JButton btnViewClaim = ThemePalette.createActionButton("View Claim Details", ThemePalette.PRIMARY_BLUE);
+        btnViewClaim.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleViewClaimDetails();
+            }
+        });
+
+        JButton btnReceipt = ThemePalette.createOutlineButton("Handover Receipt", ThemePalette.INDIGO_ACCENT);
+        btnReceipt.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleViewHandoverReceipt();
+            }
+        });
+
+        JButton btnWithdrawClaim = ThemePalette.createActionButton("Withdraw Claim", ThemePalette.WARNING_AMBER);
+        btnWithdrawClaim.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleWithdrawClaim();
+            }
+        });
+
+        JButton btnApproveClaim = ThemePalette.createActionButton("Approve Claim", ThemePalette.SUCCESS_GREEN);
+        btnApproveClaim.setEnabled(currentUser.hasAdminPrivileges());
+        if (!currentUser.hasAdminPrivileges()) {
+            btnApproveClaim.setToolTipText("Only Admin accounts can approve claims.");
+        }
+        btnApproveClaim.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleReviewClaim(true);
+            }
+        });
+
+        JButton btnRejectClaim = ThemePalette.createActionButton("Reject Claim", ThemePalette.DANGER_RED);
+        btnRejectClaim.setEnabled(currentUser.hasAdminPrivileges());
+        if (!currentUser.hasAdminPrivileges()) {
+            btnRejectClaim.setToolTipText("Only Admin accounts can reject claims.");
+        }
+        btnRejectClaim.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleReviewClaim(false);
+            }
+        });
+
+        actionBar.add(btnViewClaim);
+        actionBar.add(btnReceipt);
+        actionBar.add(btnWithdrawClaim);
+        actionBar.add(btnApproveClaim);
+        actionBar.add(btnRejectClaim);
+
+        bottomBar.add(lblClaimStatus, BorderLayout.WEST);
+        bottomBar.add(actionBar, BorderLayout.EAST);
+
+        card.add(topPanel, BorderLayout.NORTH);
+        card.add(scrollPane, BorderLayout.CENTER);
+        card.add(bottomBar, BorderLayout.SOUTH);
+
+        panel.add(card, BorderLayout.CENTER);
+        return panel;
+    }
+
+    // =========================================================================
+    // TAB 7: ACTIVITY AUDIT LOG
+    // =========================================================================
+
+    private JPanel createActivityLogPanel() {
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setBackground(ThemePalette.BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+
+        JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(12, 12));
+
+        JPanel topPanel = new JPanel(new BorderLayout(8, 8));
+        topPanel.setBackground(ThemePalette.CARD_WHITE);
+
+        JLabel title = new JLabel("System Activity & Audit Log");
+        title.setFont(ThemePalette.FONT_SECTION);
+        title.setForeground(ThemePalette.HEADER_NAVY);
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        controls.setBackground(ThemePalette.CARD_WHITE);
+
+        cmbActivityFilter = new JComboBox<String>(new String[] {
+            "ALL", "LOGIN", "REGISTER", "SUBMIT", "CLAIM", "RESOLVE", "DELETE", "EXPORT", "DEMO"
+        });
+        ThemePalette.styleComboBox(cmbActivityFilter);
+        cmbActivityFilter.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                refreshActivityLogViews();
+            }
+        });
+
+        JButton btnRefreshLog = ThemePalette.createActionButton("Refresh Log", ThemePalette.SECONDARY_SLATE);
+        btnRefreshLog.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                refreshActivityLogViews();
+            }
+        });
+
+        JButton btnClearLog = ThemePalette.createActionButton("Clear Log", ThemePalette.DANGER_RED);
+        btnClearLog.setEnabled(currentUser.hasAdminPrivileges());
+        if (!currentUser.hasAdminPrivileges()) {
+            btnClearLog.setToolTipText("Only Admin accounts can clear audit logs.");
+        }
+        btnClearLog.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleClearActivityLog();
+            }
+        });
+
+        controls.add(ThemePalette.createFormLabel("Event Type:"));
+        controls.add(cmbActivityFilter);
+        controls.add(btnRefreshLog);
+        controls.add(btnClearLog);
+
+        topPanel.add(title, BorderLayout.NORTH);
+        topPanel.add(controls, BorderLayout.SOUTH);
+
+        activityTableModel = ThemePalette.createReadOnlyTableModel(ACTIVITY_TABLE_COLUMNS);
+        activityTable = ThemePalette.createStyledTable(activityTableModel);
+        JScrollPane scrollPane = ThemePalette.createModernScrollPane(activityTable);
+
+        lblActivityStatus = new JLabel("Showing 0 event(s).");
+        lblActivityStatus.setFont(ThemePalette.FONT_LABEL);
+        lblActivityStatus.setForeground(ThemePalette.TEXT_MUTED);
+
+        card.add(topPanel, BorderLayout.NORTH);
+        card.add(scrollPane, BorderLayout.CENTER);
+        card.add(lblActivityStatus, BorderLayout.SOUTH);
+
+        panel.add(card, BorderLayout.CENTER);
+        return panel;
+    }
+
+    // =========================================================================
+    // REFRESH & DATA BINDING
+    // =========================================================================
+
+    private void refreshAllViews() {
+        lblTotalReports.setText(String.valueOf(reportManager.getTotalReportsCount()));
+        lblLostItems.setText(String.valueOf(reportManager.getLostReportsCount()));
+        lblFoundItems.setText(String.valueOf(reportManager.getFoundReportsCount()));
+        lblResolvedReports.setText(String.valueOf(reportManager.getResolvedReportsCount()));
+        lblPendingClaims.setText(String.valueOf(claimManager.getPendingClaimsCountForUser(currentUser)));
+
+        if (categoryChartPanel != null) {
+            categoryChartPanel.setCategoryData(reportManager.getCategoryLostFoundCounts());
+        }
+
+        populateReportTable(browseTableModel, reportManager.getAllReports());
+        updateBrowseInspector();
+        executeSearch(false);
+        refreshMatchTargetDropdown();
+        refreshClaimsTable();
+        refreshActivityLogViews();
+        refreshNotificationBadge();
+    }
+
+    private void refreshNotificationBadge() {
+        if (btnNotifications != null) {
+            int unread = notificationManager.getUnreadCountForUser(currentUser);
+            btnNotifications.setText("Alerts (" + unread + ")");
+            btnNotifications.setForeground(unread > 0 ? ThemePalette.WARNING_AMBER : ThemePalette.TEXT_DARK);
+        }
+    }
+
+    private void updateBrowseInspector() {
+        if (lblInspectorTitle == null || lblInspectorPhoto == null || txtInspectorBody == null || browseTable == null) {
+            return;
+        }
+        int row = browseTable.getSelectedRow();
+        if (row < 0 || row >= browseTableModel.getRowCount()) {
+            lblInspectorTitle.setText("Quick Item Preview");
+            lblInspectorPhoto.setIcon(ItemImageHelper.createPlaceholderIcon(
+                    "Select a Report", "Photo & details appear here", 230, 145));
+            txtInspectorBody.setText("Click any row in the table to inspect item description, reporter, photo, and custody note.");
+            return;
+        }
+
+        String reportId = String.valueOf(browseTableModel.getValueAt(row, 0));
+        ItemReport report = reportManager.findReportById(reportId);
+        if (report == null) {
+            return;
+        }
+
+        lblInspectorTitle.setText(report.getReportId() + " - " + report.getItemName());
+        ImageIcon icon = report.hasPhoto()
+                ? ItemImageHelper.loadScaledIcon(report.getImagePath(), 230, 145)
+                : null;
+        if (icon == null) {
+            icon = ItemImageHelper.createPlaceholderIcon("No Photo Attached", report.getCategory(), 230, 145);
+        }
+        lblInspectorPhoto.setIcon(icon);
+
+        String extra = "";
+        if (report instanceof LostItem) {
+            extra = "Owner Note: " + ((LostItem) report).getOwnerNote();
+        } else if (report instanceof FoundItem) {
+            extra = "Custody: " + ((FoundItem) report).getCustodyLocation();
+        }
+        txtInspectorBody.setText(
+                "Type      : " + report.getTypeLabel() + " (" + report.getStatus() + ")\n"
+                + "Category  : " + report.getCategory() + "\n"
+                + "Location  : " + report.getLocation() + "\n"
+                + "Date      : " + report.getReportDate() + "\n"
+                + "Reporter  : " + report.getReporterName() + " (" + report.getStudentId() + ")\n"
+                + extra + "\n\n"
+                + "Description:\n" + report.getDescription()
+        );
+        txtInspectorBody.setCaretPosition(0);
+    }
+
+    private void populateReportTable(DefaultTableModel model, ArrayList<ItemReport> list) {
+        model.setRowCount(0);
+        for (int i = 0; i < list.size(); i++) {
+            ItemReport r = list.get(i);
+            model.addRow(new Object[] {
+                r.getReportId(),
+                r.getTypeLabel(),
+                r.getItemName(),
+                r.getCategory(),
+                r.getLocation(),
+                r.getReportDate(),
+                r.getStatus()
+            });
+        }
+    }
+
+    private void executeSearch(boolean notifyWhenEmpty) {
+        String keyword = txtSearchKeyword.getText();
+        String filterOption = (String) cmbSearchFilter.getSelectedItem();
+        String category = (String) cmbSearchCategory.getSelectedItem();
+
+        ArrayList<ItemReport> results = reportManager.searchReports(
+                keyword, category, filterOption, currentUser.getUniversityId()
+        );
+        populateReportTable(searchTableModel, results);
+
+        if (results.isEmpty()) {
+            lblSearchStatus.setText("No reports found matching your search.");
+            if (notifyWhenEmpty) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "No reports found matching your search criteria.",
+                        "No Results",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        } else {
+            lblSearchStatus.setText("Showing " + results.size() + " matching report(s).");
+        }
+    }
+
+    private void refreshClaimsTable() {
+        if (claimTableModel == null) {
+            return;
+        }
+        String filter = cmbClaimFilter == null ? "All" : String.valueOf(cmbClaimFilter.getSelectedItem());
+        ArrayList<ClaimRequest> visible = claimManager.getClaimsForUser(currentUser);
+        displayedClaims = new ArrayList<ClaimRequest>();
+
+        claimTableModel.setRowCount(0);
+        for (int i = 0; i < visible.size(); i++) {
+            ClaimRequest c = visible.get(i);
+            if (!"All".equalsIgnoreCase(filter) && !c.getStatus().equalsIgnoreCase(filter)) {
+                continue;
+            }
+            displayedClaims.add(c);
+            claimTableModel.addRow(new Object[] {
+                c.getClaimId(),
+                c.getReportId(),
+                c.getItemName(),
+                c.getReportType(),
+                c.getClaimantName(),
+                c.getClaimantStudentId(),
+                c.getSubmittedDateTime(),
+                c.getStatus()
+            });
+        }
+
+        if (lblClaimStatus != null) {
+            lblClaimStatus.setText("Showing " + displayedClaims.size() + " claim(s).");
+        }
+    }
+
+    private void refreshActivityLogViews() {
+        if (recentActivityModel != null) {
+            recentActivityModel.setRowCount(0);
+            ArrayList<ActivityLogEntry> recent = activityLogger.getRecentEntries(8);
+            for (int i = 0; i < recent.size(); i++) {
+                ActivityLogEntry e = recent.get(i);
+                String timeOnly = e.getTimestamp().length() >= 19
+                        ? e.getTimestamp().substring(11)
+                        : e.getTimestamp();
+                recentActivityModel.addRow(new Object[] {
+                    timeOnly,
+                    e.getActorUsername(),
+                    e.getActionType(),
+                    e.getSummary()
+                });
+            }
+        }
+
+        if (activityTableModel != null) {
+            String filter = cmbActivityFilter == null ? "ALL" : String.valueOf(cmbActivityFilter.getSelectedItem());
+            ArrayList<ActivityLogEntry> entries = activityLogger.filterEntries(filter);
+            activityTableModel.setRowCount(0);
+            for (int i = 0; i < entries.size(); i++) {
+                ActivityLogEntry e = entries.get(i);
+                activityTableModel.addRow(new Object[] {
+                    e.getTimestamp(),
+                    e.getActorUsername(),
+                    e.getActorRole(),
+                    e.getActionType(),
+                    e.getSummary()
+                });
+            }
+            if (lblActivityStatus != null) {
+                lblActivityStatus.setText("Showing " + entries.size() + " audit event(s).");
+            }
+        }
+    }
