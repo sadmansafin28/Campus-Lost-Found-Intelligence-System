@@ -12,3 +12,16 @@ public class NotificationItem implements Serializable, Comparable<NotificationIt
 
     private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    
+    public static final String CAT_MATCH = "MATCH_ALERT";
+    public static final String CAT_CLAIM = "CLAIM_ALERT";
+    public static final String CAT_SYSTEM = "SYSTEM";
+
+    private String notificationId;
+    private String recipientKey;
+    private String category;
+    private String title;
+    private String message;
+    private String relatedReportId;
+    private String createdAt;
+    private boolean read;
