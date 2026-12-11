@@ -52,3 +52,19 @@ public Dimension preferredLayoutSize(Container parent) {
         return new Dimension(in.left + in.right + maxRowW, in.top + in.bottom + r[1]);
     }
 }
+@Override
+public Dimension minimumLayoutSize(Container parent) {
+    synchronized (parent.getTreeLock()) {
+        Insets in = parent.getInsets();
+        int widest = 0;
+        int maxH = 0;
+        for (Component c : parent.getComponents()) {
+            if (c.isVisible()) {
+                Dimension d = c.getPreferredSize();
+                widest = Math.max(widest, d.width);
+                maxH = Math.max(maxH, d.height);
+            }
+        }
+        return new Dimension(in.left + in.right + widest, in.top + in.bottom + maxH);
+    }
+}
