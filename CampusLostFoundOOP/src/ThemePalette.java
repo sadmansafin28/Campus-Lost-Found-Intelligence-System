@@ -395,3 +395,228 @@ public final class ThemePalette {
             }
         });
     }
+
+    /**
+     * Applies a clean flat underline tab bar look to a JTabbedPane.
+     */
+    public static void styleModernTabbedPane(final JTabbedPane tabbedPane) {
+        tabbedPane.setFont(FONT_LABEL);
+        tabbedPane.setBackground(CARD_WHITE);
+        tabbedPane.setForeground(TEXT_DARK);
+        tabbedPane.setFocusable(false);
+        tabbedPane.setUI(new BasicTabbedPaneUI() {
+            @Override
+            protected void installDefaults() {
+                super.installDefaults();
+                tabInsets = new Insets(10, 16, 10, 16);
+                selectedTabPadInsets = new Insets(0, 0, 0, 0);
+                tabAreaInsets = new Insets(4, 12, 0, 12);
+                contentBorderInsets = new Insets(0, 0, 0, 0);
+            }
+
+            @Override
+            protected void paintTabArea(Graphics g, int tabPlacement, int selectedIndex) {
+                g.setColor(CARD_WHITE);
+                g.fillRect(0, 0, tabPane.getWidth(), calculateTabAreaHeight(tabPlacement, runCount, maxTabHeight));
+                g.setColor(BORDER_LIGHT);
+                int yLine = calculateTabAreaHeight(tabPlacement, runCount, maxTabHeight) - 1;
+                g.drawLine(0, yLine, tabPane.getWidth(), yLine);
+                super.paintTabArea(g, tabPlacement, selectedIndex);
+            }
+
+            @Override
+            protected void paintTabBackground(Graphics g, int tabPlacement, int tabIndex,
+                                              int x, int y, int w, int h, boolean isSelected) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setColor(CARD_WHITE);
+                g2.fillRect(x, y, w, h - 1);
+                if (isSelected) {
+                    g2.setColor(PRIMARY_BLUE);
+                    g2.fillRect(x + 6, y + h - 2, w - 12, 2);
+                }
+                g2.dispose();
+            }
+
+            @Override
+            protected void paintTabBorder(Graphics g, int tabPlacement, int tabIndex,
+                                          int x, int y, int w, int h, boolean isSelected) {
+                // Intentionally clean borderless flat tabs
+            }
+
+            @Override
+            protected void paintFocusIndicator(Graphics g, int tabPlacement, Rectangle[] rects,
+                                               int tabIndex, Rectangle iconRect, Rectangle textRect,
+                                               boolean isSelected) {
+                // Suppress retro dashed focus rectangle
+            }
+
+            @Override
+            protected void paintContentBorder(Graphics g, int tabPlacement, int selectedIndex) {
+                // Content area uses BG_LIGHT directly
+            }
+
+            @Override
+            protected void paintText(Graphics g, int tabPlacement, Font font, FontMetrics metrics,
+                                     int tabIndex, String title, Rectangle textRect, boolean isSelected) {
+                g.setFont(isSelected ? FONT_LABEL : FONT_BODY);
+                g.setColor(isSelected ? TEXT_DARK : TEXT_MUTED);
+                if (g instanceof Graphics2D) {
+                    ((Graphics2D) g).setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                }
+                g.drawString(title, textRect.x, textRect.y + metrics.getAscent());
+            }
+        });
+    }
+
+    /**
+     * Hides the tab strip of a JTabbedPane completely. The pane still switches
+     * content normally (setSelectedIndex), but navigation is done only through
+     * the sidebar, so the top tab bar is not drawn or given any space.
+     */
+    public static void hideTabStrip(final JTabbedPane tabbedPane) {
+        tabbedPane.setFocusable(false);
+        tabbedPane.setBackground(BG_LIGHT);
+        tabbedPane.setUI(new BasicTabbedPaneUI() {
+            @Override
+            protected void installDefaults() {
+                super.installDefaults();
+                tabInsets = new Insets(0, 0, 0, 0);
+                selectedTabPadInsets = new Insets(0, 0, 0, 0);
+                tabAreaInsets = new Insets(0, 0, 0, 0);
+                contentBorderInsets = new Insets(0, 0, 0, 0);
+            }
+
+            @Override
+            protected int calculateTabAreaHeight(int tabPlacement, int horizRunCount, int maxTabHeight) {
+                return 0;
+            }
+
+            @Override
+            protected void paintTabArea(Graphics g, int tabPlacement, int selectedIndex) {
+                // No tab strip
+            }
+
+            @Override
+            protected void paintContentBorder(Graphics g, int tabPlacement, int selectedIndex) {
+                // No border
+            }
+        });
+    }
+
+    /**
+     * Draws the project logo: a location pin whose head holds a
+     * circular return arrow, i.e. a lost item that finds its way back to its owner.
+     * Designed on a 128 x 128 grid so it stays crisp from 16 px icons to large banners.
+     * The same geometry is used for the web portal's /icon.svg.
+     */
+    public static void drawCampusEmblem(Graphics2D g, int x, int y, int size) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        g2.translate(x, y);
+        g2.scale(size / 128.0, size / 128.0);
+
+        // Tile
+        g2.setPaint(new GradientPaint(0, 0, new Color(34, 20, 58), 128, 128, new Color(8, 5, 14)));
+        g2.fill(new RoundRectangle2D.Double(0, 0, 128, 128, 60, 60));
+        g2.setColor(new Color(255, 255, 255, 22));
+        g2.setStroke(new BasicStroke(2f));
+        g2.draw(new RoundRectangle2D.Double(1, 1, 126, 126, 58, 58));
+
+        // Pin silhouette
+        Path2D.Double tail = new Path2D.Double();
+        tail.moveTo(64, 110);
+        tail.curveTo(56, 98, 40, 78, 36, 62);
+        tail.lineTo(92, 62);
+        tail.curveTo(88, 78, 72, 98, 64, 110);
+        tail.closePath();
+        Area pin = new Area(new Ellipse2D.Double(34, 22, 60, 60));
+        pin.add(new Area(tail));
+        g2.setColor(Color.WHITE);
+        g2.fill(pin);
+
+        // Return arrow ring inside the pin head
+        g2.setColor(BRAND_TEAL);
+        g2.setStroke(new BasicStroke(6.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.draw(new Arc2D.Double(49, 37, 30, 30, 0, -290, Arc2D.OPEN));
+        Path2D.Double head = new Path2D.Double();
+        head.moveTo(78.5, 41.5);
+        head.lineTo(71.3, 31.0);
+        head.lineTo(66.6, 44.6);
+        head.closePath();
+        g2.fill(head);
+
+        // Centre dot = the item
+        g2.fill(new Ellipse2D.Double(59.5, 47.5, 9, 9));
+        g2.dispose();
+    }
+
+    /**
+     * Renders the logo into window icon images (taskbar, title bar, Alt+Tab).
+     */
+    public static List<Image> createAppIconImages() {
+        List<Image> icons = new ArrayList<Image>();
+        int[] sizes = {16, 20, 24, 32, 40, 48, 64, 128, 256};
+        for (int s : sizes) {
+            BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = img.createGraphics();
+            drawCampusEmblem(g2, 0, 0, s);
+            g2.dispose();
+            icons.add(img);
+        }
+        return icons;
+    }
+
+    /**
+     * Small reusable component that paints the logo at a fixed size.
+     */
+    public static JComponent createLogoComponent(final int size) {
+        JComponent c = new JComponent() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                drawCampusEmblem((Graphics2D) g, 0, (getHeight() - size) / 2, size);
+            }
+        };
+        c.setPreferredSize(new Dimension(size, size));
+        c.setMinimumSize(new Dimension(size, size));
+        c.setMaximumSize(new Dimension(size, size));
+        return c;
+    }
+
+    /**
+     * Draws a circular avatar badge with user initials.
+     */
+    public static JPanel createUserAvatarBadge(final String fullName, final Color bgColor) {
+        JPanel avatar = new JPanel() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                int s = Math.min(getWidth(), getHeight()) - 2;
+                g2.setColor(bgColor);
+                g2.fillOval(1, 1, s, s);
+
+                g2.setColor(new Color(255, 255, 255, 110));
+                g2.setStroke(new BasicStroke(1.5f));
+                g2.drawOval(1, 1, s, s);
+
+                String initials = extractInitials(fullName);
+                g2.setColor(Color.WHITE);
+                g2.setFont(new Font(UI_FONT_FAMILY, Font.BOLD, Math.max(11, s / 3)));
+                FontMetrics fm = g2.getFontMetrics();
+                int tx = 1 + (s - fm.stringWidth(initials)) / 2;
+                int ty = 1 + ((s - fm.getHeight()) / 2) + fm.getAscent();
+                g2.drawString(initials, tx, ty);
+                g2.dispose();
+            }
+        };
+        avatar.setOpaque(false);
+        avatar.setPreferredSize(new Dimension(38, 38));
+        return avatar;
+    }
