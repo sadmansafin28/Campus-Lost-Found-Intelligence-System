@@ -136,4 +136,50 @@ public class NotificationManager implements DataRepository {
                 claim.getReportId()
         );
     }
+public NotificationItem addNotification(String recipientKey, String category,
+                                            String title, String message, String relatedReportId) {
+        NotificationItem item = new NotificationItem(
+                generateUniqueNotificationId(),
+                recipientKey,
+                category,
+                title,
+                message,
+                relatedReportId
+        );
+        notifications.add(0, item);
+        while (notifications.size() > MAX_NOTIFICATIONS) {
+            notifications.remove(notifications.size() - 1);
+        }
+        saveData();
+        return item;
+    }
+
+    public ArrayList<NotificationItem> getNotificationsForUser(UserAccount user) {
+        ArrayList<NotificationItem> list = new ArrayList<NotificationItem>();
+        if (user == null) {
+            return list;
+        }
+        for (int i = 0; i < notifications.size(); i++) {
+            NotificationItem item = notifications.get(i);
+            if (isRecipient(item, user)) {
+                list.add(item);
+            }
+        }
+        Collections.sort(list);
+        return list;
+    }
+
+    public int getUnreadCountForUser(UserAccount user) {
+        if (user == null) {
+            return 0;
+        }
+        int count = 0;
+        for (int i = 0; i < notifications.size(); i++) {
+            NotificationItem item = notifications.get(i);
+            if (!item.isRead() && isRecipient(item, user)) {
+                count++;
+            }
+        }
+        return count;
+    }
 
