@@ -182,4 +182,49 @@ public NotificationItem addNotification(String recipientKey, String category,
         }
         return count;
     }
+    public boolean markAsRead(String notificationId) {
+        if (notificationId == null || notificationId.trim().isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < notifications.size(); i++) {
+            NotificationItem item = notifications.get(i);
+            if (item.getNotificationId().equalsIgnoreCase(notificationId.trim())) {
+                item.setRead(true);
+                saveData();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void markAllAsRead(UserAccount user) {
+        if (user == null) {
+            return;
+        }
+        boolean changed = false;
+        for (int i = 0; i < notifications.size(); i++) {
+            NotificationItem item = notifications.get(i);
+            if (!item.isRead() && isRecipient(item, user)) {
+                item.setRead(true);
+                changed = true;
+            }
+        }
+        if (changed) {
+            saveData();
+        }
+    }
+
+    private boolean isRecipient(NotificationItem item, UserAccount user) {
+        String key = item.getRecipientKey();
+        if ("ALL".equalsIgnoreCase(key)) {
+            return true;
+        }
+        if ("ADMIN".equalsIgnoreCase(key) && user.hasAdminPrivileges()) {
+            return true;
+        }
+        if (!user.getUsername().isEmpty() && key.equalsIgnoreCase(user.getUsername())) {
+            return true;
+        }
+        return !user.getUniversityId().isEmpty() && key.equalsIgnoreCase(user.getUniversityId());
+    }
 
