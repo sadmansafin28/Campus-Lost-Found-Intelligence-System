@@ -62,3 +62,10 @@ import java.time.format.DateTimeFormatter;
     public String getMessage() {
         return message;
     }
+        public String getRelatedReportId() {
+        return relatedReportId;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
