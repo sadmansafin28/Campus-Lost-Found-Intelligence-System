@@ -1,5 +1,4 @@
 package campuslostfound;
-
 /**
  * Checked exception thrown when reading, writing, exporting, or deserializing
  * local files fails.
