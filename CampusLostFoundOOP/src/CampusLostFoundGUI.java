@@ -3164,3 +3164,437 @@ public class CampusLostFoundGUI extends JFrame {
             }
         }
     }
+    private void handleShowProfileDialog() {
+        new ProfileDialog(this, currentUser, new Runnable() {
+            @Override
+            public void run() {
+                handleChangePasswordDialog();
+            }
+        }).setVisible(true);
+    }
+
+    private void handleChangePasswordDialog() {
+        JPanel pwdPanel = new JPanel(new GridLayout(3, 2, 10, 8));
+        JPasswordField txtCurrent = ThemePalette.createPasswordField();
+        JPasswordField txtNew = ThemePalette.createPasswordField();
+        JPasswordField txtConfirm = ThemePalette.createPasswordField();
+
+        pwdPanel.add(ThemePalette.createFormLabel("Current Password:"));
+        pwdPanel.add(txtCurrent);
+        pwdPanel.add(ThemePalette.createFormLabel("New Password (6+ chars):"));
+        pwdPanel.add(txtNew);
+        pwdPanel.add(ThemePalette.createFormLabel("Confirm New Password:"));
+        pwdPanel.add(txtConfirm);
+
+        int option = JOptionPane.showConfirmDialog(
+                this,
+                pwdPanel,
+                "Change Password",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                authManager.changePasswordChecked(
+                        currentUser,
+                        new String(txtCurrent.getPassword()),
+                        new String(txtNew.getPassword()),
+                        new String(txtConfirm.getPassword())
+                );
+                activityLogger.log(currentUser, "PASSWORD_CHANGE",
+                        "Updated account password for " + currentUser.getUsername() + ".");
+                refreshActivityLogViews();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Password updated successfully.",
+                        "Password Changed",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (AuthenticationException ex) {
+                showDomainErrorDialog(ex);
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private void handleNotificationsDialog() {
+        final JDialog dialog = new JDialog(this, "Notifications & Match Alerts", true);
+        dialog.setSize(760, 430);
+        dialog.setLocationRelativeTo(this);
+        dialog.setLayout(new BorderLayout(10, 10));
+
+        final DefaultTableModel nModel = ThemePalette.createReadOnlyTableModel(new String[] {
+            "ID", "Status", "Type", "Title", "Message", "Time"
+        });
+        final JTable nTable = ThemePalette.createStyledTable(nModel);
+        final ArrayList<NotificationItem> items = notificationManager.getNotificationsForUser(currentUser);
+        for (int i = 0; i < items.size(); i++) {
+            NotificationItem item = items.get(i);
+            nModel.addRow(new Object[] {
+                item.getNotificationId(),
+                item.getReadStatusLabel(),
+                item.getCategory(),
+                item.getTitle(),
+                item.getMessage(),
+                item.getCreatedAt()
+            });
+        }
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
+        JButton btnMarkRead = ThemePalette.createActionButton("Mark Selected Read", ThemePalette.PRIMARY_BLUE);
+        btnMarkRead.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int row = nTable.getSelectedRow();
+                if (row >= 0 && row < items.size()) {
+                    NotificationItem sel = items.get(row);
+                    notificationManager.markAsRead(sel.getNotificationId());
+                    nModel.setValueAt("Read", row, 1);
+                    refreshNotificationBadge();
+                }
+            }
+        });
+
+        JButton btnMarkAll = ThemePalette.createActionButton("Mark All Read", ThemePalette.SUCCESS_GREEN);
+        btnMarkAll.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                notificationManager.markAllAsRead(currentUser);
+                for (int r = 0; r < nModel.getRowCount(); r++) {
+                    nModel.setValueAt("Read", r, 1);
+                }
+                refreshNotificationBadge();
+            }
+        });
+
+        JButton btnClose = ThemePalette.createActionButton("Close", ThemePalette.SECONDARY_SLATE);
+        btnClose.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialog.dispose();
+            }
+        });
+
+        buttons.add(btnMarkRead);
+        buttons.add(btnMarkAll);
+        buttons.add(btnClose);
+
+        dialog.add(new JScrollPane(nTable), BorderLayout.CENTER);
+        dialog.add(buttons, BorderLayout.SOUTH);
+        dialog.setVisible(true);
+    }
+
+    private void handleUsersDirectoryDialog() {
+        if (!currentUser.hasAdminPrivileges()) {
+            return;
+        }
+        final JDialog dialog = new JDialog(this, "Campus User Accounts Directory", true);
+        dialog.setSize(740, 400);
+        dialog.setLocationRelativeTo(this);
+        dialog.setLayout(new BorderLayout(10, 10));
+
+        DefaultTableModel uModel = ThemePalette.createReadOnlyTableModel(new String[] {
+            "Username", "Role", "Full Name", "University ID", "Department", "Email", "Joined"
+        });
+        ArrayList<UserAccount> users = authManager.getAllUsers();
+        for (int i = 0; i < users.size(); i++) {
+            UserAccount u = users.get(i);
+            uModel.addRow(new Object[] {
+                u.getUsername(),
+                u.getRoleLabel(),
+                u.getFullName(),
+                u.getDisplayId(),
+                u.getDepartment(),
+                u.getEmail(),
+                u.getCreatedDate()
+            });
+        }
+        JTable uTable = ThemePalette.createStyledTable(uModel);
+
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.setBorder(BorderFactory.createEmptyBorder(4, 12, 8, 12));
+        JLabel countLabel = new JLabel("Total registered campus accounts: " + users.size());
+        countLabel.setFont(ThemePalette.FONT_LABEL);
+        JButton btnClose = ThemePalette.createActionButton("Close", ThemePalette.SECONDARY_SLATE);
+        btnClose.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialog.dispose();
+            }
+        });
+        footer.add(countLabel, BorderLayout.WEST);
+        footer.add(btnClose, BorderLayout.EAST);
+
+        dialog.add(new JScrollPane(uTable), BorderLayout.CENTER);
+        dialog.add(footer, BorderLayout.SOUTH);
+        dialog.setVisible(true);
+    }
+
+    private void showDomainErrorDialog(CampusSystemException ex) {
+        if (ex == null) {
+            return;
+        }
+        String title = "Notice [" + ex.getErrorCode() + "]";
+        int msgType = JOptionPane.WARNING_MESSAGE;
+        if (ex instanceof DataStorageException) {
+            title = "Storage Error [" + ex.getErrorCode() + "]";
+            msgType = JOptionPane.ERROR_MESSAGE;
+        } else if (ex instanceof AuthenticationException) {
+            title = "Authentication Error [" + ex.getErrorCode() + "]";
+        } else if (ex instanceof InvalidInputException) {
+            title = "Validation Error [" + ex.getErrorCode() + "]";
+        } else if (ex instanceof DuplicateRecordException) {
+            title = "Duplicate Record [" + ex.getErrorCode() + "]";
+        }
+        JOptionPane.showMessageDialog(this, ex.getFormattedMessage(), title, msgType);
+    }
+
+    private void stopWebPortalSilently() {
+        if (webPortalServer != null) {
+            webPortalServer.stop();
+        }
+        if (btnMobileWeb != null) {
+            btnMobileWeb.setText("Mobile / Web");
+        }
+    }
+
+    private void handleMobileWebPortalDialog() {
+        if (webPortalServer == null || !webPortalServer.isRunning()) {
+            try {
+                webPortalServer = new WebPortalServer(
+                        reportManager, authManager, claimManager,
+                        activityLogger, notificationManager, WebPortalServer.DEFAULT_PORT
+                );
+                webPortalServer.start();
+                btnMobileWeb.setText("Web :" + webPortalServer.getPort());
+                activityLogger.log(currentUser, "START_WEB_PORTAL",
+                        "Started Mobile & PC Web App on port " + webPortalServer.getPort() + ".");
+                refreshActivityLogViews();
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+
+        final JDialog dialog = new JDialog(this, "Mobile & PC Web App (PWA)", true);
+        dialog.setSize(620, 440);
+        dialog.setLocationRelativeTo(this);
+        dialog.setLayout(new BorderLayout(12, 12));
+        dialog.getContentPane().setBackground(ThemePalette.BG_LIGHT);
+
+        JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(12, 12));
+
+        JPanel topInfo = new JPanel(new BorderLayout(4, 6));
+        topInfo.setBackground(ThemePalette.CARD_WHITE);
+
+        JLabel title = new JLabel("Campus Lost & Found - Mobile & PC Web App");
+        title.setFont(ThemePalette.FONT_SECTION);
+        title.setForeground(ThemePalette.HEADER_NAVY);
+
+        final JLabel statusLbl = new JLabel();
+        statusLbl.setFont(ThemePalette.FONT_LABEL);
+
+        JPanel portBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        portBar.setBackground(ThemePalette.CARD_WHITE);
+        final JTextField txtPort = ThemePalette.createInputField();
+        txtPort.setColumns(7);
+        int currentPort = (webPortalServer != null && webPortalServer.isRunning())
+                ? webPortalServer.getPort()
+                : WebPortalServer.DEFAULT_PORT;
+        txtPort.setText(String.valueOf(currentPort));
+
+        JButton btnStart = ThemePalette.createActionButton("Start / Restart", ThemePalette.SUCCESS_GREEN);
+        JButton btnStop = ThemePalette.createActionButton("Stop Server", ThemePalette.DANGER_RED);
+
+        portBar.add(ThemePalette.createFormLabel("Port:"));
+        portBar.add(txtPort);
+        portBar.add(btnStart);
+        portBar.add(btnStop);
+
+        topInfo.add(title, BorderLayout.NORTH);
+        topInfo.add(statusLbl, BorderLayout.CENTER);
+        topInfo.add(portBar, BorderLayout.SOUTH);
+
+        final JTextArea urlsArea = new JTextArea();
+        urlsArea.setEditable(false);
+        urlsArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        urlsArea.setBackground(ThemePalette.SUBTLE_SURFACE);
+        urlsArea.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+
+        final Runnable refreshPortalView = new Runnable() {
+            @Override
+            public void run() {
+                boolean active = webPortalServer != null && webPortalServer.isRunning();
+                if (active) {
+                    statusLbl.setText("Status: RUNNING on port " + webPortalServer.getPort()
+                            + " (live sync with Desktop OOP data)");
+                    statusLbl.setForeground(ThemePalette.SUCCESS_GREEN);
+                    btnMobileWeb.setText("Web :" + webPortalServer.getPort());
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("OPEN ON PC BROWSER (supports Chrome/Edge App Install):\n");
+                    ArrayList<String> urls = webPortalServer.getAccessUrls();
+                    sb.append("  ").append(urls.get(0)).append("\n\n");
+                    sb.append("OPEN ON MOBILE PHONE / TABLET (same Wi-Fi network):\n");
+                    if (urls.size() > 1) {
+                        for (int i = 1; i < urls.size(); i++) {
+                            sb.append("  ").append(urls.get(i)).append("\n");
+                        }
+                    } else {
+                        sb.append("  Use your PC's Wi-Fi IPv4 address on port ")
+                          .append(webPortalServer.getPort()).append("\n");
+                    }
+                    sb.append("\nTIP: On iPhone Safari -> Share -> Add to Home Screen.\n");
+                    sb.append("     On Android/Desktop Chrome/Edge -> Install App.");
+                    urlsArea.setText(sb.toString());
+                } else {
+                    statusLbl.setText("Status: STOPPED");
+                    statusLbl.setForeground(ThemePalette.DANGER_RED);
+                    btnMobileWeb.setText("Mobile / Web");
+                    urlsArea.setText("Server is currently stopped.\nClick 'Start / Restart' above to launch on PC and Mobile Wi-Fi.");
+                }
+            }
+        };
+        refreshPortalView.run();
+
+        btnStart.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    int parsedPort = Integer.parseInt(txtPort.getText().trim());
+                    if (parsedPort < 1024 || parsedPort > 65535) {
+                        throw new InvalidInputException(
+                                "Please enter a port number between 1024 and 65535.");
+                    }
+                    stopWebPortalSilently();
+                    webPortalServer = new WebPortalServer(
+                            reportManager, authManager, claimManager,
+                            activityLogger, notificationManager, parsedPort
+                    );
+                    webPortalServer.start();
+                    activityLogger.log(currentUser, "START_WEB_PORTAL",
+                            "Started Mobile & PC Web App on port " + webPortalServer.getPort() + ".");
+                    refreshActivityLogViews();
+                    refreshPortalView.run();
+                } catch (NumberFormatException ex) {
+                    showDomainErrorDialog(new InvalidInputException(
+                            "Port must be a valid integer between 1024 and 65535.", ex));
+                } catch (CampusSystemException ex) {
+                    showDomainErrorDialog(ex);
+                    refreshPortalView.run();
+                }
+            }
+        });
+
+        btnStop.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                stopWebPortalSilently();
+                activityLogger.log(currentUser, "STOP_WEB_PORTAL", "Stopped Mobile & PC Web App.");
+                refreshActivityLogViews();
+                refreshPortalView.run();
+            }
+        });
+
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
+        footer.setBackground(ThemePalette.CARD_WHITE);
+
+        JButton btnOpenBrowser = ThemePalette.createActionButton("Open in PC Browser", ThemePalette.PRIMARY_BLUE);
+        btnOpenBrowser.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (webPortalServer == null || !webPortalServer.isRunning()) {
+                    JOptionPane.showMessageDialog(dialog, "Please start the web server first.",
+                            "Server Stopped", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                String url = "http://localhost:" + webPortalServer.getPort();
+                try {
+                    if (Desktop.isDesktopSupported()) {
+                        Desktop.getDesktop().browse(URI.create(url));
+                    } else {
+                        JOptionPane.showMessageDialog(dialog, "Open in browser: " + url,
+                                "Browser URL", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(dialog, "Could not launch browser automatically.\nURL: " + url,
+                            "Browser Notice", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        });
+
+        JButton btnCopyUrl = ThemePalette.createOutlineButton("Copy Share URL", ThemePalette.INDIGO_ACCENT);
+        btnCopyUrl.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (webPortalServer == null || !webPortalServer.isRunning()) {
+                    JOptionPane.showMessageDialog(dialog, "Please start the web server first.",
+                            "Server Stopped", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                ArrayList<String> urls = webPortalServer.getAccessUrls();
+                String shareUrl = urls.size() > 1 ? urls.get(1) : urls.get(0);
+                Toolkit.getDefaultToolkit().getSystemClipboard()
+                        .setContents(new StringSelection(shareUrl), null);
+                JOptionPane.showMessageDialog(dialog, "Copied URL to clipboard:\n" + shareUrl,
+                        "URL Copied", JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
+        JButton btnRefreshDesktop = ThemePalette.createOutlineButton("Sync Desktop Views", ThemePalette.SECONDARY_SLATE);
+        btnRefreshDesktop.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                refreshAllViews();
+            }
+        });
+
+        JButton btnClose = ThemePalette.createActionButton("Close", ThemePalette.SECONDARY_SLATE);
+        btnClose.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                refreshAllViews();
+                dialog.dispose();
+            }
+        });
+
+        footer.add(btnRefreshDesktop);
+        footer.add(btnCopyUrl);
+        footer.add(btnOpenBrowser);
+        footer.add(btnClose);
+
+        card.add(topInfo, BorderLayout.NORTH);
+        card.add(ThemePalette.createModernScrollPane(urlsArea), BorderLayout.CENTER);
+        card.add(footer, BorderLayout.SOUTH);
+
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setBackground(ThemePalette.BG_LIGHT);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        wrapper.add(card, BorderLayout.CENTER);
+
+        dialog.add(wrapper, BorderLayout.CENTER);
+        dialog.setVisible(true);
+    }
+
+    private void handleLogout() {
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Sign out of " + currentUser.getFullName() + " (" + currentUser.getRoleLabel() + ")?",
+                "Confirm Logout",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm == JOptionPane.YES_OPTION) {
+            stopWebPortalSilently();
+            activityLogger.log(currentUser, "LOGOUT", currentUser.getFullName() + " signed out.");
+            LoginFrame login = new LoginFrame(reportManager, authManager, claimManager,
+                    activityLogger, notificationManager);
+            login.setVisible(true);
+            dispose();
+        }
+    }
+
+    public UserAccount getCurrentUser() {
+        return currentUser;
+    }
+}
