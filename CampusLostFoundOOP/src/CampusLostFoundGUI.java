@@ -2,132 +2,90 @@ package campuslostfound;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Desktop;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridLayout;
-import java.awt.RenderingHints;
-import java.awt.Toolkit;
-import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.io.File;
-import java.net.URI;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JComboBox;
-import javax.swing.JDialog;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
-
 /**
  * Main Java Swing graphical interface for the Campus Lost and Found Intelligent System.
  *
- * Features role-based access (StudentUser vs StaffUser), Submit Lost/Found reports,
- * Browse & CSV Export, Intelligent Rule-Based Matcher, Ownership Claims Desk,
- * Dashboard Category Analytics, and System Activity Audit Log.
+ * Uses standard Java Swing components only (JFrame, JPanel, JLabel, JTextField,
+ * JTextArea, JButton, JComboBox, JTable, JScrollPane, JTabbedPane, JOptionPane,
+ * BorderLayout, GridLayout, FlowLayout, DefaultTableModel).
  */
+
 public class CampusLostFoundGUI extends JFrame {
 
-    private static final long serialVersionUID = 1L;
+    // --- Color Palette (Navy Sidebar + Light Grey Workspace + Blue Action Buttons) ---
+    private static final Color COLOR_HEADER_NAVY = new Color(16, 42, 67);
+    private static final Color COLOR_SIDEBAR_NAVY = new Color(24, 52, 94);
+    private static final Color COLOR_SIDEBAR_ACTIVE = new Color(37, 99, 235);
+    private static final Color COLOR_BG_LIGHT = new Color(243, 246, 250);
+    private static final Color COLOR_CARD_WHITE = Color.WHITE;
+    private static final Color COLOR_BORDER_LIGHT = new Color(214, 222, 232);
+    private static final Color COLOR_PRIMARY_BLUE = new Color(37, 99, 235);
+    private static final Color COLOR_SECONDARY_SLATE = new Color(100, 116, 139);
+    private static final Color COLOR_SUCCESS_GREEN = new Color(22, 163, 74);
+    private static final Color COLOR_WARNING_AMBER = new Color(217, 119, 6);
+    private static final Color COLOR_TEXT_DARK = new Color(30, 41, 59);
+    private static final Color COLOR_TEXT_MUTED = new Color(100, 116, 139);
+
+
+     private static final Font FONT_TITLE = new Font("SansSerif", Font.BOLD, 20);
+    private static final Font FONT_SECTION = new Font("SansSerif", Font.BOLD, 16);
+    private static final Font FONT_LABEL = new Font("SansSerif", Font.BOLD, 13);
+    private static final Font FONT_BODY = new Font("SansSerif", Font.PLAIN, 13);
+    private static final Font FONT_STAT_VALUE = new Font("SansSerif", Font.BOLD, 30);
 
     private static final String[] REPORT_TABLE_COLUMNS = {
-            "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
+        "Report ID", "Report Type", "Item Name", "Category", "Location", "Date", "Status"
     };
+
 
     private static final String[] MATCH_TABLE_COLUMNS = {
-            "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
+        "Match %", "Lost ID", "Lost Item", "Found ID", "Found Item", "Category", "Score Breakdown"
     };
 
-    private static final String[] CLAIM_TABLE_COLUMNS = {
-            "Claim ID", "Report ID", "Item Name", "Type", "Claimant", "University ID", "Submitted", "Status"
-    };
 
-    private static final String[] ACTIVITY_TABLE_COLUMNS = {
-            "Timestamp", "Actor", "Role", "Action", "Details"
-    };
-
-    private static final String[] RECENT_FEED_COLUMNS = {
-            "Time", "Actor", "Action", "Summary"
-    };
-
-    // Core backend managers & authenticated session
+    // Core backend objects
     private final ReportManager reportManager;
     private final MatchEngine matchEngine;
-    private final AuthManager authManager;
-    private final ClaimManager claimManager;
-    private final ActivityLogger activityLogger;
-    private final NotificationManager notificationManager;
-    private final UserAccount currentUser;
 
-    // Navigation & header controls
+    // Navigation & tabs
     private JTabbedPane tabbedPane;
     private JButton[] navButtons;
 
-    // Hover-to-reveal sidebar state
-    private static final int SIDEBAR_WIDTH = 224;
-    private static final int SIDEBAR_STRIP_WIDTH = 12;
-    private JPanel headerPanelRef;
-    private JPanel sidebarPanelRef;
-    private JPanel sidebarStrip;
-    private javax.swing.Timer sidebarTimer;
-    private int sidebarVisible = 0;
-    private long sidebarLastInside = 0L;
-    private JButton btnNotifications;
-    private JButton btnMobileWeb;
-    private WebPortalServer webPortalServer;
-
-    // Dashboard components
+    // Dashboard labels
     private JLabel lblTotalReports;
     private JLabel lblLostItems;
     private JLabel lblFoundItems;
     private JLabel lblResolvedReports;
-    private JLabel lblPendingClaims;
-    private CategoryChartPanel categoryChartPanel;
-    private DefaultTableModel recentActivityModel;
 
-    // Submission forms
-    private ReportFormPanel lostFormPanel;
-    private ReportFormPanel foundFormPanel;
-
-    // Browse tab components & live inspector
+    // Browse tab components
     private DefaultTableModel browseTableModel;
     private JTable browseTable;
-    private JLabel lblInspectorPhoto;
-    private JLabel lblInspectorTitle;
-    private JTextArea txtInspectorBody;
 
     // Search tab components
     private JTextField txtSearchKeyword;
@@ -144,84 +102,27 @@ public class CampusLostFoundGUI extends JFrame {
     private JLabel lblMatchStatus;
     private ArrayList<MatchResult> currentMatchResults;
 
-    // Claims Desk tab components
-    private JComboBox<String> cmbClaimFilter;
-    private DefaultTableModel claimTableModel;
-    private JTable claimTable;
-    private JLabel lblClaimStatus;
-    private ArrayList<ClaimRequest> displayedClaims;
-
-    // Activity Log tab components
-    private JComboBox<String> cmbActivityFilter;
-    private DefaultTableModel activityTableModel;
-    private JTable activityTable;
-    private JLabel lblActivityStatus;
-
     /**
-     * Default constructor using standard storage files and a default Staff demo session.
+     * Default constructor using the standard data file "campus_lost_found.dat".
      */
     public CampusLostFoundGUI() {
         this(new ReportManager());
     }
 
     /**
-     * Backward-compatible constructor accepting an existing ReportManager instance.
-     * Creates a default Staff session for direct launches and standalone tests.
+     * Parameterized constructor accepting an existing ReportManager instance.
+     *
+     * @param reportManager Manager handling storage and search
      */
     public CampusLostFoundGUI(ReportManager reportManager) {
-        this(
-                reportManager,
-                new AuthManager(),
-                new ClaimManager(),
-                new ActivityLogger(),
-                new StaffUser(
-                        "admin",
-                        UserAccount.hashPassword("admin123"),
-                        "Dr. Mahmud Hasan",
-                        "STAFF-001",
-                        "lostfound@university.edu",
-                        "Student Affairs",
-                        "Lost & Found Coordinator"
-                )
-        );
-    }
-
-    /**
-     * Backward-compatible 5-argument constructor.
-     */
-    public CampusLostFoundGUI(ReportManager reportManager, AuthManager authManager,
-                              ClaimManager claimManager, ActivityLogger activityLogger,
-                              UserAccount currentUser) {
-        this(reportManager, authManager, claimManager, activityLogger,
-                new NotificationManager(), currentUser);
-    }
-
-    /**
-     * Full authenticated constructor launched after LoginFrame authentication.
-     */
-    public CampusLostFoundGUI(ReportManager reportManager, AuthManager authManager,
-                              ClaimManager claimManager, ActivityLogger activityLogger,
-                              NotificationManager notificationManager, UserAccount currentUser) {
-        this.reportManager = reportManager != null ? reportManager : new ReportManager();
-        this.authManager = authManager != null ? authManager : new AuthManager();
-        this.claimManager = claimManager != null ? claimManager : new ClaimManager();
-        this.activityLogger = activityLogger != null ? activityLogger : new ActivityLogger();
-        this.notificationManager = notificationManager != null
-                ? notificationManager
-                : new NotificationManager();
-        this.currentUser = currentUser != null ? currentUser : new StaffUser(
-                "admin", UserAccount.hashPassword("admin123"),
-                "Campus Coordinator", "STAFF-001", "lostfound@university.edu",
-                "Student Affairs", "Lost & Found Coordinator");
+        this.reportManager = reportManager;
         this.matchEngine = new MatchEngine(this.reportManager);
         this.currentMatchResults = new ArrayList<MatchResult>();
-        this.displayedClaims = new ArrayList<ClaimRequest>();
 
         initializeFrame();
         buildMainLayout();
-        refreshAllViews();
-
-        final String loadError = this.reportManager.getLastErrorMessage();
+        // Notify user gracefully if a corrupted data file was detected during startup
+        final String loadError = reportManager.getLastErrorMessage();
         if (loadError != null && !loadError.isEmpty()) {
             SwingUtilities.invokeLater(new Runnable() {
                 @Override
@@ -238,48 +139,100 @@ public class CampusLostFoundGUI extends JFrame {
     }
 
     private void initializeFrame() {
-        ThemePalette.applyGlobalUiDefaults();
-        setTitle("Campus Lost and Found Intelligent System - " + currentUser.getRoleDisplayName());
-        setIconImages(ThemePalette.createAppIconImages());
+        setTitle("Campus Lost and Found Intelligent System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1240, 780);
-        setMinimumSize(new Dimension(980, 640));
+        setSize(1120, 720);
+        setMinimumSize(new Dimension(960, 620));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
-        getContentPane().setBackground(ThemePalette.BG_LIGHT);
-
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                stopWebPortalSilently();
-            }
-        });
+        getContentPane().setBackground(COLOR_BG_LIGHT);
     }
 
-    private void buildMainLayout() {
-        headerPanelRef = createHeaderPanel();
-        add(headerPanelRef, BorderLayout.NORTH);
+    // ==========================================================================
+    // UI STYLING HELPERS
+    // =========================================================================
 
-        // Sidebar is hidden by default: a thin strip stays at the left edge and
-        // the full panel slides out over the content when the mouse touches it.
-        sidebarPanelRef = createSidebarPanel();
-        sidebarPanelRef.setVisible(false);
-        getLayeredPane().add(sidebarPanelRef, javax.swing.JLayeredPane.PALETTE_LAYER);
-        sidebarStrip = createSidebarHoverStrip();
-        add(sidebarStrip, BorderLayout.WEST);
-        initSidebarAnimation();
+    private JPanel createWhiteCardPanel(java.awt.LayoutManager layout) {
+        JPanel card = new JPanel(layout);
+        card.setBackground(COLOR_CARD_WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(16, 18, 16, 18)
+        ));
+        return card;
+    }
+
+    private JButton createActionButton(String text, Color bgColor) {
+        JButton btn = new JButton(text);
+        btn.setFont(FONT_LABEL);
+        btn.setForeground(Color.WHITE);
+        btn.setBackground(bgColor);
+        btn.setOpaque(true);
+        btn.setFocusPainted(false);
+        btn.setBorder(BorderFactory.createEmptyBorder(9, 15, 9, 15));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
+    private JLabel createFormLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(FONT_LABEL);
+        label.setForeground(COLOR_TEXT_DARK);
+        return label;
+    }
+
+    private JTextField createInputField() {
+        JTextField field = new JTextField();
+        field.setFont(FONT_BODY);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)
+        ));
+        return field;
+    }
+
+    private DefaultTableModel createReadOnlyTableModel(String[] columns) {
+        return new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    private JTable createStyledTable(DefaultTableModel model) {
+        JTable table = new JTable(model);
+        table.setFont(FONT_BODY);
+        table.setRowHeight(28);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setGridColor(new Color(230, 236, 244));
+        table.setShowGrid(true);
+        table.getTableHeader().setFont(FONT_LABEL);
+        table.getTableHeader().setBackground(new Color(236, 242, 250));
+        table.getTableHeader().setForeground(COLOR_HEADER_NAVY);
+        table.getTableHeader().setReorderingAllowed(false);
+        return table;
+    }
+
+    // =========================================================================
+    // MAIN LAYOUT
+    // =========================================================================
+
+    private void buildMainLayout() {
+        add(createHeaderPanel(), BorderLayout.NORTH);
+        add(createSidebarPanel(), BorderLayout.WEST);
 
         tabbedPane = new JTabbedPane();
-        ThemePalette.hideTabStrip(tabbedPane); // navigation is via the sidebar only
+        tabbedPane.setFont(FONT_LABEL);
+        tabbedPane.setBackground(COLOR_BG_LIGHT);
 
+        // Placeholder tab: porer part e real panel diye replace hobe
         tabbedPane.addTab("Dashboard", createDashboardPanel());
         tabbedPane.addTab("Submit Lost", createLostItemPanel());
         tabbedPane.addTab("Submit Found", createFoundItemPanel());
-        tabbedPane.addTab("Browse Reports", createBrowseReportsPanel());
-        tabbedPane.addTab("Search", createSearchPanel());
-        tabbedPane.addTab("Matches", createMatchingPanel());
-        tabbedPane.addTab("Claims Desk", createClaimsDeskPanel());
-        tabbedPane.addTab("Activity Log", createActivityLogPanel());
+        tabbedPane.addTab("Browse Reports", new JPanel());
+        tabbedPane.addTab("Search", new JPanel());
+        tabbedPane.addTab("Matches", new JPanel());
 
         tabbedPane.addChangeListener(new ChangeListener() {
             @Override
@@ -297,139 +250,36 @@ public class CampusLostFoundGUI extends JFrame {
     // =========================================================================
 
     private JPanel createHeaderPanel() {
-        JPanel header = new JPanel(new BorderLayout(12, 0)) {
-            private static final long serialVersionUID = 1L;
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(COLOR_HEADER_NAVY);
+        header.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
 
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setColor(ThemePalette.SIDEBAR_NAVY);
-                g2.fillRect(0, 0, getWidth(), getHeight());
-                g2.setColor(ThemePalette.BORDER_LIGHT);
-                g2.fillRect(0, getHeight() - 1, getWidth(), 1);
-                g2.dispose();
-            }
-        };
-        header.setOpaque(false);
-        header.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
+        JLabel title = new JLabel("Campus Lost & Found Intelligent System");
+        title.setFont(FONT_TITLE);
+        title.setForeground(Color.WHITE);
 
-        JPanel leftBrand = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        leftBrand.setOpaque(false);
+        JLabel subtitle = new JLabel("University OOP Desktop Application  |  File Storage & Intelligent Matching");
+        subtitle.setFont(FONT_BODY);
+        subtitle.setForeground(new Color(191, 219, 254));
 
-        JComponent emblem = ThemePalette.createLogoComponent(36);
-
-        JPanel titleStack = new JPanel(new GridLayout(2, 1));
-        titleStack.setOpaque(false);
-
-        JLabel title = new JLabel("Campus Lost & Found");
-        title.setFont(ThemePalette.FONT_TITLE);
-        title.setForeground(ThemePalette.TEXT_DARK);
-
-        JLabel subtitle = new JLabel("Intelligent Recovery System");
-        subtitle.setFont(ThemePalette.FONT_SMALL);
-        subtitle.setForeground(ThemePalette.TEXT_MUTED);
-
-        titleStack.add(title);
-        titleStack.add(subtitle);
-        leftBrand.add(emblem);
-        leftBrand.add(titleStack);
-
-        // User session & account controls
-        JPanel rightAccount = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
-        rightAccount.setOpaque(false);
-
-        JPanel avatar = ThemePalette.createUserAvatarBadge(
-                currentUser.getFullName(),
-                currentUser.hasAdminPrivileges() ? ThemePalette.INDIGO_ACCENT : ThemePalette.PRIMARY_BLUE
-        );
-
-        JLabel userBadge = new JLabel("<html><b style='color:#F3F0FA'>" + currentUser.getFullName()
-                + "</b><br><span style='color:#A196B8'>" + currentUser.getRoleLabel() + "</span></html>");
-        userBadge.setFont(ThemePalette.FONT_SMALL);
-        userBadge.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 1, 0, 0, ThemePalette.BORDER_LIGHT),
-                BorderFactory.createEmptyBorder(0, 10, 0, 4)));
-
-        btnMobileWeb = ThemePalette.createGhostButton("Mobile / Web");
-        btnMobileWeb.setToolTipText("Start or open the responsive Mobile & PC Web App");
-        btnMobileWeb.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleMobileWebPortalDialog();
-            }
-        });
-
-        btnNotifications = ThemePalette.createGhostButton("Alerts (0)");
-        btnNotifications.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleNotificationsDialog();
-            }
-        });
-
-        JButton btnProfile = ThemePalette.createGhostButton("My Profile");
-        btnProfile.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleShowProfileDialog();
-            }
-        });
-
-        JButton btnLogout = ThemePalette.createGhostButton("Log out");
-        btnLogout.setForeground(ThemePalette.DANGER_RED);
-        btnLogout.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleLogout();
-            }
-        });
-
-        rightAccount.add(btnNotifications);
-        if (currentUser.hasAdminPrivileges()) {
-            JButton btnUsers = ThemePalette.createGhostButton("Users");
-            btnUsers.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    handleUsersDirectoryDialog();
-                }
-            });
-            rightAccount.add(btnUsers);
-        }
-        rightAccount.add(btnProfile);
-        rightAccount.add(btnLogout);
-        rightAccount.add(userBadge);
-        rightAccount.add(avatar);
-
-        header.add(leftBrand, BorderLayout.WEST);
-        header.add(rightAccount, BorderLayout.EAST);
+        header.add(title, BorderLayout.WEST);
+        header.add(subtitle, BorderLayout.EAST);
         return header;
     }
 
     private JPanel createSidebarPanel() {
-        JPanel sidebar = new JPanel(new BorderLayout()) {
-            private static final long serialVersionUID = 1L;
+        JPanel sidebar = new JPanel(new BorderLayout());
+        sidebar.setBackground(COLOR_SIDEBAR_NAVY);
+        sidebar.setPreferredSize(new Dimension(215, 0));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(18, 12, 18, 12));
 
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setColor(ThemePalette.SIDEBAR_NAVY);
-                g2.fillRect(0, 0, getWidth(), getHeight());
-                g2.dispose();
-            }
-        };
-        sidebar.setOpaque(false);
-        sidebar.setPreferredSize(new Dimension(224, 0));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(16, 12, 16, 12));
+        JPanel navContainer = new JPanel(new GridLayout(7, 1, 0, 10));
+        navContainer.setBackground(COLOR_SIDEBAR_NAVY);
 
-        JPanel navContainer = new JPanel(new GridLayout(9, 1, 0, 6));
-        navContainer.setOpaque(false);
-
-        JLabel menuHeader = new JLabel("MENU");
-        menuHeader.setFont(new Font(ThemePalette.UI_FONT_FAMILY, Font.BOLD, 11));
-        menuHeader.setForeground(ThemePalette.SIDEBAR_CAPTION);
-        menuHeader.setBorder(BorderFactory.createEmptyBorder(0, 8, 4, 0));
+        JLabel menuHeader = new JLabel("NAVIGATION");
+        menuHeader.setFont(new Font("SansSerif", Font.BOLD, 11));
+        menuHeader.setForeground(new Color(147, 197, 253));
+        menuHeader.setBorder(BorderFactory.createEmptyBorder(0, 6, 4, 0));
         navContainer.add(menuHeader);
 
         String[] labels = {
@@ -438,15 +288,13 @@ public class CampusLostFoundGUI extends JFrame {
                 "Submit Found Item",
                 "Browse All Reports",
                 "Search Reports",
-                "Intelligent Matcher",
-                "Claims Desk",
-                "Activity Log"
+                "Intelligent Matcher"
         };
 
         navButtons = new JButton[labels.length];
         for (int i = 0; i < labels.length; i++) {
             final int tabIndex = i;
-            JButton btn = createSidebarButton(labels[i], tabIndex);
+            JButton btn = createSidebarButton(labels[i]);
             btn.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -457,409 +305,26 @@ public class CampusLostFoundGUI extends JFrame {
             navContainer.add(btn);
         }
 
-        JButton btnSettings = createSidebarSettingsButton();
-        btnSettings.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleSettingsDialog();
-            }
-        });
-        JPanel settingsHolder = new JPanel(new BorderLayout());
-        settingsHolder.setOpaque(false);
-        settingsHolder.add(btnSettings, BorderLayout.CENTER);
+        JLabel footerInfo = new JLabel("<html>Storage: Local File<br><b>campus_lost_found.dat</b></html>");
+        footerInfo.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        footerInfo.setForeground(new Color(191, 219, 254));
+        footerInfo.setBorder(BorderFactory.createEmptyBorder(10, 6, 0, 6));
 
         sidebar.add(navContainer, BorderLayout.NORTH);
-        sidebar.add(settingsHolder, BorderLayout.SOUTH);
+        sidebar.add(footerInfo, BorderLayout.SOUTH);
         return sidebar;
     }
 
-    private JPanel createSidebarHoverStrip() {
-        JPanel strip = new JPanel() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(ThemePalette.SIDEBAR_NAVY);
-                g2.fillRect(0, 0, getWidth(), getHeight());
-                g2.setColor(ThemePalette.SIDEBAR_ACTIVE);
-                g2.fillRect(getWidth() - 2, 0, 2, getHeight());
-                // small grip handle in the middle hinting that the menu can be revealed
-                g2.setColor(ThemePalette.SIDEBAR_CAPTION);
-                int cy = getHeight() / 2;
-                for (int i = -1; i <= 1; i++) {
-                    g2.fillOval(getWidth() / 2 - 3, cy + i * 8 - 1, 3, 3);
-                }
-                g2.dispose();
-            }
-        };
-        strip.setOpaque(false);
-        strip.setPreferredSize(new Dimension(SIDEBAR_STRIP_WIDTH, 0));
-        strip.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        strip.setToolTipText("Hover to open menu");
-        strip.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                sidebarLastInside = System.currentTimeMillis();
-                if (sidebarTimer != null && !sidebarTimer.isRunning()) {
-                    sidebarTimer.start();
-                }
-            }
-        });
-        return strip;
-    }
-
-    private void initSidebarAnimation() {
-        sidebarTimer = new javax.swing.Timer(15, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                java.awt.PointerInfo info = java.awt.MouseInfo.getPointerInfo();
-                boolean inside = false;
-                if (info != null && isShowing()) {
-                    java.awt.Point mp = info.getLocation();
-                    javax.swing.SwingUtilities.convertPointFromScreen(mp, getLayeredPane());
-                    java.awt.Rectangle zone = sidebarVisible > 0
-                            ? sidebarPanelRef.getBounds()
-                            : javax.swing.SwingUtilities.convertRectangle(
-                            sidebarStrip.getParent(), sidebarStrip.getBounds(), getLayeredPane());
-                    inside = zone.contains(mp);
-                }
-                long now = System.currentTimeMillis();
-                if (inside) {
-                    sidebarLastInside = now;
-                }
-                // Short grace delay before closing so it doesn't flicker at the edge
-                boolean wantOpen = inside || (sidebarVisible > 0 && now - sidebarLastInside < 250);
-                int target = wantOpen ? SIDEBAR_WIDTH : 0;
-                if (sidebarVisible != target) {
-                    int step = Math.max(8, Math.abs(target - sidebarVisible) / 3);
-                    sidebarVisible = target > sidebarVisible
-                            ? Math.min(target, sidebarVisible + step)
-                            : Math.max(target, sidebarVisible - step);
-                    layoutSidebarOverlay();
-                } else if (target == 0) {
-                    sidebarTimer.stop();
-                }
-            }
-        });
-        getLayeredPane().addComponentListener(new java.awt.event.ComponentAdapter() {
-            @Override
-            public void componentResized(java.awt.event.ComponentEvent e) {
-                layoutSidebarOverlay();
-            }
-        });
-    }
-
-    private void layoutSidebarOverlay() {
-        if (sidebarPanelRef == null || headerPanelRef == null) {
-            return;
-        }
-        java.awt.Point origin = javax.swing.SwingUtilities.convertPoint(
-                headerPanelRef, 0, headerPanelRef.getHeight(), getLayeredPane());
-        int height = Math.max(0, getLayeredPane().getHeight() - origin.y);
-        sidebarPanelRef.setBounds(sidebarVisible - SIDEBAR_WIDTH, origin.y, SIDEBAR_WIDTH, height);
-        sidebarPanelRef.setVisible(sidebarVisible > 0);
-        getLayeredPane().repaint();
-    }
-
-    /** Draws a small line icon (about 16px) for a sidebar menu item, centred on (cx, cy). */
-    private static void drawNavIcon(Graphics2D g2, int index, int cx, int cy, Color color) {
-        java.awt.Stroke oldStroke = g2.getStroke();
-        g2.setColor(color);
-        g2.setStroke(new java.awt.BasicStroke(1.7f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
-        switch (index) {
-            case 0: // Dashboard: 2x2 grid
-                g2.drawRoundRect(cx - 7, cy - 7, 6, 6, 2, 2);
-                g2.drawRoundRect(cx + 1, cy - 7, 6, 6, 2, 2);
-                g2.drawRoundRect(cx - 7, cy + 1, 6, 6, 2, 2);
-                g2.drawRoundRect(cx + 1, cy + 1, 6, 6, 2, 2);
-                break;
-            case 1: // Submit Lost: circle with "!"
-                g2.drawOval(cx - 8, cy - 8, 16, 16);
-                g2.drawLine(cx, cy - 4, cx, cy + 1);
-                g2.fillOval(cx - 1, cy + 3, 2, 2);
-                break;
-            case 2: // Submit Found: circle with check
-                g2.drawOval(cx - 8, cy - 8, 16, 16);
-                g2.drawPolyline(new int[] {cx - 4, cx - 1, cx + 4}, new int[] {cy, cy + 3, cy - 3}, 3);
-                break;
-            case 3: // Browse: list
-                for (int i = -1; i <= 1; i++) {
-                    g2.fillOval(cx - 8, cy + i * 5 - 1, 3, 3);
-                    g2.drawLine(cx - 3, cy + i * 5, cx + 8, cy + i * 5);
-                }
-                break;
-            case 4: // Search: magnifier
-                g2.drawOval(cx - 7, cy - 7, 11, 11);
-                g2.drawLine(cx + 2, cy + 2, cx + 8, cy + 8);
-                break;
-            case 5: // Intelligent Matcher: two overlapping circles
-                g2.drawOval(cx - 9, cy - 5, 10, 10);
-                g2.drawOval(cx - 1, cy - 5, 10, 10);
-                break;
-            case 6: // Claims Desk: document with lines
-                g2.drawRoundRect(cx - 6, cy - 8, 12, 16, 3, 3);
-                g2.drawLine(cx - 3, cy - 3, cx + 3, cy - 3);
-                g2.drawLine(cx - 3, cy + 1, cx + 3, cy + 1);
-                g2.drawLine(cx - 3, cy + 5, cx + 1, cy + 5);
-                break;
-            case 7: // Activity Log: clock
-                g2.drawOval(cx - 8, cy - 8, 16, 16);
-                g2.drawLine(cx, cy - 4, cx, cy);
-                g2.drawLine(cx, cy, cx + 3, cy + 2);
-                break;
-            default:
-                g2.fillOval(cx - 3, cy - 3, 6, 6);
-                break;
-        }
-        g2.setStroke(oldStroke);
-    }
-
-    /** Bottom-of-sidebar "Settings" button with a hand-drawn gear icon. */
-    private JButton createSidebarSettingsButton() {
-        final JButton button = new JButton("Settings") {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getBackground());
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                g2.setColor(new Color(70, 48, 110));
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                // gear icon
-                int cx = 24;
-                int cy = getHeight() / 2;
-                g2.setColor(ThemePalette.INDIGO_ACCENT);
-                g2.setStroke(new java.awt.BasicStroke(2.2f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
-                for (int i = 0; i < 8; i++) {
-                    double ang = Math.PI / 4 * i;
-                    g2.drawLine((int) Math.round(cx + Math.cos(ang) * 6.5), (int) Math.round(cy + Math.sin(ang) * 6.5),
-                            (int) Math.round(cx + Math.cos(ang) * 9), (int) Math.round(cy + Math.sin(ang) * 9));
-                }
-                g2.drawOval(cx - 6, cy - 6, 12, 12);
-                g2.fillOval(cx - 2, cy - 2, 4, 4);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        button.setFont(ThemePalette.FONT_LABEL);
+    private JButton createSidebarButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(FONT_LABEL);
         button.setForeground(Color.WHITE);
-        button.setBackground(ThemePalette.SIDEBAR_HOVER);
+        button.setBackground(COLOR_SIDEBAR_NAVY);
         button.setHorizontalAlignment(SwingConstants.LEFT);
         button.setFocusPainted(false);
-        button.setContentAreaFilled(false);
-        button.setOpaque(false);
-        button.setBorder(BorderFactory.createEmptyBorder(12, 44, 12, 12));
-        button.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        button.setToolTipText("Account, security and app settings");
-        button.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                button.setBackground(ThemePalette.SIDEBAR_ACTIVE_BG);
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                button.setBackground(ThemePalette.SIDEBAR_HOVER);
-            }
-        });
-        return button;
-    }
-
-    private JPanel createSettingsRow(String title, String description, JButton action) {
-        JPanel row = new JPanel(new BorderLayout(12, 0));
-        row.setBackground(ThemePalette.SUBTLE_SURFACE);
-        row.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ThemePalette.BORDER_LIGHT),
-                BorderFactory.createEmptyBorder(10, 14, 10, 12)));
-        JLabel text = new JLabel("<html><b style='color:#F3F0FA;'>" + title + "</b><br>"
-                + "<span style='color:#A196B8;'>" + description + "</span></html>");
-        text.setFont(ThemePalette.FONT_BODY);
-        row.add(text, BorderLayout.CENTER);
-        row.add(action, BorderLayout.EAST);
-        row.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height + 4));
-        return row;
-    }
-
-    private JLabel createSettingsSectionLabel(String text) {
-        JLabel label = new JLabel(text);
-        label.setFont(new Font(ThemePalette.UI_FONT_FAMILY, Font.BOLD, 11));
-        label.setForeground(ThemePalette.SIDEBAR_CAPTION);
-        label.setBorder(BorderFactory.createEmptyBorder(14, 2, 6, 0));
-        label.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-        return label;
-    }
-
-    private void handleSettingsDialog() {
-        final JDialog dialog = new JDialog(this, "Settings", true);
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(ThemePalette.CARD_WHITE);
-        root.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
-
-        // Header: who is signed in
-        JLabel who = new JLabel("<html><span style='font-size:15px;color:#F3F0FA;'><b>Settings</b></span><br>"
-                + "<span style='color:#A196B8;'>Signed in as </span>"
-                + "<b style='color:#FFFFFF;'>" + currentUser.getFullName() + "</b>"
-                + "<span style='color:#B7A5DA;'> &middot; " + currentUser.getRoleDisplayName() + "</span></html>");
-        who.setFont(ThemePalette.FONT_BODY);
-        root.add(who, BorderLayout.NORTH);
-
-        JPanel list = new JPanel();
-        list.setOpaque(false);
-        list.setLayout(new javax.swing.BoxLayout(list, javax.swing.BoxLayout.Y_AXIS));
-
-        // Account & security
-        list.add(createSettingsSectionLabel("ACCOUNT & SECURITY"));
-        JButton btnPwd = ThemePalette.createActionButton("Change", ThemePalette.PRIMARY_BLUE);
-        btnPwd.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleChangePasswordDialog();
-            }
-        });
-        list.add(createSettingsRow("Change password", "Update the password used to sign in.", btnPwd));
-        list.add(javax.swing.Box.createVerticalStrut(8));
-        JButton btnProfile = ThemePalette.createGhostButton("Open");
-        btnProfile.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleShowProfileDialog();
-            }
-        });
-        list.add(createSettingsRow("My profile", "View your account details and permissions.", btnProfile));
-
-        // Notifications
-        list.add(createSettingsSectionLabel("NOTIFICATIONS"));
-        JButton btnAlerts = ThemePalette.createGhostButton("Open");
-        btnAlerts.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleNotificationsDialog();
-            }
-        });
-        list.add(createSettingsRow("Alerts & match notifications", "Review your match and claim alerts.", btnAlerts));
-        list.add(javax.swing.Box.createVerticalStrut(8));
-        JButton btnReadAll = ThemePalette.createGhostButton("Mark read");
-        btnReadAll.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                notificationManager.markAllAsRead(currentUser);
-                refreshNotificationBadge();
-                JOptionPane.showMessageDialog(dialog, "All notifications marked as read.",
-                        "Notifications", JOptionPane.INFORMATION_MESSAGE);
-            }
-        });
-        list.add(createSettingsRow("Mark all as read", "Clear the unread badge in one click.", btnReadAll));
-
-        if (currentUser.hasAdminPrivileges()) {
-            // App
-            list.add(createSettingsSectionLabel("APP"));
-            JButton btnUsers = ThemePalette.createGhostButton("Open");
-            btnUsers.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    handleUsersDirectoryDialog();
-                }
-            });
-            list.add(createSettingsRow("User directory", "Browse registered accounts (admin only).", btnUsers));
-        }
-
-        // Session
-        list.add(createSettingsSectionLabel("SESSION"));
-        JButton btnLogout = ThemePalette.createGhostButton("Log out");
-        btnLogout.setForeground(ThemePalette.DANGER_RED);
-        btnLogout.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dialog.dispose();
-                handleLogout();
-            }
-        });
-        list.add(createSettingsRow("Sign out", "End this session and return to the login screen.", btnLogout));
-
-        JScrollPane scroll = ThemePalette.createModernScrollPane(list);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        root.add(scroll, BorderLayout.CENTER);
-
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        footer.setOpaque(false);
-        footer.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
-        JButton btnClose = ThemePalette.createActionButton("Close", ThemePalette.PRIMARY_BLUE);
-        btnClose.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dialog.dispose();
-            }
-        });
-        footer.add(btnClose);
-        root.add(footer, BorderLayout.SOUTH);
-
-        dialog.setContentPane(root);
-        dialog.getRootPane().registerKeyboardAction(new ActionListener() {
-                                                        @Override
-                                                        public void actionPerformed(ActionEvent e) {
-                                                            dialog.dispose();
-                                                        }
-                                                    }, javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0),
-                JComponent.WHEN_IN_FOCUSED_WINDOW);
-        dialog.setSize(520, 560);
-        dialog.setLocationRelativeTo(this);
-        dialog.setVisible(true);
-    }
-
-    private JButton createSidebarButton(String text, final int tabIndex) {
-        final JButton button = new JButton(text) {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                boolean active = tabbedPane != null && tabbedPane.getSelectedIndex() == tabIndex;
-                g2.setColor(getBackground());
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                if (active) {
-                    g2.setColor(ThemePalette.BRAND_TEAL);
-                    g2.fillRoundRect(0, 8, 3, getHeight() - 16, 3, 3);
-                }
-                Color iconColor = active ? ThemePalette.INDIGO_ACCENT : ThemePalette.SIDEBAR_CAPTION;
-                if (getModel().isRollover() && !active) {
-                    iconColor = ThemePalette.SIDEBAR_TEXT;
-                }
-                drawNavIcon(g2, tabIndex, 26, getHeight() / 2, iconColor);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        button.setFont(ThemePalette.FONT_BODY);
-        button.setForeground(ThemePalette.SIDEBAR_TEXT);
-        button.setBackground(ThemePalette.SIDEBAR_NAVY);
-        button.setHorizontalAlignment(SwingConstants.LEFT);
-        button.setFocusPainted(false);
-        button.setContentAreaFilled(false);
-        button.setOpaque(false);
-        button.setBorder(BorderFactory.createEmptyBorder(9, 46, 9, 12));
-        button.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-
-        button.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                if (tabbedPane != null && tabbedPane.getSelectedIndex() != tabIndex) {
-                    button.setBackground(ThemePalette.SIDEBAR_HOVER);
-                }
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                if (tabbedPane != null && tabbedPane.getSelectedIndex() != tabIndex) {
-                    button.setBackground(ThemePalette.SIDEBAR_NAVY);
-                }
-            }
-        });
+        button.setOpaque(true);
+        button.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return button;
     }
 
@@ -869,13 +334,9 @@ public class CampusLostFoundGUI extends JFrame {
         }
         for (int i = 0; i < navButtons.length; i++) {
             if (i == activeIndex) {
-                navButtons[i].setBackground(ThemePalette.SIDEBAR_ACTIVE_BG);
-                navButtons[i].setForeground(Color.WHITE);
-                navButtons[i].setFont(ThemePalette.FONT_LABEL);
+                navButtons[i].setBackground(COLOR_SIDEBAR_ACTIVE);
             } else {
-                navButtons[i].setBackground(ThemePalette.SIDEBAR_NAVY);
-                navButtons[i].setForeground(ThemePalette.SIDEBAR_TEXT);
-                navButtons[i].setFont(ThemePalette.FONT_BODY);
+                navButtons[i].setBackground(COLOR_SIDEBAR_NAVY);
             }
         }
     }
@@ -891,55 +352,75 @@ public class CampusLostFoundGUI extends JFrame {
     // TAB 0: DASHBOARD
     // =========================================================================
 
+    private JPanel createStatCard(String title, JLabel valueLabel, Color accentColor) {
+        JPanel card = createWhiteCardPanel(new BorderLayout(6, 6));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(4, 0, 0, 0, accentColor),
+                BorderFactory.createEmptyBorder(14, 16, 14, 16)
+        ));
+
+        JLabel lblTitle = new JLabel(title);
+        lblTitle.setFont(FONT_LABEL);
+        lblTitle.setForeground(COLOR_TEXT_MUTED);
+
+        valueLabel.setFont(FONT_STAT_VALUE);
+        valueLabel.setForeground(accentColor);
+
+        card.add(lblTitle, BorderLayout.NORTH);
+        card.add(valueLabel, BorderLayout.CENTER);
+        return card;
+    }
+
     private JPanel createDashboardPanel() {
-        JPanel panel = new JPanel(new BorderLayout(14, 14));
-        panel.setBackground(ThemePalette.BG_LIGHT);
-        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        JPanel panel = new JPanel(new BorderLayout(16, 16));
+        panel.setBackground(COLOR_BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
         // Welcome banner
-        JPanel welcomeCard = ThemePalette.createWhiteCardPanel(new BorderLayout(8, 6));
-        JLabel welcomeTitle = new JLabel(
-                "Welcome back, " + currentUser.getFullName() + " (" + currentUser.getRoleDisplayName() + ")");
-        welcomeTitle.setFont(ThemePalette.FONT_SECTION);
-        welcomeTitle.setForeground(ThemePalette.TEXT_DARK);
+        JPanel welcomeCard = createWhiteCardPanel(new BorderLayout(8, 8));
+        JLabel welcomeTitle = new JLabel("Welcome to the Campus Lost and Found Intelligent System");
+        welcomeTitle.setFont(FONT_SECTION);
+        welcomeTitle.setForeground(COLOR_HEADER_NAVY);
 
-        String roleTip = currentUser.hasAdminPrivileges()
-                ? "Coordinator Access: You can verify & approve claims, resolve any matched report, export CSV, and manage audit logs."
-                : "Student Access: Report lost or found items, run smart matches, submit ownership claims, and track your own reports.";
-        JLabel welcomeDesc = new JLabel("<html>" + roleTip + "</html>");
-        welcomeDesc.setFont(ThemePalette.FONT_BODY);
-        welcomeDesc.setForeground(ThemePalette.TEXT_MUTED);
+        JLabel welcomeDesc = new JLabel(
+                "<html>Report lost or found belongings on campus, search saved records, and run the "
+                        + "rule-based Intelligent Matcher to connect lost items with potential found items.</html>");
+        welcomeDesc.setFont(FONT_BODY);
+        welcomeDesc.setForeground(COLOR_TEXT_MUTED);
 
         welcomeCard.add(welcomeTitle, BorderLayout.NORTH);
         welcomeCard.add(welcomeDesc, BorderLayout.CENTER);
 
-        // Summary statistics cards (5 columns)
-        JPanel statsGrid = new JPanel(new GridLayout(1, 5, 12, 12));
-        statsGrid.setBackground(ThemePalette.BG_LIGHT);
+        // Summary statistics cards (4 columns)
+        JPanel statsGrid = new JPanel(new GridLayout(1, 4, 14, 14));
+        statsGrid.setBackground(COLOR_BG_LIGHT);
 
         lblTotalReports = new JLabel("0");
         lblLostItems = new JLabel("0");
         lblFoundItems = new JLabel("0");
         lblResolvedReports = new JLabel("0");
-        lblPendingClaims = new JLabel("0");
 
-        statsGrid.add(createStatCard("Total Reports", lblTotalReports, ThemePalette.PRIMARY_BLUE));
-        statsGrid.add(createStatCard("Lost Items", lblLostItems, ThemePalette.WARNING_AMBER));
-        statsGrid.add(createStatCard("Found Items", lblFoundItems, ThemePalette.SUCCESS_GREEN));
-        statsGrid.add(createStatCard("Resolved Reports", lblResolvedReports, ThemePalette.SECONDARY_SLATE));
-        statsGrid.add(createStatCard("Pending Claims", lblPendingClaims, ThemePalette.INDIGO_ACCENT));
+        statsGrid.add(createStatCard("Total Reports", lblTotalReports, COLOR_PRIMARY_BLUE));
+        statsGrid.add(createStatCard("Lost Items", lblLostItems, COLOR_WARNING_AMBER));
+        statsGrid.add(createStatCard("Found Items", lblFoundItems, COLOR_SUCCESS_GREEN));
+        statsGrid.add(createStatCard("Resolved Reports", lblResolvedReports, COLOR_SECONDARY_SLATE));
 
-        // Quick Actions Card
-        JPanel quickActionsCard = ThemePalette.createWhiteCardPanel(new BorderLayout(8, 8));
+        // Welcome card on top, statistics cards below
+        JPanel topGroup = new JPanel(new BorderLayout(14, 14));
+        topGroup.setBackground(COLOR_BG_LIGHT);
+        topGroup.add(welcomeCard, BorderLayout.NORTH);
+        topGroup.add(statsGrid, BorderLayout.CENTER);
+
+        // Quick actions card
+        JPanel quickActionsCard = createWhiteCardPanel(new BorderLayout(10, 10));
         JLabel actionsTitle = new JLabel("Quick Actions");
-        actionsTitle.setFont(ThemePalette.FONT_SECTION);
-        actionsTitle.setForeground(ThemePalette.TEXT_DARK);
+        actionsTitle.setFont(FONT_SECTION);
+        actionsTitle.setForeground(COLOR_TEXT_DARK);
 
-        JPanel actionButtons = new JPanel(new WrapRowLayout(10, 8, true));
-        actionButtons.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
-        actionButtons.setBackground(ThemePalette.CARD_WHITE);
+        JPanel actionButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        actionButtons.setBackground(COLOR_CARD_WHITE);
 
-        JButton btnQuickLost = ThemePalette.createActionButton("Report Lost Item", ThemePalette.PRIMARY_BLUE);
+        JButton btnQuickLost = createActionButton("Report Lost Item", COLOR_PRIMARY_BLUE);
         btnQuickLost.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -947,7 +428,7 @@ public class CampusLostFoundGUI extends JFrame {
             }
         });
 
-        JButton btnQuickFound = ThemePalette.createActionButton("Report Found Item", ThemePalette.PRIMARY_BLUE);
+        JButton btnQuickFound = createActionButton("Report Found Item", COLOR_PRIMARY_BLUE);
         btnQuickFound.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -955,7 +436,7 @@ public class CampusLostFoundGUI extends JFrame {
             }
         });
 
-        JButton btnQuickBrowse = ThemePalette.createActionButton("Browse All Reports", ThemePalette.SECONDARY_SLATE);
+        JButton btnQuickBrowse = createActionButton("Browse All Reports", COLOR_SECONDARY_SLATE);
         btnQuickBrowse.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -963,166 +444,43 @@ public class CampusLostFoundGUI extends JFrame {
             }
         });
 
-        JButton btnQuickScan = ThemePalette.createActionButton("Scan All Matches", ThemePalette.SECONDARY_SLATE);
-        btnQuickScan.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                runAllMatchesScan();
-                switchToTab(5);
-            }
-        });
-
-        JButton btnQuickClaims = ThemePalette.createActionButton("Open Claims Desk", ThemePalette.INDIGO_ACCENT);
-        btnQuickClaims.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                switchToTab(6);
-            }
-        });
-
-        JButton btnLoadDemo = ThemePalette.createActionButton("Load Sample Demo Data", ThemePalette.WARNING_AMBER);
-        btnLoadDemo.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleLoadSampleData();
-            }
-        });
-
         actionButtons.add(btnQuickLost);
         actionButtons.add(btnQuickFound);
         actionButtons.add(btnQuickBrowse);
-        actionButtons.add(btnQuickScan);
-        actionButtons.add(btnQuickClaims);
-        actionButtons.add(btnLoadDemo);
 
         quickActionsCard.add(actionsTitle, BorderLayout.NORTH);
         quickActionsCard.add(actionButtons, BorderLayout.CENTER);
 
-        // Analytics + Recent Campus Activity split
-        JPanel analyticsSplit = new JPanel(new GridLayout(1, 2, 14, 14));
-        analyticsSplit.setBackground(ThemePalette.BG_LIGHT);
+        // Matching rules info card
+        JPanel infoCard = createWhiteCardPanel(new BorderLayout(8, 8));
+        JLabel infoTitle = new JLabel("How the Intelligent Rule-Based Matching Works");
+        infoTitle.setFont(FONT_SECTION);
+        infoTitle.setForeground(COLOR_TEXT_DARK);
 
-        JPanel chartCard = ThemePalette.createWhiteCardPanel(new BorderLayout(8, 8));
-        JLabel chartTitle = new JLabel("Reports by Category (Lost vs Found)");
-        chartTitle.setFont(ThemePalette.FONT_SECTION);
-        chartTitle.setForeground(ThemePalette.TEXT_DARK);
-        categoryChartPanel = new CategoryChartPanel();
-        JLabel matcherHint = new JLabel(
-                "<html><b>Smart Match Formula:</b> Category (35) + Name (40) + Description (15) + Location (10) &ge; 50%</html>");
-        matcherHint.setFont(ThemePalette.FONT_SMALL);
-        matcherHint.setForeground(ThemePalette.TEXT_MUTED);
-        chartCard.add(chartTitle, BorderLayout.NORTH);
-        chartCard.add(categoryChartPanel, BorderLayout.CENTER);
-        chartCard.add(matcherHint, BorderLayout.SOUTH);
+        JLabel infoText = new JLabel(
+                "<html><ul>"
+                        + "<li><b>Category Similarity (35 pts):</b> Exact category match awards 35 points.</li>"
+                        + "<li><b>Item Name Similarity (40 pts):</b> Exact match (40), partial match (30), or word overlap.</li>"
+                        + "<li><b>Description Similarity (15 pts):</b> Compares important keywords while ignoring common filler words.</li>"
+                        + "<li><b>Location Similarity (10 pts):</b> Exact location (10) or partial location match (7).</li>"
+                        + "<li><b>Smart Rules:</b> Compares only active Lost vs Found reports and shows matches scoring <b>50% or higher</b>.</li>"
+                        + "</ul></html>");
+        infoText.setFont(FONT_BODY);
+        infoText.setForeground(COLOR_TEXT_DARK);
 
-        JPanel feedCard = ThemePalette.createWhiteCardPanel(new BorderLayout(8, 8));
-        JLabel feedTitle = new JLabel("Recent Campus Activity");
-        feedTitle.setFont(ThemePalette.FONT_SECTION);
-        feedTitle.setForeground(ThemePalette.TEXT_DARK);
+        infoCard.add(infoTitle, BorderLayout.NORTH);
+        infoCard.add(infoText, BorderLayout.CENTER);
 
-        recentActivityModel = ThemePalette.createReadOnlyTableModel(RECENT_FEED_COLUMNS);
-        JTable recentTable = ThemePalette.createStyledTable(recentActivityModel);
-        recentTable.setRowHeight(28);
-        JScrollPane feedScroll = ThemePalette.createModernScrollPane(recentTable);
+        // Bottom section: quick actions on top, info card below
+        JPanel bottomSection = new JPanel(new GridLayout(2, 1, 14, 14));
+        bottomSection.setBackground(COLOR_BG_LIGHT);
+        bottomSection.add(quickActionsCard);
+        bottomSection.add(infoCard);
 
-        feedCard.add(feedTitle, BorderLayout.NORTH);
-        feedCard.add(feedScroll, BorderLayout.CENTER);
-
-        analyticsSplit.add(chartCard);
-        analyticsSplit.add(feedCard);
-
-        JPanel topGroup = new JPanel(new BorderLayout(12, 12));
-        topGroup.setBackground(ThemePalette.BG_LIGHT);
-        topGroup.add(welcomeCard, BorderLayout.NORTH);
-        topGroup.add(statsGrid, BorderLayout.CENTER);
-        topGroup.add(quickActionsCard, BorderLayout.SOUTH);
-
+        // Final assembly: welcome and statistics on top, bottom section fills the rest
         panel.add(topGroup, BorderLayout.NORTH);
-        panel.add(analyticsSplit, BorderLayout.CENTER);
+        panel.add(bottomSection, BorderLayout.CENTER);
         return panel;
-    }
-
-    private JPanel createStatCard(String title, JLabel valueLabel, final Color accentColor) {
-        JPanel card = ThemePalette.createRoundedCardPanel(new BorderLayout(8, 4), 14,
-                ThemePalette.CARD_WHITE, ThemePalette.BORDER_LIGHT, 12, 14);
-
-        JPanel topRow = new JPanel(new BorderLayout());
-        topRow.setOpaque(false);
-
-        JLabel lblTitle = new JLabel(title.toUpperCase());
-        lblTitle.setFont(new Font(ThemePalette.UI_FONT_FAMILY, Font.BOLD, 11));
-        lblTitle.setForeground(ThemePalette.TEXT_MUTED);
-
-        final long phaseOffset = Math.abs((long) title.hashCode() % 1800L);
-        final JPanel badgeDot = new JPanel() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                int r = accentColor.getRed();
-                int gr = accentColor.getGreen();
-                int b = accentColor.getBlue();
-
-                // 0..1 loop, offset per card so the five dots don't pulse in sync
-                double t = ((System.currentTimeMillis() + phaseOffset) % 2400L) / 2400.0;
-                double breathe = Math.sin(t * 2 * Math.PI);
-
-                // soft halo that breathes
-                int haloAlpha = (int) (30 + 16 * breathe);
-                g2.setColor(new Color(r, gr, b, haloAlpha));
-                g2.fillOval(0, 0, 26, 26);
-
-                // two ripple rings expanding outward and fading
-                g2.setStroke(new java.awt.BasicStroke(1.6f));
-                for (int k = 0; k < 2; k++) {
-                    double rt = (t + k * 0.5) % 1.0;
-                    double radius = 5.5 + 7.5 * rt;
-                    int alpha = (int) (170 * (1.0 - rt) * (1.0 - rt));
-                    g2.setColor(new Color(r, gr, b, Math.max(0, Math.min(255, alpha))));
-                    g2.draw(new java.awt.geom.Ellipse2D.Double(13 - radius, 13 - radius, radius * 2, radius * 2));
-                }
-
-                // the dot itself, gently pulsing in size
-                double dotR = 5.0 + 0.9 * breathe;
-                g2.setColor(accentColor);
-                g2.fill(new java.awt.geom.Ellipse2D.Double(13 - dotR, 13 - dotR, dotR * 2, dotR * 2));
-                g2.dispose();
-            }
-        };
-        // Animate only while the card is actually on screen.
-        final javax.swing.Timer dotTimer = new javax.swing.Timer(40, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                badgeDot.repaint();
-            }
-        });
-        badgeDot.addHierarchyListener(new java.awt.event.HierarchyListener() {
-            @Override
-            public void hierarchyChanged(java.awt.event.HierarchyEvent e) {
-                if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0) {
-                    if (badgeDot.isShowing()) {
-                        dotTimer.start();
-                    } else {
-                        dotTimer.stop();
-                    }
-                }
-            }
-        });
-        badgeDot.setOpaque(false);
-        badgeDot.setPreferredSize(new Dimension(28, 28));
-
-        topRow.add(lblTitle, BorderLayout.WEST);
-        topRow.add(badgeDot, BorderLayout.EAST);
-
-        valueLabel.setFont(ThemePalette.FONT_STAT_VALUE);
-        valueLabel.setForeground(ThemePalette.TEXT_DARK);
-
-        card.add(topRow, BorderLayout.NORTH);
-        card.add(valueLabel, BorderLayout.CENTER);
-        return card;
     }
 
     // =========================================================================
@@ -1130,34 +488,33 @@ public class CampusLostFoundGUI extends JFrame {
     // =========================================================================
 
     private JPanel createLostItemPanel() {
-        lostFormPanel = new ReportFormPanel(
+        ReportFormPanel form = new ReportFormPanel(
                 "Submit Lost Item Report",
                 "Last Seen Location *",
                 "Date Lost (YYYY-MM-DD) *",
-                "Owner Note for Finder (Optional)",
                 "Submit Lost Report",
                 true
         );
-        return lostFormPanel.containerPanel;
+
+        return form.containerPanel;
     }
 
     private JPanel createFoundItemPanel() {
-        foundFormPanel = new ReportFormPanel(
+        ReportFormPanel form = new ReportFormPanel(
                 "Submit Found Item Report",
                 "Found Location *",
                 "Date Found (YYYY-MM-DD) *",
-                "Current Custody Location (Optional)",
                 "Submit Found Report",
                 false
         );
-        return foundFormPanel.containerPanel;
-    }
 
+        return form.containerPanel;
+    }
     /**
-     * Reusable form panel shared by Lost Item and Found Item tabs.
-     * Pre-fills reporter details from the logged-in UserAccount while supporting
-     * manual edits, quick "Today" date insertion, and "Clear Form".
+     * Reusable form component shared by the Lost Item and Found Item tabs,
+     * so the layout and submission logic are written only once.
      */
+
     private class ReportFormPanel {
         private final JPanel containerPanel;
         private final JTextField txtStudentName;
@@ -1167,160 +524,86 @@ public class CampusLostFoundGUI extends JFrame {
         private final JComboBox<String> cmbCategory;
         private final JTextField txtLocation;
         private final JTextField txtDate;
-        private final JTextField txtExtraInfo;
         private final JTextArea txtDescription;
-        private final JLabel lblPhotoStatus;
         private final boolean isLostForm;
-        private File selectedPhotoFile;
+
 
         ReportFormPanel(String heading, String locationLabel, String dateLabel,
-                        String extraLabel, String submitBtnLabel, boolean isLostForm) {
+                        String submitBtnLabel, boolean isLostForm) {
             this.isLostForm = isLostForm;
-            this.selectedPhotoFile = null;
             this.containerPanel = new JPanel(new BorderLayout(12, 12));
-            this.containerPanel.setBackground(ThemePalette.BG_LIGHT);
-            this.containerPanel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+            this.containerPanel.setBackground(COLOR_BG_LIGHT);
+            this.containerPanel.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
-            JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(14, 14));
+            JPanel card = createWhiteCardPanel(new BorderLayout(14, 14));
 
-            JPanel headerPanel = new JPanel(new BorderLayout(2, 4));
-            headerPanel.setBackground(ThemePalette.CARD_WHITE);
+            // Heading and hint
+            JPanel headerPanel = new JPanel(new BorderLayout());
+            headerPanel.setBackground(COLOR_CARD_WHITE);
             JLabel lblHeading = new JLabel(heading);
-            lblHeading.setFont(ThemePalette.FONT_SECTION);
-            lblHeading.setForeground(ThemePalette.HEADER_NAVY);
-            JLabel lblHint = new JLabel(
-                    "Fields marked with * are required. Your signed-in profile can be filled anytime using 'Use My Profile'.");
-            lblHint.setFont(ThemePalette.FONT_BODY);
-            lblHint.setForeground(ThemePalette.TEXT_MUTED);
+            lblHeading.setFont(FONT_SECTION);
+            lblHeading.setForeground(COLOR_HEADER_NAVY);
+            JLabel lblHint = new JLabel("Fields marked with * are required. Contact Info is optional. Date format: YYYY-MM-DD");
+            lblHint.setFont(FONT_BODY);
+            lblHint.setForeground(COLOR_TEXT_MUTED);
             headerPanel.add(lblHeading, BorderLayout.NORTH);
             headerPanel.add(lblHint, BorderLayout.SOUTH);
 
-            JPanel fieldsPanel = new JPanel(new GridLayout(9, 2, 12, 8));
-            fieldsPanel.setBackground(ThemePalette.CARD_WHITE);
+            // Input fields (7 rows, label + field)
+            JPanel fieldsPanel = new JPanel(new GridLayout(7, 2, 12, 10));
+            fieldsPanel.setBackground(COLOR_CARD_WHITE);
 
-            txtStudentName = ThemePalette.createInputField();
-            txtStudentId = ThemePalette.createInputField();
-            txtContactInfo = ThemePalette.createInputField();
-            txtItemName = ThemePalette.createInputField();
+            txtStudentName = createInputField();
+            txtStudentId = createInputField();
+            txtContactInfo = createInputField();
+            txtItemName = createInputField();
             cmbCategory = new JComboBox<String>(ReportManager.ITEM_CATEGORIES);
-            ThemePalette.styleComboBox(cmbCategory);
-            txtLocation = ThemePalette.createInputField();
-            txtDate = ThemePalette.createInputField();
-            txtDate.setToolTipText("Enter date in YYYY-MM-DD format, e.g. 2026-12-07");
-            txtExtraInfo = ThemePalette.createInputField();
+            cmbCategory.setFont(FONT_BODY);
+            cmbCategory.setBackground(Color.WHITE);
+            txtLocation = createInputField();
+            txtDate = createInputField();
+            txtDate.setToolTipText("Enter date in YYYY-MM-DD format, e.g. 2026-12-04");
 
-            JPanel locationRow = new JPanel(new BorderLayout(8, 0));
-            locationRow.setBackground(ThemePalette.CARD_WHITE);
-            locationRow.add(txtLocation, BorderLayout.CENTER);
-            final JButton btnPresets = ThemePalette.createOutlineButton("Presets", ThemePalette.SECONDARY_SLATE);
-            btnPresets.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    JPopupMenu menu = new JPopupMenu();
-                    for (int i = 0; i < ReportManager.COMMON_CAMPUS_LOCATIONS.length; i++) {
-                        final String loc = ReportManager.COMMON_CAMPUS_LOCATIONS[i];
-                        JMenuItem item = new JMenuItem(loc);
-                        item.setFont(ThemePalette.FONT_BODY);
-                        item.addActionListener(new ActionListener() {
-                            @Override
-                            public void actionPerformed(ActionEvent evt) {
-                                txtLocation.setText(loc);
-                            }
-                        });
-                        menu.add(item);
-                    }
-                    menu.show(btnPresets, 0, btnPresets.getHeight());
-                }
-            });
-            locationRow.add(btnPresets, BorderLayout.EAST);
-
-            JPanel dateRow = new JPanel(new BorderLayout(8, 0));
-            dateRow.setBackground(ThemePalette.CARD_WHITE);
-            dateRow.add(txtDate, BorderLayout.CENTER);
-            JButton btnToday = ThemePalette.createOutlineButton("Today", ThemePalette.PRIMARY_BLUE);
-            btnToday.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    txtDate.setText(LocalDate.now().toString());
-                }
-            });
-            dateRow.add(btnToday, BorderLayout.EAST);
-
-            JPanel photoRow = new JPanel(new BorderLayout(8, 0));
-            photoRow.setBackground(ThemePalette.CARD_WHITE);
-            lblPhotoStatus = new JLabel("No photo selected");
-            lblPhotoStatus.setFont(ThemePalette.FONT_SMALL);
-            lblPhotoStatus.setForeground(ThemePalette.TEXT_MUTED);
-            JPanel photoButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-            photoButtons.setBackground(ThemePalette.CARD_WHITE);
-            JButton btnAttachPhoto = ThemePalette.createOutlineButton("Attach Photo", ThemePalette.PRIMARY_BLUE);
-            btnAttachPhoto.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    choosePhotoFile();
-                }
-            });
-            JButton btnClearPhoto = ThemePalette.createOutlineButton("Clear Photo", ThemePalette.SECONDARY_SLATE);
-            btnClearPhoto.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    selectedPhotoFile = null;
-                    lblPhotoStatus.setText("No photo selected");
-                }
-            });
-            photoButtons.add(btnAttachPhoto);
-            photoButtons.add(btnClearPhoto);
-            photoRow.add(lblPhotoStatus, BorderLayout.CENTER);
-            photoRow.add(photoButtons, BorderLayout.EAST);
-
-            fieldsPanel.add(ThemePalette.createFormLabel("Student Name *"));
+            fieldsPanel.add(createFormLabel("Student Name *"));
             fieldsPanel.add(txtStudentName);
-            fieldsPanel.add(ThemePalette.createFormLabel("Student ID *"));
+            fieldsPanel.add(createFormLabel("Student ID *"));
             fieldsPanel.add(txtStudentId);
-            fieldsPanel.add(ThemePalette.createFormLabel("Contact Information (Optional)"));
+            fieldsPanel.add(createFormLabel("Contact Information (Optional)"));
             fieldsPanel.add(txtContactInfo);
-            fieldsPanel.add(ThemePalette.createFormLabel("Item Name *"));
+            fieldsPanel.add(createFormLabel("Item Name *"));
             fieldsPanel.add(txtItemName);
-            fieldsPanel.add(ThemePalette.createFormLabel("Category *"));
+            fieldsPanel.add(createFormLabel("Category *"));
             fieldsPanel.add(cmbCategory);
-            fieldsPanel.add(ThemePalette.createFormLabel(locationLabel));
-            fieldsPanel.add(locationRow);
-            fieldsPanel.add(ThemePalette.createFormLabel(dateLabel));
-            fieldsPanel.add(dateRow);
-            fieldsPanel.add(ThemePalette.createFormLabel(extraLabel));
-            fieldsPanel.add(txtExtraInfo);
-            fieldsPanel.add(ThemePalette.createFormLabel("Item Photo (Optional)"));
-            fieldsPanel.add(photoRow);
+            fieldsPanel.add(createFormLabel(locationLabel));
+            fieldsPanel.add(txtLocation);
+            fieldsPanel.add(createFormLabel(dateLabel));
+            fieldsPanel.add(txtDate);
 
+            // Description box
             JPanel descPanel = new JPanel(new BorderLayout(8, 6));
-            descPanel.setBackground(ThemePalette.CARD_WHITE);
-            descPanel.add(ThemePalette.createFormLabel("Description * (Color, brand, distinguishing marks)"), BorderLayout.NORTH);
+            descPanel.setBackground(COLOR_CARD_WHITE);
+            descPanel.add(createFormLabel("Description * (Color, brand, distinguishing marks)"), BorderLayout.NORTH);
 
             txtDescription = new JTextArea(4, 30);
-            txtDescription.setFont(ThemePalette.FONT_BODY);
+            txtDescription.setFont(FONT_BODY);
             txtDescription.setLineWrap(true);
             txtDescription.setWrapStyleWord(true);
             txtDescription.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-            JScrollPane descScroll = ThemePalette.createModernScrollPane(txtDescription);
+            JScrollPane descScroll = new JScrollPane(txtDescription);
+            descScroll.setBorder(BorderFactory.createLineBorder(COLOR_BORDER_LIGHT));
             descPanel.add(descScroll, BorderLayout.CENTER);
 
+            // Fields on top, description fills the rest
             JPanel formCenter = new JPanel(new BorderLayout(12, 12));
-            formCenter.setBackground(ThemePalette.CARD_WHITE);
+            formCenter.setBackground(COLOR_CARD_WHITE);
             formCenter.add(fieldsPanel, BorderLayout.NORTH);
             formCenter.add(descPanel, BorderLayout.CENTER);
 
+            // Buttons
             JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-            buttonsPanel.setBackground(ThemePalette.CARD_WHITE);
+            buttonsPanel.setBackground(COLOR_CARD_WHITE);
 
-            JButton btnUseProfile = ThemePalette.createOutlineButton("Use My Profile", ThemePalette.INDIGO_ACCENT);
-            btnUseProfile.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    applyLoggedInProfile();
-                }
-            });
-
-            JButton btnClear = ThemePalette.createActionButton("Clear Form", ThemePalette.SECONDARY_SLATE);
+            JButton btnClear = createActionButton("Clear Form", COLOR_SECONDARY_SLATE);
             btnClear.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -1328,7 +611,7 @@ public class CampusLostFoundGUI extends JFrame {
                 }
             });
 
-            JButton btnSubmit = ThemePalette.createActionButton(submitBtnLabel, ThemePalette.PRIMARY_BLUE);
+            JButton btnSubmit = createActionButton(submitBtnLabel, COLOR_PRIMARY_BLUE);
             btnSubmit.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -1336,7 +619,6 @@ public class CampusLostFoundGUI extends JFrame {
                 }
             });
 
-            buttonsPanel.add(btnUseProfile);
             buttonsPanel.add(btnClear);
             buttonsPanel.add(btnSubmit);
 
@@ -1345,95 +627,7 @@ public class CampusLostFoundGUI extends JFrame {
             card.add(buttonsPanel, BorderLayout.SOUTH);
 
             this.containerPanel.add(card, BorderLayout.CENTER);
-            applyLoggedInProfile();
         }
-
-        private void choosePhotoFile() {
-            JFileChooser chooser = new JFileChooser();
-            chooser.setDialogTitle("Select Item Photo");
-            chooser.setFileFilter(new FileNameExtensionFilter(
-                    "Image Files (*.png, *.jpg, *.jpeg, *.gif)", "png", "jpg", "jpeg", "gif"));
-            if (chooser.showOpenDialog(CampusLostFoundGUI.this) == JFileChooser.APPROVE_OPTION) {
-                selectedPhotoFile = chooser.getSelectedFile();
-                lblPhotoStatus.setText(selectedPhotoFile.getName());
-            }
-        }
-
-        private void applyLoggedInProfile() {
-            if (currentUser != null) {
-                txtStudentName.setText(currentUser.getFullName());
-                txtStudentId.setText(currentUser.getUniversityId());
-                txtContactInfo.setText(currentUser.getEmail());
-            }
-        }
-
-        private void handleSubmit() {
-            String studentName = txtStudentName.getText();
-            String studentId = txtStudentId.getText();
-            String contactInfo = txtContactInfo.getText();
-            String itemName = txtItemName.getText();
-            String category = (String) cmbCategory.getSelectedItem();
-            String location = txtLocation.getText();
-            String dateText = txtDate.getText();
-            String extraInfo = txtExtraInfo.getText();
-            String description = txtDescription.getText();
-
-            try {
-                ReportManager.validateReportFieldsChecked(
-                        studentName, studentId, itemName, category, description, location, dateText
-                );
-
-                String prefix = isLostForm ? "LOST" : "FOUND";
-                String reportId = reportManager.generateUniqueReportId(prefix);
-
-                // Runtime Polymorphism: parent reference ItemReport stores LostItem or FoundItem
-                ItemReport newReport;
-                if (isLostForm) {
-                    newReport = new LostItem(reportId, studentName, studentId, contactInfo,
-                            itemName, category, description, location, dateText,
-                            ItemReport.STATUS_ACTIVE, extraInfo);
-                } else {
-                    newReport = new FoundItem(reportId, studentName, studentId, contactInfo,
-                            itemName, category, description, location, dateText,
-                            ItemReport.STATUS_ACTIVE, extraInfo);
-                }
-
-                if (selectedPhotoFile != null) {
-                    String savedPhoto = ItemImageHelper.copyPhotoForReportChecked(selectedPhotoFile, reportId, null);
-                    newReport.setImagePath(savedPhoto);
-                }
-
-                reportManager.addReportChecked(newReport);
-                activityLogger.log(
-                        currentUser,
-                        isLostForm ? "SUBMIT_LOST" : "SUBMIT_FOUND",
-                        "Submitted " + reportId + " (" + newReport.getItemName() + " at " + newReport.getLocation() + ")"
-                );
-                ArrayList<MatchResult> autoMatches = matchEngine.findMatches(newReport, reportManager.getAllReports());
-                notificationManager.notifyMatchCandidates(newReport, autoMatches, authManager);
-
-                clearForm();
-                refreshAllViews();
-                String matchNote = autoMatches.isEmpty()
-                        ? ""
-                        : "\nInstant Match Alert: " + autoMatches.size()
-                        + " potential match(es) detected (>= 50%)!";
-                JOptionPane.showMessageDialog(
-                        CampusLostFoundGUI.this,
-                        newReport.getTypeLabel() + " item report submitted successfully!\nReport ID: "
-                                + reportId + matchNote,
-                        "Report Submitted",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-            } catch (InvalidInputException ex) {
-                showDomainErrorDialog(ex);
-            } catch (DuplicateRecordException ex) {
-                showDomainErrorDialog(ex);
-            } catch (DataStorageException ex) {
-                showDomainErrorDialog(ex);
-            }
-        }
-
         private void clearForm() {
             txtStudentName.setText("");
             txtStudentId.setText("");
@@ -1442,9 +636,97 @@ public class CampusLostFoundGUI extends JFrame {
             cmbCategory.setSelectedIndex(0);
             txtLocation.setText("");
             txtDate.setText("");
-            txtExtraInfo.setText("");
             txtDescription.setText("");
-            selectedPhotoFile = null;
-            lblPhotoStatus.setText("No photo selected");
+        }
+        private void handleSubmit() {
+            String studentName = txtStudentName.getText().trim();
+            String studentId = txtStudentId.getText().trim();
+            String contactInfo = txtContactInfo.getText().trim();
+            String itemName = txtItemName.getText().trim();
+            String category = (String) cmbCategory.getSelectedItem();
+            String location = txtLocation.getText().trim();
+            String date = txtDate.getText().trim();
+            String description = txtDescription.getText().trim();
+
+            String validationError = ReportManager.validateReportFields(
+                    studentName,
+                    studentId,
+                    itemName,
+                    category,
+                    description,
+                    location,
+                    date
+            );
+
+            if (validationError != null) {
+                JOptionPane.showMessageDialog(
+                        CampusLostFoundGUI.this,
+                        validationError,
+                        "Invalid Input",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            String reportId;
+            ItemReport report;
+
+            if (isLostForm) {
+                reportId = reportManager.generateUniqueReportId("LOST");
+
+                report = new LostItem(
+                        reportId,
+                        studentName,
+                        studentId,
+                        contactInfo,
+                        itemName,
+                        category,
+                        description,
+                        location,
+                        date
+                );
+            } else {
+                reportId = reportManager.generateUniqueReportId("FOUND");
+
+                report = new FoundItem(
+                        reportId,
+                        studentName,
+                        studentId,
+                        contactInfo,
+                        itemName,
+                        category,
+                        description,
+                        location,
+                        date
+                );
+            }
+
+            if (reportManager.addReport(report)) {
+                JOptionPane.showMessageDialog(
+                        CampusLostFoundGUI.this,
+                        "Report submitted successfully!\n\n"
+                                + "Report ID: " + reportId
+                                + "\nType: " + report.getTypeLabel(),
+                        "Report Submitted",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                clearForm();
+            } else {
+                String error = reportManager.getLastErrorMessage();
+
+                if (error == null || error.isEmpty()) {
+                    error = "Failed to submit the report.";
+                }
+
+                JOptionPane.showMessageDialog(
+                        CampusLostFoundGUI.this,
+                        error,
+                        "Submission Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
         }
     }
+}
+
