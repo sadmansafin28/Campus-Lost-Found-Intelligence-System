@@ -92,3 +92,8 @@ import java.time.format.DateTimeFormatter;
    public String getReadStatusLabel() {
         return read ? "Read" : "Unread";
     }
+            @Override
+    public String toString() {
+        return "[" + getReadStatusLabel() + "] " + title + " - " + message;
+    }
+}
