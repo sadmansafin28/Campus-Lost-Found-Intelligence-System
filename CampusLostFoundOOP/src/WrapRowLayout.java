@@ -122,3 +122,51 @@ private int placeRow(java.util.List<Component> row, int x, int y, int avail) {
     int extra = stretch ? Math.max(0, avail - sumW - hgap * (row.size() - 1)) : 0;
     int given = 0;
     int cx = x;
+for (int i = 0; i < row.size(); i++) {
+        Component c = row.get(i);
+        Dimension d = c.getPreferredSize();
+        int add;
+        if (!stretch || sumW == 0) {
+            add = 0;
+        } else if (i == row.size() - 1) {
+            add = extra - given; // last one absorbs rounding so the row ends flush
+        } else {
+            add = (int) Math.round((double) extra * d.width / sumW);
+            given += add;
+        }
+        c.setBounds(cx, y, d.width + add, d.height);
+        cx += d.width + add + hgap;
+    }
+    return rowH;
+}
+
+/** Returns {widestRow, totalHeight, rowCount} for the given available width. */
+private int[] measure(Container parent, int avail) {
+    int x = 0;
+    int widest = 0;
+    int rowH = 0;
+    int total = 0;
+    int rows = 1;
+    boolean any = false;
+    for (Component c : parent.getComponents()) {
+        if (!c.isVisible()) {
+            continue;
+        }
+        any = true;
+        Dimension d = c.getPreferredSize();
+        if (x > 0 && x + d.width > avail) {
+            widest = Math.max(widest, x - hgap);
+            total += rowH + vgap;
+            rowH = 0;
+            x = 0;
+            rows++;
+        }
+        x += d.width + hgap;
+        rowH = Math.max(rowH, d.height);
+    }
+    if (any) {
+        widest = Math.max(widest, x - hgap);
+        total += rowH;
+    }
+    return new int[] { widest, total, rows };
+}
