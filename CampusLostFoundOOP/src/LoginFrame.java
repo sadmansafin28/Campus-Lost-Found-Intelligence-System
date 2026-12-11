@@ -337,7 +337,87 @@ public class LoginFrame extends JFrame {
         card.add(footer, BorderLayout.SOUTH);
         return card;
     }
+     private JPanel createRegisterCard() {
+        JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(10, 10));
+        card.setBorder(BorderFactory.createEmptyBorder(20, 24, 18, 24));
 
+        JPanel header = new JPanel(new BorderLayout(2, 2));
+        header.setBackground(ThemePalette.CARD_WHITE);
+        JLabel title = new JLabel("Create Student Account");
+        title.setFont(ThemePalette.FONT_TITLE);
+        title.setForeground(ThemePalette.HEADER_NAVY);
+        JLabel sub = new JLabel("Fields marked * are required. Minimum 6-character password.");
+        sub.setFont(ThemePalette.FONT_SMALL);
+        sub.setForeground(ThemePalette.TEXT_MUTED);
+        header.add(title, BorderLayout.NORTH);
+        header.add(sub, BorderLayout.SOUTH);
+
+        JPanel grid = new JPanel(new GridLayout(8, 2, 10, 8));
+        grid.setBackground(ThemePalette.CARD_WHITE);
+
+        txtRegFullName = ThemePalette.createInputField();
+        txtRegStudentId = ThemePalette.createInputField();
+        txtRegDepartment = ThemePalette.createInputField();
+        txtRegProgram = ThemePalette.createInputField();
+        txtRegEmail = ThemePalette.createInputField();
+        txtRegUsername = ThemePalette.createInputField();
+        txtRegPassword = ThemePalette.createPasswordField();
+        txtRegConfirmPassword = ThemePalette.createPasswordField();
+
+        grid.add(ThemePalette.createFormLabel("Full Name *"));
+        grid.add(txtRegFullName);
+        grid.add(ThemePalette.createFormLabel("Student ID *"));
+        grid.add(txtRegStudentId);
+        grid.add(ThemePalette.createFormLabel("Department *"));
+        grid.add(txtRegDepartment);
+        grid.add(ThemePalette.createFormLabel("Program (e.g. BSc CSE)"));
+        grid.add(txtRegProgram);
+        grid.add(ThemePalette.createFormLabel("Campus Email"));
+        grid.add(txtRegEmail);
+        grid.add(ThemePalette.createFormLabel("Username *"));
+        grid.add(txtRegUsername);
+        grid.add(ThemePalette.createFormLabel("Password *"));
+        grid.add(txtRegPassword);
+        grid.add(ThemePalette.createFormLabel("Confirm Password *"));
+        grid.add(txtRegConfirmPassword);
+
+        JPanel bottom = new JPanel(new BorderLayout(8, 8));
+        bottom.setBackground(ThemePalette.CARD_WHITE);
+
+        lblRegisterError = new JLabel(" ");
+        lblRegisterError.setFont(ThemePalette.FONT_SMALL.deriveFont(Font.BOLD));
+        lblRegisterError.setForeground(ThemePalette.DANGER_RED);
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttons.setBackground(ThemePalette.CARD_WHITE);
+
+        JButton btnBack = ThemePalette.createOutlineButton("Back to Sign In", ThemePalette.SECONDARY_SLATE);
+        btnBack.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                showLoginCard();
+            }
+        });
+
+        btnRegisterSubmit = ThemePalette.createActionButton("Register & Sign In", ThemePalette.SUCCESS_GREEN);
+        btnRegisterSubmit.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleRegistration();
+            }
+        });
+
+        buttons.add(btnBack);
+        buttons.add(btnRegisterSubmit);
+
+        bottom.add(lblRegisterError, BorderLayout.NORTH);
+        bottom.add(buttons, BorderLayout.SOUTH);
+
+        card.add(header, BorderLayout.NORTH);
+        card.add(grid, BorderLayout.CENTER);
+        card.add(bottom, BorderLayout.SOUTH);
+        return card;
+    }
     private void showLoginCard() {
         setInlineError(lblLoginError, null);
         cardLayout.show(rightCardsPanel, CARD_LOGIN);
@@ -353,6 +433,19 @@ public class LoginFrame extends JFrame {
     }
 
     private void handleSignIn() {
+         String username = txtLoginUsername.getText();
+        String password = new String(txtLoginPassword.getPassword());
+
+        try {
+            UserAccount user = authManager.loginChecked(username, password);
+            setInlineError(lblLoginError, null);
+            activityLogger.log(user, "LOGIN", user.getFullName() + " signed in (" + user.getRoleLabel() + ").");
+            launchMainApplication(user);
+        } catch (InvalidInputException | AuthenticationException ex) {
+            setInlineError(lblLoginError, ex.getMessage());
+        } catch (Exception ex) {
+            setInlineError(lblLoginError, "Unexpected login error: " + ex.getMessage());
+        }
     }
 
     private void setInlineError(JLabel label, String message) {
