@@ -48,17 +48,34 @@ private HandoverReceiptGenerator(){
                  sb.append("Reported By     : ").append(report.getReporterName())
                            .append("(").append(report.getStudentID()).append(")\n");
    }
-   
+  sb.append("------------------------------------------------------------\n");
+    sb.append("Claimant Name     : ").append(claim.getClaimantName()).append("\n");
+    sb.append("University ID     : ").append(claim.getClaimantStudentId()).append("\n");
+    sb.append("Claimant Contact  : ")
+      .append(claim.getClaimantContact().isEmpty() ? "Not provided" : claim.getClaimantContact()).append("\n");
+    sb.append("Verified Proof    : ").append(claim.getProofDetails()).append("\n");
+    sb.append("------------------------------------------------------------\n");
+    sb.append("Approved By       : ")
+      .append(claim.getReviewedBy().isEmpty() ? "Campus Desk Coordinator" : claim.getReviewedBy()).append("\n");
+    sb.append("Coordinator Notes : ")
+      .append(claim.getReviewNotes().isEmpty() ? "Verified and handed over." : claim.getReviewNotes()).append("\n");
+    sb.append("------------------------------------------------------------\n");
+    sb.append("Claimant Signature: ___________________   Date: ____________\n");
+    sb.append("Desk Officer Sign :---------------\n");
+  Date: ____________\n");
+    sb.append("============================================================\n");
+    return sb.toString();
+}
 
+/**
+ * Builds a formatted resolution receipt for a Resolved ItemReport.
+ */
+public static String buildReportResolutionReceipt(ItemReport report, UserAccount issuedBy) {
+    if (report == null) {
+        return "";
+    }
+    String officer = (issuedBy == null)
+            ? "Campus Desk Coordinator"
+            : issuedBy.getFullName() + " (" + issuedBy.getUniversityId() + ")";
 
-
-
-
-
-
-
-
-
-
-
-
+    StringBuilder sb = new StringBuilder();
