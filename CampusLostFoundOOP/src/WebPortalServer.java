@@ -896,3 +896,33 @@ public class WebPortalServer {
         }
         return map;
     }
+private static String readJsonString(String s, int quoteStart, int[] outNextIndex) {
+        StringBuilder sb = new StringBuilder();
+        int i = quoteStart + 1;
+        int n = s.length();
+        while (i < n) {
+            char c = s.charAt(i);
+            if (c == '"') {
+                outNextIndex[0] = i + 1;
+                return sb.toString();
+            }
+            if (c == '\\' && i + 1 < n) {
+                char esc = s.charAt(i + 1);
+                switch (esc) {
+                    case '"': sb.append('"'); break;
+                    case '\\': sb.append('\\'); break;
+                    case '/': sb.append('/'); break;
+                    case 'n': sb.append('\n'); break;
+                    case 'r': sb.append('\r'); break;
+                    case 't': sb.append('\t'); break;
+                    default: sb.append(esc);
+                }
+                i += 2;
+            } else {
+                sb.append(c);
+                i++;
+            }
+        }
+        outNextIndex[0] = n;
+        return sb.toString();
+    }
