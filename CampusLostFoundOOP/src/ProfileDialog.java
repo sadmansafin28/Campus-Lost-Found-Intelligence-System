@@ -141,3 +141,93 @@ public class ProfileDialog extends JDialog {
         banner.add(textWrap, BorderLayout.CENTER);
         return banner;
     }
+
+     // -------------------------------------------------------------------- body
+
+    private JComponent buildBody(Map<String, String> fields) {
+        JPanel body = new JPanel();
+        body.setBackground(ThemePalette.CARD_WHITE);
+        body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        body.setBorder(BorderFactory.createEmptyBorder(20, BODY_PAD, 18, BODY_PAD));
+
+        body.add(sectionTitle("ACCOUNT DETAILS"));
+        body.add(javax.swing.Box.createVerticalStrut(10));
+
+        // Everything except what the banner / permissions section already shows
+        List<String[]> cards = new ArrayList<String[]>();
+        String[] emailCard = null;
+        for (Map.Entry<String, String> e : fields.entrySet()) {
+            String key = e.getKey();
+            if (key.equals("Account Role") || key.equals("Full Name") || key.equals("Permissions")) {
+                continue;
+            }
+            if (key.equals("Email")) {
+                emailCard = new String[] { key, e.getValue() };
+            } else {
+                cards.add(new String[] { key, e.getValue() });
+            }
+        }
+
+        JPanel grid = new JPanel(new GridLayout(0, 2, 10, 10));
+        grid.setOpaque(false);
+        for (String[] c : cards) {
+            grid.add(fieldCard(c[0], c[1]));
+        }
+        grid.setAlignmentX(LEFT_ALIGNMENT);
+        body.add(grid);
+
+        if (emailCard != null) {
+            body.add(javax.swing.Box.createVerticalStrut(10));
+            JComponent email = fieldCard(emailCard[0], emailCard[1]);
+            email.setAlignmentX(LEFT_ALIGNMENT);
+            email.setMaximumSize(new Dimension(Integer.MAX_VALUE, email.getPreferredSize().height));
+            body.add(email);
+        }
+
+        String perms = fields.get("Permissions");
+        if (perms != null && !perms.isEmpty()) {
+            body.add(javax.swing.Box.createVerticalStrut(20));
+            body.add(sectionTitle("ACCESS & PERMISSIONS"));
+            body.add(javax.swing.Box.createVerticalStrut(10));
+
+            int chipsWidth = DIALOG_WIDTH - 2 * BODY_PAD;
+            JPanel chips = new JPanel(new WrapRowLayout(8, 8));
+            chips.setOpaque(false);
+            for (String p : splitPermissions(perms)) {
+                chips.add(new PermissionChip(p));
+            }
+            // Fixed dialog width, so the wrapped height can be measured up front
+            chips.setSize(chipsWidth, 10);
+            int chipsHeight = chips.getLayout().preferredLayoutSize(chips).height;
+            chips.setPreferredSize(new Dimension(chipsWidth, chipsHeight));
+            chips.setMaximumSize(new Dimension(chipsWidth, chipsHeight));
+            chips.setAlignmentX(LEFT_ALIGNMENT);
+            body.add(chips);
+        }
+
+        body.setPreferredSize(new Dimension(DIALOG_WIDTH, body.getPreferredSize().height));
+        return body;
+    }
+
+    private JLabel sectionTitle(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font(ThemePalette.UI_FONT_FAMILY, Font.BOLD, 11));
+        l.setForeground(ThemePalette.TEXT_MUTED);
+        l.setAlignmentX(LEFT_ALIGNMENT);
+        return l;
+    }
+
+    private JComponent fieldCard(String label, String value) {
+        JPanel card = ThemePalette.createRoundedCardPanel(new BorderLayout(0, 3), 10,
+                ThemePalette.SUBTLE_SURFACE, ThemePalette.BORDER_LIGHT, 9, 13);
+        JLabel l = new JLabel(label.toUpperCase());
+        l.setFont(new Font(ThemePalette.UI_FONT_FAMILY, Font.BOLD, 10));
+        l.setForeground(ThemePalette.TEXT_MUTED);
+        JLabel v = new JLabel(value == null || value.isEmpty() ? "-" : value);
+        v.setFont(new Font(ThemePalette.UI_FONT_FAMILY, Font.PLAIN, 14));
+        v.setForeground(ThemePalette.TEXT_DARK);
+        v.setToolTipText(value);
+        card.add(l, BorderLayout.NORTH);
+        card.add(v, BorderLayout.CENTER);
+        return card;
+    }
