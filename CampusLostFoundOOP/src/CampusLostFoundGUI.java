@@ -2264,3 +2264,903 @@ public class CampusLostFoundGUI extends JFrame {
             }
         }
     }
+ // =========================================================================
+    // REPORT, CLAIM, MATCH & PROFILE HANDLERS
+    // =========================================================================
+
+    private ItemReport getSelectedReportFromTable(JTable table, DefaultTableModel model) {
+        int selectedRow = table.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a report from the table first.",
+                    "No Report Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return null;
+        }
+
+        String reportId = String.valueOf(model.getValueAt(selectedRow, 0));
+        ItemReport report = reportManager.findReportById(reportId);
+        if (report == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "The selected report could not be found.",
+                    "Report Not Found",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+        return report;
+    }
+
+    private void handleViewDetails(JTable table, DefaultTableModel model) {
+        ItemReport report = getSelectedReportFromTable(table, model);
+        if (report == null) {
+            return;
+        }
+
+        JPanel content = new JPanel(new BorderLayout(12, 12));
+        ImageIcon photo = report.hasPhoto()
+                ? ItemImageHelper.loadScaledIcon(report.getImagePath(), 220, 220)
+                : null;
+        if (photo == null) {
+            photo = ItemImageHelper.createPlaceholderIcon("No Photo Attached", report.getTypeLabel() + " Item", 200, 180);
+        }
+        JLabel photoLabel = new JLabel(photo);
+        photoLabel.setVerticalAlignment(SwingConstants.TOP);
+        photoLabel.setBorder(BorderFactory.createLineBorder(ThemePalette.BORDER_LIGHT));
+
+        JTextArea detailsArea = new JTextArea(report.getDetailsText());
+        detailsArea.setEditable(false);
+        detailsArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        detailsArea.setBackground(ThemePalette.SUBTLE_SURFACE);
+        detailsArea.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JScrollPane scrollPane = ThemePalette.createModernScrollPane(detailsArea);
+        scrollPane.setPreferredSize(new Dimension(470, 310));
+
+        content.add(photoLabel, BorderLayout.WEST);
+        content.add(scrollPane, BorderLayout.CENTER);
+
+        if (report.isResolved()) {
+            String[] options = {"OK", "Resolution Receipt"};
+            int choice = JOptionPane.showOptionDialog(
+                    this,
+                    content,
+                    "Report Details - " + report.getReportId(),
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.INFORMATION_MESSAGE,
+                    null,
+                    options,
+                    options[0]
+            );
+            if (choice == 1) {
+                String receipt = HandoverReceiptGenerator.buildReportResolutionReceipt(report, currentUser);
+                showReceiptDialog("Resolution Slip - " + report.getReportId(),
+                        receipt, report.getReportId() + "_receipt.txt");
+            }
+        } else {
+            JOptionPane.showMessageDialog(
+                    this,
+                    content,
+                    "Report Details - " + report.getReportId(),
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+    }
+
+    private void handleEditReport(JTable table, DefaultTableModel model) {
+        ItemReport report = getSelectedReportFromTable(table, model);
+        if (report == null) {
+            return;
+        }
+        if (!currentUser.canManageReport(report)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only Admin accounts or the original reporter can edit this report.",
+                    "Authorization Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JPanel form = new JPanel(new BorderLayout(10, 10));
+        form.setPreferredSize(new Dimension(470, 360));
+
+        JPanel grid = new JPanel(new GridLayout(6, 2, 10, 8));
+        JTextField txtItem = ThemePalette.createInputField();
+        txtItem.setText(report.getItemName());
+
+        JComboBox<String> cmbCat = new JComboBox<String>(ReportManager.ITEM_CATEGORIES);
+        ThemePalette.styleComboBox(cmbCat);
+        cmbCat.setSelectedItem(report.getCategory());
+
+        JTextField txtLoc = ThemePalette.createInputField();
+        txtLoc.setText(report.getLocation());
+
+        JTextField txtDt = ThemePalette.createInputField();
+        txtDt.setText(report.getReportDate());
+
+        JTextField txtContact = ThemePalette.createInputField();
+        txtContact.setText(report.getContactInfo());
+
+        JTextField txtExtra = ThemePalette.createInputField();
+        String extraLabel = (report instanceof LostItem) ? "Owner Note:" : "Custody Location:";
+        if (report instanceof LostItem) {
+            txtExtra.setText(((LostItem) report).getOwnerNote());
+        } else if (report instanceof FoundItem) {
+            txtExtra.setText(((FoundItem) report).getCustodyLocation());
+        }
+
+        grid.add(ThemePalette.createFormLabel("Item Name *:"));
+        grid.add(txtItem);
+        grid.add(ThemePalette.createFormLabel("Category *:"));
+        grid.add(cmbCat);
+        grid.add(ThemePalette.createFormLabel("Location *:"));
+        grid.add(txtLoc);
+        grid.add(ThemePalette.createFormLabel("Date (YYYY-MM-DD) *:"));
+        grid.add(txtDt);
+        grid.add(ThemePalette.createFormLabel("Contact Info:"));
+        grid.add(txtContact);
+        grid.add(ThemePalette.createFormLabel(extraLabel));
+        grid.add(txtExtra);
+
+        JPanel descBox = new JPanel(new BorderLayout(4, 4));
+        descBox.add(ThemePalette.createFormLabel("Description *:"), BorderLayout.NORTH);
+        JTextArea txtDesc = new JTextArea(report.getDescription(), 4, 30);
+        txtDesc.setLineWrap(true);
+        txtDesc.setWrapStyleWord(true);
+        txtDesc.setFont(ThemePalette.FONT_BODY);
+        descBox.add(ThemePalette.createModernScrollPane(txtDesc), BorderLayout.CENTER);
+
+        form.add(grid, BorderLayout.NORTH);
+        form.add(descBox, BorderLayout.CENTER);
+
+        int option = JOptionPane.showConfirmDialog(
+                this,
+                form,
+                "Edit Report - " + report.getReportId(),
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                reportManager.updateReportChecked(
+                        report.getReportId(),
+                        txtItem.getText(),
+                        String.valueOf(cmbCat.getSelectedItem()),
+                        txtDesc.getText(),
+                        txtLoc.getText(),
+                        txtDt.getText(),
+                        txtContact.getText(),
+                        txtExtra.getText(),
+                        report.getImagePath()
+                );
+                activityLogger.log(currentUser, "EDIT_REPORT",
+                        "Updated report " + report.getReportId() + " (" + txtItem.getText().trim() + ").");
+                refreshAllViews();
+                runAllMatchesScan();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Report " + report.getReportId() + " updated successfully.",
+                        "Report Updated",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private void handleMarkResolved(JTable table, DefaultTableModel model) {
+        ItemReport report = getSelectedReportFromTable(table, model);
+        if (report == null) {
+            return;
+        }
+
+        if (report.isResolved()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Report " + report.getReportId() + " is already marked as Resolved.",
+                    "Already Resolved",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        if (!currentUser.canManageReport(report)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Students can only mark their own reports as Resolved.\n"
+                    + "If this item belongs to you, click 'Submit Claim' to verify ownership.",
+                    "Authorization Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Mark report " + report.getReportId() + " (" + report.getItemName() + ") as Resolved?",
+                "Confirm Status Update",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (choice == JOptionPane.YES_OPTION) {
+            try {
+                reportManager.updateStatusChecked(report.getReportId(), ItemReport.STATUS_RESOLVED);
+                activityLogger.log(currentUser, "RESOLVE_REPORT",
+                        "Marked " + report.getReportId() + " (" + report.getItemName() + ") as Resolved.");
+                refreshAllViews();
+                runAllMatchesScan();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Report " + report.getReportId() + " marked as Resolved and saved.",
+                        "Status Updated",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private void handleDeleteReport(JTable table, DefaultTableModel model) {
+        ItemReport report = getSelectedReportFromTable(table, model);
+        if (report == null) {
+            return;
+        }
+
+        if (!currentUser.canManageReport(report)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only Admin accounts or the original reporter can delete this report.",
+                    "Authorization Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Permanently delete report " + report.getReportId() + " (" + report.getItemName() + ")?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        if (choice == JOptionPane.YES_OPTION) {
+            try {
+                reportManager.deleteReportChecked(report.getReportId());
+                activityLogger.log(currentUser, "DELETE_REPORT",
+                        "Deleted report " + report.getReportId() + " (" + report.getItemName() + ").");
+                refreshAllViews();
+                runAllMatchesScan();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Report " + report.getReportId() + " deleted.",
+                        "Report Deleted",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private void handleSubmitClaim(JTable table, DefaultTableModel model) {
+        ItemReport report = getSelectedReportFromTable(table, model);
+        if (report == null) {
+            return;
+        }
+
+        if (report.isResolved()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Report " + report.getReportId() + " is already Resolved and cannot be claimed.",
+                    "Report Resolved",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        if (!currentUser.getUniversityId().isEmpty()
+                && currentUser.getUniversityId().equalsIgnoreCase(report.getStudentId())) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "You cannot submit a claim for your own report.",
+                    "Own Report",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JPanel form = new JPanel(new BorderLayout(8, 8));
+        form.setPreferredSize(new Dimension(420, 220));
+
+        JLabel summary = new JLabel(
+                "<html><b>Target Item:</b> " + report.getReportId() + " - " + report.getItemName()
+                + "<br><b>Category:</b> " + report.getCategory()
+                + " | <b>Location:</b> " + report.getLocation() + "</html>");
+        summary.setFont(ThemePalette.FONT_BODY);
+
+        JPanel contactRow = new JPanel(new BorderLayout(6, 4));
+        JTextField txtClaimContact = ThemePalette.createInputField();
+        txtClaimContact.setText(currentUser.getEmail());
+        contactRow.add(ThemePalette.createFormLabel("Your Contact Info:"), BorderLayout.NORTH);
+        contactRow.add(txtClaimContact, BorderLayout.CENTER);
+
+        JPanel proofPanel = new JPanel(new BorderLayout(4, 4));
+        proofPanel.add(ThemePalette.createFormLabel("Proof of Ownership * (Serial no, unique marks, contents):"),
+                BorderLayout.NORTH);
+        JTextArea txtProof = new JTextArea(4, 30);
+        txtProof.setLineWrap(true);
+        txtProof.setWrapStyleWord(true);
+        txtProof.setFont(ThemePalette.FONT_BODY);
+        proofPanel.add(ThemePalette.createModernScrollPane(txtProof), BorderLayout.CENTER);
+
+        JPanel center = new JPanel(new BorderLayout(8, 8));
+        center.add(contactRow, BorderLayout.NORTH);
+        center.add(proofPanel, BorderLayout.CENTER);
+
+        form.add(summary, BorderLayout.NORTH);
+        form.add(center, BorderLayout.CENTER);
+
+        int option = JOptionPane.showConfirmDialog(
+                this,
+                form,
+                "Submit Ownership Claim",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                ClaimRequest claim = claimManager.submitClaimChecked(
+                        report, currentUser, txtClaimContact.getText(), txtProof.getText()
+                );
+                activityLogger.log(currentUser, "SUBMIT_CLAIM",
+                        "Submitted claim " + claim.getClaimId() + " for " + report.getReportId() + ".");
+                notificationManager.notifyClaimSubmitted(claim);
+                refreshAllViews();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Ownership claim submitted successfully!\nClaim ID: " + claim.getClaimId()
+                        + "\nTrack status under 'Claims Desk'.",
+                        "Claim Submitted",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (AuthenticationException ex) {
+                showDomainErrorDialog(ex);
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DuplicateRecordException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private ClaimRequest getSelectedClaim() {
+        int row = claimTable.getSelectedRow();
+        if (row < 0 || row >= displayedClaims.size()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a claim from the Claims Desk table first.",
+                    "No Claim Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return null;
+        }
+        return displayedClaims.get(row);
+    }
+
+    private void handleViewClaimDetails() {
+        ClaimRequest claim = getSelectedClaim();
+        if (claim == null) {
+            return;
+        }
+
+        JTextArea area = new JTextArea(claim.getDetailsText());
+        area.setEditable(false);
+        area.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        area.setBackground(ThemePalette.SUBTLE_SURFACE);
+        area.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JScrollPane scrollPane = new JScrollPane(area);
+        scrollPane.setPreferredSize(new Dimension(500, 320));
+
+        JOptionPane.showMessageDialog(
+                this,
+                scrollPane,
+                "Claim Details - " + claim.getClaimId(),
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void handleWithdrawClaim() {
+        ClaimRequest claim = getSelectedClaim();
+        if (claim == null) {
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Withdraw pending claim " + claim.getClaimId() + " for " + claim.getReportId() + "?",
+                "Withdraw Claim",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                claimManager.withdrawClaimChecked(claim.getClaimId(), currentUser);
+                activityLogger.log(currentUser, "WITHDRAW_CLAIM",
+                        "Withdrew claim " + claim.getClaimId() + " (" + claim.getReportId() + ").");
+                refreshAllViews();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Claim " + claim.getClaimId() + " withdrawn.",
+                        "Claim Withdrawn",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (AuthenticationException ex) {
+                showDomainErrorDialog(ex);
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private void handleReviewClaim(boolean approve) {
+        ClaimRequest claim = getSelectedClaim();
+        if (claim == null) {
+            return;
+        }
+        if (!currentUser.hasAdminPrivileges()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only Admin accounts can approve or reject claims.",
+                    "Authorization Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+        if (!claim.isPending()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Claim " + claim.getClaimId() + " has already been processed (" + claim.getStatus() + ").",
+                    "Already Processed",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        String actionTitle = approve ? "Approve Claim " + claim.getClaimId() : "Reject Claim " + claim.getClaimId();
+        String promptMsg = approve
+                ? "Approving will verify handover and mark report " + claim.getReportId() + " as Resolved.\nOptional Review Notes:"
+                : "Enter reason / review notes for rejecting claim " + claim.getClaimId() + ":";
+
+        String notes = JOptionPane.showInputDialog(this, promptMsg, actionTitle, JOptionPane.QUESTION_MESSAGE);
+        if (notes == null) {
+            return; // User cancelled
+        }
+
+        try {
+            if (approve) {
+                claimManager.approveClaimChecked(claim.getClaimId(), currentUser, notes, reportManager);
+            } else {
+                claimManager.rejectClaimChecked(claim.getClaimId(), currentUser, notes);
+            }
+            activityLogger.log(currentUser, approve ? "APPROVE_CLAIM" : "REJECT_CLAIM",
+                    (approve ? "Approved" : "Rejected") + " claim " + claim.getClaimId()
+                    + " for report " + claim.getReportId() + ".");
+            notificationManager.notifyClaimReviewed(claim);
+            refreshAllViews();
+            runAllMatchesScan();
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Claim " + claim.getClaimId() + " " + (approve ? "approved" : "rejected") + " successfully.",
+                    "Claim Updated",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (AuthenticationException ex) {
+            showDomainErrorDialog(ex);
+        } catch (InvalidInputException ex) {
+            showDomainErrorDialog(ex);
+        } catch (DataStorageException ex) {
+            showDomainErrorDialog(ex);
+        }
+    }
+
+    private void handleViewHandoverReceipt() {
+        ClaimRequest claim = getSelectedClaim();
+        if (claim == null) {
+            return;
+        }
+        if (!claim.isApproved()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Handover receipts can only be generated for Approved claims.\nCurrent status: " + claim.getStatus(),
+                    "Claim Not Approved",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+        ItemReport linked = reportManager.findReportById(claim.getReportId());
+        String receipt = HandoverReceiptGenerator.buildClaimHandoverReceipt(claim, linked);
+        showReceiptDialog("Handover Receipt - " + claim.getClaimId(),
+                receipt, claim.getClaimId() + "_handover_receipt.txt");
+    }
+
+    private void showReceiptDialog(String title, final String receiptText, final String defaultFilename) {
+        final JDialog dialog = new JDialog(this, title, true);
+        dialog.setSize(620, 480);
+        dialog.setLocationRelativeTo(this);
+        dialog.setLayout(new BorderLayout(10, 10));
+
+        JTextArea area = new JTextArea(receiptText);
+        area.setEditable(false);
+        area.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        area.setBackground(ThemePalette.SUBTLE_SURFACE);
+        area.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
+        JButton btnCopy = ThemePalette.createOutlineButton("Copy Receipt", ThemePalette.PRIMARY_BLUE);
+        btnCopy.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Toolkit.getDefaultToolkit().getSystemClipboard()
+                        .setContents(new StringSelection(receiptText), null);
+                JOptionPane.showMessageDialog(dialog, "Receipt copied to clipboard!",
+                        "Copied", JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
+        JButton btnSave = ThemePalette.createActionButton("Save .txt Receipt", ThemePalette.SUCCESS_GREEN);
+        btnSave.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFileChooser chooser = new JFileChooser();
+                chooser.setSelectedFile(new File(defaultFilename));
+                if (chooser.showSaveDialog(dialog) == JFileChooser.APPROVE_OPTION) {
+                    File f = chooser.getSelectedFile();
+                    try {
+                        HandoverReceiptGenerator.saveReceiptToFileChecked(receiptText, f);
+                        activityLogger.log(currentUser, "EXPORT_RECEIPT",
+                                "Saved handover receipt " + f.getName() + ".");
+                        refreshActivityLogViews();
+                        JOptionPane.showMessageDialog(dialog, "Saved receipt to:\n" + f.getAbsolutePath(),
+                                "Receipt Saved", JOptionPane.INFORMATION_MESSAGE);
+                    } catch (InvalidInputException ex) {
+                        showDomainErrorDialog(ex);
+                    } catch (DataStorageException ex) {
+                        showDomainErrorDialog(ex);
+                    }
+                }
+            }
+        });
+
+        JButton btnClose = ThemePalette.createActionButton("Close", ThemePalette.SECONDARY_SLATE);
+        btnClose.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialog.dispose();
+            }
+        });
+
+        buttons.add(btnCopy);
+        buttons.add(btnSave);
+        buttons.add(btnClose);
+
+        dialog.add(ThemePalette.createModernScrollPane(area), BorderLayout.CENTER);
+        dialog.add(buttons, BorderLayout.SOUTH);
+        dialog.setVisible(true);
+    }
+
+    private void handleExportCsv(ArrayList<ItemReport> reports) {
+        if (reports.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "There are no reports to export right now.",
+                    "Export CSV",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Export Reports to CSV");
+        chooser.setSelectedFile(new File("campus_lost_found_reports.csv"));
+        chooser.setFileFilter(new FileNameExtensionFilter("CSV Files (*.csv)", "csv"));
+
+        int result = chooser.showSaveDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File target = chooser.getSelectedFile();
+            if (!target.getName().toLowerCase().endsWith(".csv")) {
+                target = new File(target.getParentFile(), target.getName() + ".csv");
+            }
+            try {
+                CsvExporter.exportReportsToCsvChecked(reports, target);
+                activityLogger.log(currentUser, "EXPORT_CSV",
+                        "Exported " + reports.size() + " report(s) to " + target.getName() + ".");
+                refreshActivityLogViews();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Exported " + reports.size() + " report(s) to:\n" + target.getAbsolutePath(),
+                        "CSV Export Complete",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private void handleFindMatches(JTable table, DefaultTableModel model) {
+        ItemReport report = getSelectedReportFromTable(table, model);
+        if (report == null) {
+            return;
+        }
+
+        if (report.isResolved()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Report " + report.getReportId() + " is already Resolved.\nMatching only runs on Active reports.",
+                    "Resolved Report",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        findAndDisplayMatchesFor(report, true);
+        switchToTab(5);
+    }
+
+    private void refreshMatchTargetDropdown() {
+        cmbMatchTargetReport.removeAllItems();
+        ArrayList<ItemReport> all = reportManager.getAllReports();
+        for (int i = 0; i < all.size(); i++) {
+            ItemReport r = all.get(i);
+            if (!r.isResolved()) {
+                cmbMatchTargetReport.addItem(r.getReportId() + " | " + r.getTypeLabel() + " - " + r.getItemName());
+            }
+        }
+        if (cmbMatchTargetReport.getItemCount() == 0) {
+            cmbMatchTargetReport.addItem("No active reports available");
+        }
+    }
+
+    private void runMatchesForComboSelection() {
+        String selected = (String) cmbMatchTargetReport.getSelectedItem();
+        if (selected == null || !selected.contains("|")) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "There are no active reports to match right now.",
+                    "No Active Reports",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        String reportId = selected.substring(0, selected.indexOf("|")).trim();
+        ItemReport target = reportManager.findReportById(reportId);
+        if (target == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selected report could not be found.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+        findAndDisplayMatchesFor(target, true);
+    }
+
+    private void findAndDisplayMatchesFor(ItemReport targetReport, boolean showPopupIfEmpty) {
+        currentMatchResults = matchEngine.findMatches(targetReport, reportManager.getAllReports());
+        populateMatchTable(currentMatchResults);
+
+        if (currentMatchResults.isEmpty()) {
+            lblMatchStatus.setText("No potential matches (>= 50%) found for " + targetReport.getReportId() + ".");
+            if (showPopupIfEmpty) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "No potential matches scoring 50% or higher were found for "
+                        + targetReport.getReportId() + " (" + targetReport.getItemName() + ").",
+                        "No Matches Found",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        } else {
+            lblMatchStatus.setText("Found " + currentMatchResults.size()
+                    + " potential match(es) for " + targetReport.getReportId()
+                    + " (" + targetReport.getItemName() + "), sorted highest to lowest.");
+        }
+    }
+
+    private void runAllMatchesScan() {
+        currentMatchResults = matchEngine.findAllMatches(reportManager.getAllReports());
+        populateMatchTable(currentMatchResults);
+
+        if (currentMatchResults.isEmpty()) {
+            lblMatchStatus.setText("No potential matches (>= 50%) found across active Lost and Found reports.");
+        } else {
+            lblMatchStatus.setText("All Active Scan: Found " + currentMatchResults.size()
+                    + " potential match(es) sorted from highest to lowest.");
+        }
+    }
+
+    private void populateMatchTable(ArrayList<MatchResult> matches) {
+        matchTableModel.setRowCount(0);
+        for (int i = 0; i < matches.size(); i++) {
+            MatchResult mr = matches.get(i);
+            matchTableModel.addRow(new Object[] {
+                mr.getFormattedPercentage(),
+                mr.getLostReport().getReportId(),
+                mr.getLostReport().getItemName(),
+                mr.getFoundReport().getReportId(),
+                mr.getFoundReport().getItemName(),
+                mr.getLostReport().getCategory(),
+                mr.getScoreBreakdown()
+            });
+        }
+    }
+
+    private MatchResult getSelectedMatchResult() {
+        int selectedRow = matchTable.getSelectedRow();
+        if (selectedRow < 0 || selectedRow >= currentMatchResults.size()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a match row from the matching table first.",
+                    "No Match Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return null;
+        }
+        return currentMatchResults.get(selectedRow);
+    }
+
+    private void handleViewMatchComparison() {
+        MatchResult mr = getSelectedMatchResult();
+        if (mr == null) {
+            return;
+        }
+
+        String comparisonText = "OVERALL MATCH SCORE: " + mr.getFormattedPercentage() + "\n"
+                + "Breakdown -> Category: " + String.format("%.1f/35", mr.getCategoryScore())
+                + " | Item Name: " + String.format("%.1f/40", mr.getItemNameScore())
+                + " | Description: " + String.format("%.1f/15", mr.getDescriptionScore())
+                + " | Location: " + String.format("%.1f/10", mr.getLocationScore()) + "\n\n"
+                + "================ LOST ITEM REPORT ================\n"
+                + mr.getLostReport().getDetailsText() + "\n\n"
+                + "================ FOUND ITEM REPORT ===============\n"
+                + mr.getFoundReport().getDetailsText();
+
+        JTextArea area = new JTextArea(comparisonText);
+        area.setEditable(false);
+        area.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        area.setBackground(ThemePalette.SUBTLE_SURFACE);
+        area.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JScrollPane scrollPane = new JScrollPane(area);
+        scrollPane.setPreferredSize(new Dimension(560, 420));
+
+        JOptionPane.showMessageDialog(
+                this,
+                scrollPane,
+                "Match Comparison (" + mr.getFormattedPercentage() + ")",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void handleResolveMatchedPair() {
+        MatchResult mr = getSelectedMatchResult();
+        if (mr == null) {
+            return;
+        }
+
+        if (!currentUser.hasAdminPrivileges()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only Admin coordinators can resolve a matched pair directly.\n"
+                    + "Please submit an ownership claim on the Found report so the Campus Desk can verify handover.",
+                    "Coordinator Authorization Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        String lostId = mr.getLostReport().getReportId();
+        String foundId = mr.getFoundReport().getReportId();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Mark BOTH " + lostId + " and " + foundId + " as Resolved?",
+                "Resolve Matched Pair",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                reportManager.updateStatusChecked(lostId, ItemReport.STATUS_RESOLVED);
+                reportManager.updateStatusChecked(foundId, ItemReport.STATUS_RESOLVED);
+                activityLogger.log(currentUser, "RESOLVE_PAIR",
+                        "Resolved matched pair " + lostId + " <-> " + foundId + ".");
+                refreshAllViews();
+                runAllMatchesScan();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Both " + lostId + " and " + foundId + " have been marked as Resolved!",
+                        "Match Resolved",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            } catch (InvalidInputException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
+
+    private void handleLoadSampleData() {
+        int added = reportManager.loadSampleDemoData();
+        if (added > 0) {
+            activityLogger.log(currentUser, "LOAD_DEMO",
+                    "Loaded " + added + " sample Lost and Found reports.");
+        }
+        refreshAllViews();
+        runAllMatchesScan();
+        if (added > 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    added + " sample Lost and Found reports were added and saved.\n"
+                    + "Check 'Browse All Reports' or 'Intelligent Matcher' to explore them!",
+                    "Sample Data Loaded",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Sample demo reports are already loaded in the system.",
+                    "Sample Data",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+    }
+
+    private void handleClearActivityLog() {
+        if (!currentUser.hasAdminPrivileges()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only Admin accounts can clear audit logs.",
+                    "Authorization Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Clear all existing system audit log entries?",
+                "Clear Audit Log",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                activityLogger.clearLogsChecked(currentUser);
+                refreshActivityLogViews();
+            } catch (AuthenticationException ex) {
+                showDomainErrorDialog(ex);
+            } catch (DataStorageException ex) {
+                showDomainErrorDialog(ex);
+            }
+        }
+    }
