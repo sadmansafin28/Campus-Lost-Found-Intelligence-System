@@ -139,4 +139,25 @@ public abstract class UserAccount implements Serializable {
             return Integer.toHexString(input.hashCode());
         }
     }
+/**
+ * Verifies a plaintext password against the stored password hash.
+ *
+ * @param rawPassword Candidate plaintext password
+ * @return true if it matches
+ */
+public boolean verifyPassword(String rawPassword) {
+    if (rawPassword == null || passwordHash.isEmpty()) {
+        return false;
+    }
+    return passwordHash.equals(hashPassword(rawPassword));
+}
+
+/**
+ * Updates the stored password hash from a new plaintext password.
+ *
+ * @param newRawPassword New plaintext password
+ */
+public void updatePasswordFromPlaintext(String newRawPassword) {
+    this.passwordHash = hashPassword(newRawPassword);
+}
 
