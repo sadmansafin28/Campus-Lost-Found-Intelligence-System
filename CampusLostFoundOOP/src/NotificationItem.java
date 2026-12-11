@@ -41,3 +41,10 @@ import java.time.format.DateTimeFormatter;
         this.createdAt = LocalDateTime.now().format(TS_FORMAT);
         this.read = false;
     }
+        private static String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    public String getNotificationId() {
+        return notificationId;
+    }
