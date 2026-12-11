@@ -3,12 +3,18 @@ package campuslostfound;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.RenderingHints;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -16,14 +22,12 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import java.awt.Cursor;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import javax.swing.SwingUtilities;
+
 /**
  * Split-screen Login and Student Registration interface for the Campus Lost & Found System.
  * Authenticates StudentUser and StaffUser accounts via AuthManager before launching
@@ -137,8 +141,6 @@ public class LoginFrame extends JFrame {
         add(rightContainer, BorderLayout.CENTER);
         showLoginCard();
     }
-
-    // ===== Temporary stubs: replaced in the next parts =====
 
     private JPanel createBrandingPanel() {
         JPanel brandPanel = new JPanel() {
@@ -337,7 +339,8 @@ public class LoginFrame extends JFrame {
         card.add(footer, BorderLayout.SOUTH);
         return card;
     }
-     private JPanel createRegisterCard() {
+
+    private JPanel createRegisterCard() {
         JPanel card = ThemePalette.createWhiteCardPanel(new BorderLayout(10, 10));
         card.setBorder(BorderFactory.createEmptyBorder(20, 24, 18, 24));
 
@@ -418,6 +421,7 @@ public class LoginFrame extends JFrame {
         card.add(bottom, BorderLayout.SOUTH);
         return card;
     }
+
     private void showLoginCard() {
         setInlineError(lblLoginError, null);
         cardLayout.show(rightCardsPanel, CARD_LOGIN);
@@ -426,14 +430,16 @@ public class LoginFrame extends JFrame {
         }
     }
 
-    // ===== Temporary stubs: replaced in the next parts =====
-
     private void showRegisterCard() {
+        setInlineError(lblRegisterError, null);
         cardLayout.show(rightCardsPanel, CARD_REGISTER);
+        if (getRootPane() != null) {
+            getRootPane().setDefaultButton(btnRegisterSubmit);
+        }
     }
 
     private void handleSignIn() {
-         String username = txtLoginUsername.getText();
+        String username = txtLoginUsername.getText();
         String password = new String(txtLoginPassword.getPassword());
 
         try {
@@ -445,6 +451,31 @@ public class LoginFrame extends JFrame {
             setInlineError(lblLoginError, ex.getMessage());
         } catch (Exception ex) {
             setInlineError(lblLoginError, "Unexpected login error: " + ex.getMessage());
+        }
+    }
+
+    private void handleRegistration() {
+        String fullName = txtRegFullName.getText();
+        String studentId = txtRegStudentId.getText();
+        String department = txtRegDepartment.getText();
+        String program = txtRegProgram.getText();
+        String email = txtRegEmail.getText();
+        String username = txtRegUsername.getText();
+        String password = new String(txtRegPassword.getPassword());
+        String confirm = new String(txtRegConfirmPassword.getPassword());
+
+        try {
+            StudentUser created = authManager.registerStudentChecked(
+                    fullName, studentId, department, program, email, username, password, confirm
+            );
+            setInlineError(lblRegisterError, null);
+            activityLogger.log(created, "REGISTER",
+                    "New student account registered: " + created.getFullName() + " (" + created.getUniversityId() + ").");
+            launchMainApplication(created);
+        } catch (InvalidInputException | DuplicateRecordException | DataStorageException ex) {
+            setInlineError(lblRegisterError, ex.getMessage());
+        } catch (Exception ex) {
+            setInlineError(lblRegisterError, "Unexpected registration error: " + ex.getMessage());
         }
     }
 
@@ -468,11 +499,38 @@ public class LoginFrame extends JFrame {
         }
     }
 
-    private JPanel createRegisterCard() {
-        return new JPanel();
+    private void launchMainApplication(UserAccount authenticatedUser) {
+        CampusLostFoundGUI gui = new CampusLostFoundGUI(
+                reportManager, authManager, claimManager, activityLogger,
+                notificationManager, authenticatedUser
+        );
+        this.launchedGui = gui;
+        gui.setVisible(true);
+        dispose();
     }
 
-
     private void checkStartupErrors() {
+        final String err = authManager.getLastErrorMessage();
+        if (err != null && !err.isEmpty()) {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    JOptionPane.showMessageDialog(
+                            LoginFrame.this,
+                            err,
+                            "User Storage Warning",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
+            });
+        }
+    }
+
+    public AuthManager getAuthManager() {
+        return authManager;
+    }
+
+    public CampusLostFoundGUI getLaunchedGui() {
+        return launchedGui;
     }
 }
