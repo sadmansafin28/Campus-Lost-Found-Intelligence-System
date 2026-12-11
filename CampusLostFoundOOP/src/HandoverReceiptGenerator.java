@@ -109,3 +109,31 @@ public static void saveReceiptToFileChecked(String receiptText, File targetFile)
     if (targetFile == null) {
         throw new InvalidInputException("No target file specified.");
     }
+File parent = targetFile.getParentFile();
+    if (parent != null && !parent.exists()) {
+        parent.mkdirs();
+    }
+    try (PrintWriter out = new PrintWriter(new BufferedWriter(
+            new OutputStreamWriter(new FileOutputStream(targetFile), StandardCharsets.UTF_8)))) {
+        out.print(receiptText == null ? "" : receiptText);
+    } catch (IOException | SecurityException ex) {
+        throw new DataStorageException("Failed to save receipt: " + ex.getMessage(), ex);
+    }
+}
+
+/**
+ * Saves receipt text to a UTF-8 .txt file.
+ */
+public static boolean saveReceiptToFile(String receiptText, File targetFile) {
+    try {
+        saveReceiptToFileChecked(receiptText, targetFile);
+        return true;
+    } catch (CampusSystemException ex) {
+        lastErrorMessage = ex.getMessage();
+        return false;
+    }
+}
+
+public static String getLastErrorMessage() {
+    return lastErrorMessage;
+}
