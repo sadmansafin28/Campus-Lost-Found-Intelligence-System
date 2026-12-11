@@ -227,4 +227,68 @@ public NotificationItem addNotification(String recipientKey, String category,
         }
         return !user.getUniversityId().isEmpty() && key.equalsIgnoreCase(user.getUniversityId());
     }
+   private String resolveRecipientKey(String studentId, AuthManager authManager) {
+        if (authManager != null && studentId != null && !studentId.trim().isEmpty()) {
+            UserAccount found = authManager.findUserByUniversityId(studentId);
+            if (found != null) {
+                return found.getUsername();
+            }
+        }
+        return (studentId == null || studentId.trim().isEmpty()) ? "ALL" : studentId.trim();
+    }
+
+    @Override
+    public boolean saveData() {
+        File file = new File(dataFilePath);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
+            out.writeObject(notifications);
+            return true;
+        } catch (IOException ex) {
+            this.lastErrorMessage = "Failed to save notifications: " + ex.getMessage();
+            return false;
+        }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public boolean loadData() {
+        this.lastErrorMessage = null;
+        File file = new File(dataFilePath);
+        if (!file.exists()) {
+            this.notifications = new ArrayList<NotificationItem>();
+            return true;
+        }
+        if (file.length() == 0) {
+            this.notifications = new ArrayList<NotificationItem>();
+            this.lastErrorMessage = "Notifications file is empty or corrupted.";
+            return false;
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            Object obj = in.readObject();
+            if (!(obj instanceof ArrayList<?>)) {
+                this.notifications = new ArrayList<NotificationItem>();
+                return false;
+            }
+            ArrayList<?> raw = (ArrayList<?>) obj;
+            ArrayList<NotificationItem> loaded = new ArrayList<NotificationItem>();
+            for (int i = 0; i < raw.size(); i++) {
+                Object elem = raw.get(i);
+                if (elem instanceof NotificationItem) {
+                    loaded.add((NotificationItem) elem);
+                } else {
+                    throw new ClassCastException("Invalid notification object.");
+                }
+            }
+            this.notifications = loaded;
+            return true;
+        } catch (IOException | ClassNotFoundException | ClassCastException ex) {
+            this.notifications = new ArrayList<NotificationItem>();
+            this.lastErrorMessage = "Could not load notifications: " + ex.getMessage();
+            return false;
+        }
+    }
 
