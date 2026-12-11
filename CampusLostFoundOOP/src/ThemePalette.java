@@ -1,9 +1,55 @@
 package campuslostfound;
 
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Insets;
+import java.awt.LayoutManager;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.border.AbstractBorder;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.UIManager;
+import javax.swing.border.Border;
+import javax.swing.plaf.basic.BasicScrollBarUI;
+import javax.swing.plaf.basic.BasicTabbedPaneUI;
+import javax.swing.table.DefaultTableModel;
+
 /**
- * Holds the responsive Mobile & PC Progressive Web App (HTML5 + CSS3 + JS)
- * served by WebPortalServer. Adapts cleanly between desktop sidebar layout
- * and mobile touch-friendly bottom navigation bar.
+ * Centralized UI theme constants and modern custom-painted Java Swing component factories.
+ * Keeps styling cohesive and polished across LoginFrame, CampusLostFoundGUI, and dialogs.
  */
 public final class ThemePalette {
 
@@ -102,7 +148,8 @@ public final class ThemePalette {
         UIManager.put("Separator.foreground", BORDER_LIGHT);
         UIManager.put("TabbedPane.contentBorderInsets", new Insets(0, 0, 0, 0));
     }
- /**
+
+    /**
      * Creates a modern rounded white card with subtle shadow border.
      */
     public static JPanel createWhiteCardPanel(LayoutManager layout) {
@@ -574,7 +621,8 @@ public final class ThemePalette {
         avatar.setPreferredSize(new Dimension(38, 38));
         return avatar;
     }
-private static String extractInitials(String fullName) {
+
+    private static String extractInitials(String fullName) {
         if (fullName == null || fullName.trim().isEmpty()) {
             return "U";
         }
@@ -754,4 +802,3 @@ private static String extractInitials(String fullName) {
         }
     }
 }
-
