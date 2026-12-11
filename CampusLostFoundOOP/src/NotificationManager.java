@@ -70,3 +70,70 @@ public class NotificationManager implements DataRepository {
             if (opposite == null) {
                 continue;
             }
+                     // Notify the owner of the existing matching report
+            String otherKey = resolveRecipientKey(opposite.getStudentId(), authManager);
+            addNotification(
+                    otherKey,
+                    NotificationItem.CAT_MATCH,
+                    "Potential Match (" + mr.getFormattedPercentage() + ")",
+                    "Your report " + opposite.getReportId() + " (" + opposite.getItemName()
+                    + ") matched with new " + newReport.getTypeLabel() + " report "
+                    + newReport.getReportId() + " at " + newReport.getLocation() + ".",
+                    opposite.getReportId()
+            );
+            createdCount++;
+
+            // Notify the submitter of the new report as well
+            String newKey = resolveRecipientKey(newReport.getStudentId(), authManager);
+            if (!newKey.equalsIgnoreCase(otherKey)) {
+                addNotification(
+                        newKey,
+                        NotificationItem.CAT_MATCH,
+                        "Instant Match Found (" + mr.getFormattedPercentage() + ")",
+                        "Your report " + newReport.getReportId() + " (" + newReport.getItemName()
+                        + ") matched with " + opposite.getReportId() + " (" + opposite.getItemName() + ").",
+                        newReport.getReportId()
+                );
+                createdCount++;
+            }
+        }
+        return createdCount;
+    }
+
+    /**
+     * Notifies Campus Desk coordinators (ADMIN) when a new claim is submitted.
+     */
+    public void notifyClaimSubmitted(ClaimRequest claim) {
+        if (claim == null) {
+            return;
+        }
+        addNotification(
+                "ADMIN",
+                NotificationItem.CAT_CLAIM,
+                "New Ownership Claim: " + claim.getClaimId(),
+                claim.getClaimantName() + " (" + claim.getClaimantStudentId()
+                + ") submitted a claim for " + claim.getReportId() + " (" + claim.getItemName() + ").",
+                claim.getReportId()
+        );
+    }
+
+    /**
+     * Notifies the claimant when Staff/Admin approves or rejects their claim.
+     */
+    public void notifyClaimReviewed(ClaimRequest claim) {
+        if (claim == null) {
+            return;
+        }
+        String key = claim.getClaimantUsername().isEmpty()
+                ? claim.getClaimantStudentId()
+                : claim.getClaimantUsername();
+        addNotification(
+                key,
+                NotificationItem.CAT_CLAIM,
+                "Claim " + claim.getClaimId() + " " + claim.getStatus(),
+                "Your ownership claim for " + claim.getReportId() + " (" + claim.getItemName()
+                + ") is now " + claim.getStatus() + ". Notes: " + claim.getReviewNotes(),
+                claim.getReportId()
+        );
+    }
+
