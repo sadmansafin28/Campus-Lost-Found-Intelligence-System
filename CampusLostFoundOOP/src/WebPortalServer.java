@@ -937,3 +937,28 @@ private static String readJsonString(String s, int quoteStart, int[] outNextInde
             + "    {\"src\": \"/icon.svg\", \"sizes\": \"any\", \"type\": \"image/svg+xml\"}\n"
             + "  ]\n"
             + "}";
+  private static final String MANIFEST_JSON = "{\n"
+            + "  \"name\": \"Campus Lost & Found Intelligent System\",\n"
+            + "  \"short_name\": \"CampusL&F\",\n"
+            + "  \"start_url\": \"/\",\n"
+            + "  \"display\": \"standalone\",\n"
+            + "  \"background_color\": \"#F3F6FB\",\n"
+            + "  \"theme_color\": \"#0F172A\",\n"
+            + "  \"icons\": [\n"
+            + "    {\"src\": \"/icon.svg\", \"sizes\": \"any\", \"type\": \"image/svg+xml\"}\n"
+            + "  ]\n"
+            + "}";
+
+   6.6 44.6Z' fill='#A855F7'/>"
+            + "<circle cx='64' cy='52' r='4.5' fill='#A855F7'/>"
+            + "</svg>"; private static final String ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'>"
+            + "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
+            + "<stop offset='0%' stop-color='#22143A'/><stop offset='100%' stop-color='#08050E'/>"
+            + "</linearGradient></defs>"
+            + "<rect width='128' height='128' rx='30' fill='url(#g)'/>"
+            + "<rect x='1' y='1' width='126' height='126' rx='29' fill='none' stroke='#FFFFFF' stroke-opacity='.09' stroke-width='2'/>"
+            + "<circle cx='64' cy='52' r='30' fill='#FFFFFF'/>"
+            + "<path d='M64 110C56 98 40 78 36 62H92C88 78 72 98 64 110Z' fill='#FFFFFF'/>"
+            + "<path d='M79 52A15 15 0 1 1 69.13 37.9' fill='none' stroke='#A855F7' stroke-width='6.5' stroke-linecap='round'/>"
+            + "<path d='M78.5 41.5L71.3 31L6
+}
