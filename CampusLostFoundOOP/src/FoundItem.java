@@ -3,9 +3,10 @@ package campuslostfound;
 /**
  * Represents a Found Item report submitted by a student.
  *
- * Demonstrates: - Inheritance: Extends the abstract ItemReport class. -
- * Constructors: Uses super() to call parent constructors and this() for
- * chaining. - Method Overriding: Overrides getTypeLabel() and getDetailsText().
+ * Demonstrates:
+ * - Inheritance: Extends the abstract ItemReport class.
+ * - Constructors: Uses super() to call parent constructors and this() for chaining.
+ * - Method Overriding: Overrides getTypeLabel() and getDetailsText().
  */
 public class FoundItem extends ItemReport {
 
@@ -23,25 +24,24 @@ public class FoundItem extends ItemReport {
     }
 
     /**
-     * Parameterized constructor for creating a FoundItem report with default
-     * custody info. Chains to the full constructor using this().
+     * Parameterized constructor for creating a FoundItem report with default custody info.
+     * Chains to the full constructor using this().
      */
     public FoundItem(String reportId, String reporterName, String studentId,
-            String contactInfo, String itemName, String category,
-            String description, String foundLocation, String dateFound) {
+                     String contactInfo, String itemName, String category,
+                     String description, String foundLocation, String dateFound) {
         this(reportId, reporterName, studentId, contactInfo, itemName, category,
                 description, foundLocation, dateFound, STATUS_ACTIVE,
                 "Held by finder / Campus Lost & Found Desk");
     }
 
     /**
-     * Full parameterized constructor calling the parent constructor with
-     * super().
+     * Full parameterized constructor calling the parent constructor with super().
      */
     public FoundItem(String reportId, String reporterName, String studentId,
-            String contactInfo, String itemName, String category,
-            String description, String foundLocation, String dateFound,
-            String status, String custodyLocation) {
+                     String contactInfo, String itemName, String category,
+                     String description, String foundLocation, String dateFound,
+                     String status, String custodyLocation) {
         super(reportId, reporterName, studentId, contactInfo, itemName, category,
                 description, foundLocation, dateFound, status);
         this.custodyLocation = safeTrim(custodyLocation).isEmpty()
@@ -91,6 +91,3 @@ public class FoundItem extends ItemReport {
                 + "Current Custody    : " + custodyLocation;
     }
 }
-
- 
- 
