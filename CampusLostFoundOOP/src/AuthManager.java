@@ -39,6 +39,7 @@ public class AuthManager implements DataRepository {
             seedDemoAccounts();
         }
     }
+
     /**
      * Seeds default demo Staff/Admin and Student accounts for instant login and viva demos.
      */
@@ -123,6 +124,126 @@ public class AuthManager implements DataRepository {
         } catch (CampusSystemException ex) {
             this.lastErrorMessage = ex.getMessage();
             return null;
+        }
+    }
+
+    /**
+     * Registers and saves a new StudentUser account, throwing typed exceptions on error.
+     */
+    public StudentUser registerStudentChecked(String fullName, String studentId, String department,
+                                              String program, String email, String username,
+                                              String password, String confirmPassword)
+            throws InvalidInputException, DuplicateRecordException, DataStorageException {
+        this.lastErrorMessage = null;
+
+        if (isNullOrEmpty(fullName)) {
+            throw new InvalidInputException("Full Name is required.");
+        }
+        if (isNullOrEmpty(studentId)) {
+            throw new InvalidInputException("Student ID is required.");
+        }
+        if (isNullOrEmpty(department)) {
+            throw new InvalidInputException("Department is required.");
+        }
+        if (isNullOrEmpty(username)) {
+            throw new InvalidInputException("Username is required.");
+        }
+
+        String cleanUsername = username.trim();
+        if (cleanUsername.length() < 3 || cleanUsername.contains(" ")) {
+            throw new InvalidInputException("Username must be at least 3 characters with no spaces.");
+        }
+        if (password == null || password.length() < 6) {
+            throw new InvalidInputException("Password must be at least 6 characters long.");
+        }
+        if (!password.equals(confirmPassword)) {
+            throw new InvalidInputException("Password and Confirm Password do not match.");
+        }
+        if (findUserByUsername(cleanUsername) != null) {
+            throw new DuplicateRecordException("Username '" + cleanUsername + "' is already taken.");
+        }
+        if (findUserByUniversityId(studentId) != null) {
+            throw new DuplicateRecordException("An account is already registered for ID: " + studentId.trim());
+        }
+
+        StudentUser created = new StudentUser(
+                cleanUsername,
+                UserAccount.hashPassword(password),
+                fullName,
+                studentId,
+                email,
+                department,
+                program
+        );
+
+        users.add(created);
+        try {
+            saveUsersChecked();
+            return created;
+        } catch (DataStorageException ex) {
+            users.remove(users.size() - 1);
+            throw ex;
+        }
+    }
+
+    /**
+     * Registers and saves a new StudentUser account after strict field validation.
+     *
+     * @return Newly created StudentUser, or null if validation or persistence failed
+     */
+    public StudentUser registerStudent(String fullName, String studentId, String department,
+                                       String program, String email, String username,
+                                       String password, String confirmPassword) {
+        try {
+            return registerStudentChecked(fullName, studentId, department, program,
+                    email, username, password, confirmPassword);
+        } catch (CampusSystemException ex) {
+            this.lastErrorMessage = ex.getMessage();
+            return null;
+        }
+    }
+
+    /**
+     * Updates an existing user's password with checked exception propagation.
+     */
+    public void changePasswordChecked(UserAccount user, String currentPassword,
+                                      String newPassword, String confirmPassword)
+            throws AuthenticationException, InvalidInputException, DataStorageException {
+        this.lastErrorMessage = null;
+        if (user == null) {
+            throw new AuthenticationException("No active user session.");
+        }
+        if (currentPassword == null || !user.verifyPassword(currentPassword)) {
+            throw new AuthenticationException("Current password is incorrect.");
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new InvalidInputException("New password must be at least 6 characters long.");
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            throw new InvalidInputException("New password and confirmation do not match.");
+        }
+
+        String oldHash = user.getPasswordHash();
+        user.updatePasswordFromPlaintext(newPassword);
+        try {
+            saveUsersChecked();
+        } catch (DataStorageException ex) {
+            user.setPasswordHash(oldHash);
+            throw ex;
+        }
+    }
+
+    /**
+     * Updates an existing user's password after verifying their current password.
+     */
+    public boolean changePassword(UserAccount user, String currentPassword,
+                                  String newPassword, String confirmPassword) {
+        try {
+            changePasswordChecked(user, currentPassword, newPassword, confirmPassword);
+            return true;
+        } catch (CampusSystemException ex) {
+            this.lastErrorMessage = ex.getMessage();
+            return false;
         }
     }
 
