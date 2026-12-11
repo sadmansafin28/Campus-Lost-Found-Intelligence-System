@@ -96,3 +96,29 @@ public void layoutContainer(Container parent) {
             rows++;
         }
         rows = Math.max(rows, 1);
+if (rows != lastPrefRows) {
+            // Width changed enough to wrap differently: ask ancestors to re-measure
+            lastPrefRows = rows;
+            final Container p = parent;
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    p.revalidate();
+                }
+            });
+        }
+    }
+}
+
+/** Places one row starting at (x, y); returns the row height. */
+private int placeRow(java.util.List<Component> row, int x, int y, int avail) {
+    int sumW = 0;
+    int rowH = 0;
+    for (Component c : row) {
+        Dimension d = c.getPreferredSize();
+        sumW += d.width;
+        rowH = Math.max(rowH, d.height);
+    }
+    int extra = stretch ? Math.max(0, avail - sumW - hgap * (row.size() - 1)) : 0;
+    int given = 0;
+    int cx = x;
