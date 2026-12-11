@@ -231,3 +231,173 @@ public class ProfileDialog extends JDialog {
         card.add(v, BorderLayout.CENTER);
         return card;
     }
+
+    // ------------------------------------------------------------------ footer
+
+    private JComponent buildFooter() {
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0)) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.setColor(ThemePalette.BORDER_LIGHT);
+                g.fillRect(0, 0, getWidth(), 1);
+            }
+        };
+        footer.setBackground(ThemePalette.CARD_WHITE);
+        footer.setBorder(BorderFactory.createEmptyBorder(14, BODY_PAD - 10, 14, BODY_PAD - 10));
+
+        JButton btnClose = ThemePalette.createGhostButton("Close");
+        btnClose.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+            }
+        });
+        JButton btnPwd = ThemePalette.createActionButton("Change Password", ThemePalette.PRIMARY_BLUE);
+        btnPwd.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+                if (onChangePassword != null) {
+                    onChangePassword.run();
+                }
+            }
+        });
+        footer.add(btnClose);
+        footer.add(btnPwd);
+        getRootPane().setDefaultButton(btnPwd);
+        return footer;
+    }
+
+    // ----------------------------------------------------------------- parsing
+
+    private static Map<String, String> parseFields(String text) {
+        Map<String, String> map = new LinkedHashMap<String, String>();
+        if (text == null) {
+            return map;
+        }
+        for (String line : text.split("\\r?\\n")) {
+            int idx = line.indexOf(':');
+            if (idx <= 0) {
+                continue;
+            }
+            map.put(line.substring(0, idx).trim(), line.substring(idx + 1).trim());
+        }
+        return map;
+    }
+
+    private static String firstMatch(Map<String, String> fields, String keyEnding) {
+        for (Map.Entry<String, String> e : fields.entrySet()) {
+            if (e.getKey().endsWith(keyEnding)) {
+                return e.getValue();
+            }
+        }
+        return "";
+    }
+
+    /** "Full access (resolve/delete any report, manage logs)" -> chips; plain lists split on commas. */
+    private static List<String> splitPermissions(String raw) {
+        List<String> out = new ArrayList<String>();
+        int open = raw.indexOf('(');
+        int close = raw.lastIndexOf(')');
+        if (open > 0 && close > open) {
+            out.add(capitalize(raw.substring(0, open).trim()));
+            for (String part : raw.substring(open + 1, close).split(",")) {
+                if (!part.trim().isEmpty()) {
+                    out.add(capitalize(part.trim()));
+                }
+            }
+        } else {
+            for (String part : raw.split(",")) {
+                if (!part.trim().isEmpty()) {
+                    out.add(capitalize(part.trim()));
+                }
+            }
+        }
+        return out;
+    }
+
+    private static String capitalize(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    // ------------------------------------------------------------- small views
+
+    /** Rounded role badge shown under the user's name. */
+    private static class RolePill extends JComponent {
+        private static final long serialVersionUID = 1L;
+        private final String text;
+        private final Color accent;
+        private final Font font = new Font(ThemePalette.UI_FONT_FAMILY, Font.BOLD, 11);
+
+        RolePill(String text, Color accent) {
+            this.text = text.toUpperCase();
+            this.accent = accent;
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            FontMetrics fm = getFontMetrics(font);
+            return new Dimension(fm.stringWidth(text) + 28, 24);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            int w = getWidth();
+            int h = getHeight();
+            g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 50));
+            g2.fill(new RoundRectangle2D.Double(0, 0, w - 1, h - 1, h, h));
+            g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 150));
+            g2.setStroke(new BasicStroke(1f));
+            g2.draw(new RoundRectangle2D.Double(0.5, 0.5, w - 2, h - 2, h, h));
+            g2.setFont(font);
+            g2.setColor(Color.WHITE);
+            FontMetrics fm = g2.getFontMetrics();
+            g2.drawString(text, (w - fm.stringWidth(text)) / 2, (h + fm.getAscent() - fm.getDescent()) / 2);
+            g2.dispose();
+        }
+    }
+
+    /** One permission shown as a pill with a leading dot. */
+    private static class PermissionChip extends JComponent {
+        private static final long serialVersionUID = 1L;
+        private final String text;
+        private final Font font = new Font(ThemePalette.UI_FONT_FAMILY, Font.PLAIN, 12);
+
+        PermissionChip(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            FontMetrics fm = getFontMetrics(font);
+            return new Dimension(fm.stringWidth(text) + 40, 30);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            int w = getWidth();
+            int h = getHeight();
+            g2.setColor(ThemePalette.SIDEBAR_ACTIVE_BG);
+            g2.fill(new RoundRectangle2D.Double(0, 0, w - 1, h - 1, h, h));
+            g2.setColor(new Color(147, 51, 234, 120));
+            g2.draw(new RoundRectangle2D.Double(0.5, 0.5, w - 2, h - 2, h, h));
+            g2.setColor(ThemePalette.SUCCESS_GREEN);
+            g2.fillOval(13, h / 2 - 3, 7, 7);
+            g2.setFont(font);
+            g2.setColor(new Color(232, 224, 248));
+            FontMetrics fm = g2.getFontMetrics();
+            g2.drawString(text, 27, (h + fm.getAscent() - fm.getDescent()) / 2);
+            g2.dispose();
+        }
+    }
+}
+
