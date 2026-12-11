@@ -79,3 +79,33 @@ public static String buildReportResolutionReceipt(ItemReport report, UserAccount
             : issuedBy.getFullName() + " (" + issuedBy.getUniversityId() + ")";
 
     StringBuilder sb = new StringBuilder();
+sb.append("============================================================\n");
+    sb.append("          CAMPUS LOST & FOUND RESOLUTION SLIP               \n");
+    sb.append("============================================================\n");
+    sb.append("Generated At      : ").append(LocalDateTime.now().format(TS_FORMAT)).append("\n");
+    sb.append("Report ID         : ").append(report.getReportId())
+      .append(" (").append(report.getTypeLabel()).append(")\n");
+    sb.append("Status            : ").append(report.getStatus()).append("\n");
+    sb.append("------------------------------------------------------------\n");
+    sb.append("Item Name         : ").append(report.getItemName()).append("\n");
+    sb.append("Category          : ").append(report.getCategory()).append("\n");
+    sb.append("Location          : ").append(report.getLocation()).append("\n");
+    sb.append("Incident Date     : ").append(report.getReportDate()).append("\n");
+    sb.append("Description       : ").append(report.getDescription()).append("\n");
+    sb.append("------------------------------------------------------------\n");
+    sb.append("Reporter Name     : ").append(report.getReporterName()).append("\n");
+    sb.append("Student ID        : ").append(report.getStudentId()).append("\n");
+    sb.append("Issued By         : ").append(officer).append("\n");
+    sb.append("============================================================\n");
+    return sb.toString();
+}
+
+/**
+ * Saves receipt text to a UTF-8 .txt file and throws checked exceptions on failure.
+ */
+public static void saveReceiptToFileChecked(String receiptText, File targetFile)
+        throws InvalidInputException, DataStorageException {
+    lastErrorMessage = null;
+    if (targetFile == null) {
+        throw new InvalidInputException("No target file specified.");
+    }
