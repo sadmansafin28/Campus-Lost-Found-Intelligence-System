@@ -374,3 +374,37 @@ public class WebPortalServer {
             }
             return;
         }
+        if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            String type = safeStr(body.get("type"), "LOST").toUpperCase();
+            boolean isLost = !"FOUND".equalsIgnoreCase(type);
+            String studentName = safeStr(body.get("reporterName"), user.getFullName());
+            String studentId = safeStr(body.get("studentId"), user.getUniversityId());
+            String contact = safeStr(body.get("contactInfo"), user.getEmail());
+            String itemName = body.get("itemName");
+            String category = safeStr(body.get("category"), "Other");
+            String location = body.get("location");
+            String date = safeStr(body.get("reportDate"), LocalDate.now().toString());
+            String description = body.get("description");
+            String extra = body.get("extraInfo");
+
+            synchronized (lock) {
+                String reportId = reportManager.generateUniqueReportId(isLost ? "LOST" : "FOUND");
+                ItemReport report = isLost
+                        ? new LostItem(reportId, studentName, studentId, contact, itemName,
+                        category, description, location, date, ItemReport.STATUS_ACTIVE, extra)
+                        : new FoundItem(reportId, studentName, studentId, contact, itemName,
+                        category, description, location, date, ItemReport.STATUS_ACTIVE, extra);
+                reportManager.addReportChecked(report);
+                activityLogger.log(user, isLost ? "WEB_SUBMIT_LOST" : "WEB_SUBMIT_FOUND",
+                        "Submitted " + reportId + " (" + report.getItemName() + ") via Web/Mobile.");
+                ArrayList<MatchResult> matches = matchEngine.findMatches(report, reportManager.getAllReports());
+                notificationManager.notifyMatchCandidates(report, matches, authManager);
+
+                sendJson(ex, 200, "{\"report\":" + reportToJson(report, user)
+                        + ",\"matchCount\":" + matches.size() + "}");
+            }
+            return;
+        }
+
+        throw new InvalidInputException("Unsupported HTTP method for /api/reports.");
+    }
