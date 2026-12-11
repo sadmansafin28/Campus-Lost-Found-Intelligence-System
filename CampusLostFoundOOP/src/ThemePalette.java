@@ -148,3 +148,250 @@ public final class ThemePalette {
         UIManager.put("Separator.foreground", BORDER_LIGHT);
         UIManager.put("TabbedPane.contentBorderInsets", new Insets(0, 0, 0, 0));
     }
+ /**
+     * Creates a modern rounded white card with subtle shadow border.
+     */
+    public static JPanel createWhiteCardPanel(LayoutManager layout) {
+        return createRoundedCardPanel(layout, 12, CARD_WHITE, BORDER_LIGHT, 16, 18);
+    }
+
+    public static JPanel createRoundedCardPanel(LayoutManager layout, final int arc,
+                                                final Color bgColor, final Color borderColor,
+                                                int padV, int padH) {
+        JPanel card = new JPanel(layout) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                int w = getWidth();
+                int h = getHeight();
+
+                // Soft subtle elevation shadow
+                g2.setColor(new Color(0, 0, 0, 60));
+                g2.fill(new RoundRectangle2D.Double(1, 2, w - 2, h - 2, arc, arc));
+
+                // Card surface
+                g2.setColor(bgColor);
+                g2.fill(new RoundRectangle2D.Double(0, 0, w - 2, h - 3, arc, arc));
+
+                // Crisp hairline border
+                g2.setColor(borderColor);
+                g2.setStroke(new BasicStroke(1.0f));
+                g2.draw(new RoundRectangle2D.Double(0.5, 0.5, w - 3, h - 4, arc, arc));
+                g2.dispose();
+            }
+        };
+        card.setOpaque(false);
+        card.setBorder(BorderFactory.createEmptyBorder(padV, padH, padV + 2, padH));
+        return card;
+    }
+
+    /**
+     * Creates a sleek rounded primary action button with smooth hover/pressed states.
+     */
+    public static JButton createActionButton(String text, final Color bgColor) {
+        // Secondary/neutral actions render as quiet ghost buttons so each screen keeps
+        // one clear primary action instead of a row of competing colours.
+        if (SECONDARY_SLATE.equals(bgColor) || INDIGO_ACCENT.equals(bgColor) || WARNING_AMBER.equals(bgColor)) {
+            JButton ghost = createGhostButton(text);
+            ghost.setFont(FONT_LABEL);
+            ghost.setBorder(BorderFactory.createEmptyBorder(9, 16, 9, 16));
+            return ghost;
+        }
+        final ModernButton btn = new ModernButton(text, bgColor, Color.WHITE, false);
+        btn.setBorder(BorderFactory.createEmptyBorder(9, 16, 9, 16));
+        return btn;
+    }
+
+    /**
+     * Creates a sleek rounded outline button with subtle hover tint.
+     */
+    public static JButton createOutlineButton(String text, final Color accentColor) {
+        final ModernButton btn = new ModernButton(text, accentColor, accentColor, true);
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        return btn;
+    }
+
+    /**
+     * Creates a quiet "ghost" button for toolbars: transparent fill, hairline border,
+     * dark text, light hover tint. Text color follows setForeground().
+     */
+    public static JButton createGhostButton(String text) {
+        final ModernButton btn = new ModernButton(text, BORDER_LIGHT, TEXT_DARK, true);
+        btn.ghost = true;
+        btn.setForeground(TEXT_DARK);
+        btn.setFont(new Font(UI_FONT_FAMILY, Font.PLAIN, 13));
+        btn.setBorder(BorderFactory.createEmptyBorder(7, 13, 7, 13));
+        return btn;
+    }
+
+    public static JLabel createFormLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(FONT_LABEL);
+        label.setForeground(TEXT_DARK);
+        return label;
+    }
+
+    public static JTextField createInputField() {
+        JTextField field = new JTextField();
+        styleTextField(field);
+        return field;
+    }
+
+    public static JPasswordField createPasswordField() {
+        JPasswordField field = new JPasswordField();
+        styleTextField(field);
+        return field;
+    }
+
+    private static void styleTextField(final JTextField field) {
+        field.setFont(FONT_BODY);
+        field.setForeground(TEXT_DARK);
+        field.setBackground(SUBTLE_SURFACE);
+        field.setCaretColor(PRIMARY_BLUE);
+
+        final Border normalBorder = new RoundedFieldBorder(new Color(78, 62, 112), false);
+        final Border focusBorder = new RoundedFieldBorder(BORDER_FOCUS, true);
+        field.setBorder(normalBorder);
+        field.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                field.setBorder(focusBorder);
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                field.setBorder(normalBorder);
+            }
+        });
+    }
+
+    public static void styleComboBox(JComboBox<String> combo) {
+        combo.setFont(FONT_BODY);
+        combo.setForeground(TEXT_DARK);
+        combo.setBackground(SUBTLE_SURFACE);
+        combo.setBorder(BorderFactory.createLineBorder(new Color(78, 62, 112)));
+        combo.setPreferredSize(new Dimension(combo.getPreferredSize().width, 32));
+    }
+
+    public static DefaultTableModel createReadOnlyTableModel(String[] columns) {
+        return new DefaultTableModel(columns, 0) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    public static JTable createStyledTable(DefaultTableModel model) {
+        JTable table = new JTable(model);
+        table.setFont(FONT_BODY);
+        table.setRowHeight(36);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setGridColor(new Color(38, 29, 58));
+        table.setShowGrid(true);
+        table.setShowVerticalLines(false);
+        table.setIntercellSpacing(new Dimension(0, 1));
+        table.getTableHeader().setFont(new Font(UI_FONT_FAMILY, Font.BOLD, 12));
+        table.getTableHeader().setBackground(SUBTLE_SURFACE);
+        table.getTableHeader().setForeground(SECONDARY_SLATE);
+        table.getTableHeader().setPreferredSize(new Dimension(0, 38));
+        table.getTableHeader().setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_LIGHT));
+        table.getTableHeader().setReorderingAllowed(false);
+
+        table.getTableHeader().setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object value, boolean sel,
+                                                           boolean focus, int row, int col) {
+                super.getTableCellRendererComponent(t, value, false, false, row, col);
+                setText(value == null ? "" : value.toString());
+                setFont(new Font(UI_FONT_FAMILY, Font.BOLD, 12));
+                setForeground(SECONDARY_SLATE);
+                setBackground(SUBTLE_SURFACE);
+                setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+                setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_LIGHT),
+                        BorderFactory.createEmptyBorder(0, 8, 0, 8)));
+                return this;
+            }
+        });
+        table.setSelectionBackground(new Color(62, 36, 104));
+        table.setSelectionForeground(TEXT_DARK);
+
+        BadgeCellRenderer renderer = new BadgeCellRenderer();
+        table.setDefaultRenderer(Object.class, renderer);
+        return table;
+    }
+
+    /**
+     * Wraps a component in a clean border-styled JScrollPane with slim modern scrollbars.
+     */
+    public static JScrollPane createModernScrollPane(Component view) {
+        JScrollPane scroll = new JScrollPane(view);
+        scroll.setBorder(BorderFactory.createLineBorder(BORDER_LIGHT));
+        scroll.getViewport().setBackground(CARD_WHITE);
+        styleScrollBar(scroll.getVerticalScrollBar());
+        styleScrollBar(scroll.getHorizontalScrollBar());
+        return scroll;
+    }
+
+    public static void styleScrollBar(JScrollBar bar) {
+        if (bar == null) {
+            return;
+        }
+        bar.setPreferredSize(new Dimension(9, 9));
+        bar.setUI(new BasicScrollBarUI() {
+            @Override
+            protected void configureScrollBarColors() {
+                this.thumbColor = new Color(88, 70, 128);
+                this.thumbDarkShadowColor = new Color(126, 105, 170);
+                this.trackColor = SUBTLE_SURFACE;
+            }
+
+            @Override
+            protected JButton createDecreaseButton(int orientation) {
+                return createZeroButton();
+            }
+
+            @Override
+            protected JButton createIncreaseButton(int orientation) {
+                return createZeroButton();
+            }
+
+            private JButton createZeroButton() {
+                JButton b = new JButton();
+                b.setPreferredSize(new Dimension(0, 0));
+                b.setMinimumSize(new Dimension(0, 0));
+                b.setMaximumSize(new Dimension(0, 0));
+                return b;
+            }
+
+            @Override
+            protected void paintTrack(Graphics g, JComponent c, Rectangle trackBounds) {
+                g.setColor(SUBTLE_SURFACE);
+                g.fillRect(trackBounds.x, trackBounds.y, trackBounds.width, trackBounds.height);
+            }
+
+            @Override
+            protected void paintThumb(Graphics g, JComponent c, Rectangle thumbBounds) {
+                if (thumbBounds.isEmpty() || !scrollbar.isEnabled()) {
+                    return;
+                }
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(isDragging || isThumbRollover()
+                        ? new Color(126, 105, 170)
+                        : new Color(88, 70, 128));
+                g2.fillRoundRect(thumbBounds.x + 2, thumbBounds.y + 2,
+                        Math.max(4, thumbBounds.width - 4), Math.max(4, thumbBounds.height - 4), 8, 8);
+                g2.dispose();
+            }
+        });
+    }
