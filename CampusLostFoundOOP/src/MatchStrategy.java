@@ -5,10 +5,12 @@ import java.util.ArrayList;
  * Demonstrates the Strategy Design Pattern and Interface Polymorphism.
  */
 public interface MatchStrategy {
+
     /**
      * Finds ranked potential matches for a single target report.
      */
     ArrayList<MatchResult> findMatches(ItemReport targetReport, ArrayList<ItemReport> allReports);
+
     /**
      * Scans all active Lost and Found reports and returns ranked candidate pairs.
      */
