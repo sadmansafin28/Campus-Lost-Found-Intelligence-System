@@ -291,4 +291,15 @@ public NotificationItem addNotification(String recipientKey, String category,
             return false;
         }
     }
+     @Override
+    public String getDataFilePath() {
+        return dataFilePath;
+    }
+
+    @Override
+    public String getLastErrorMessage() {
+        return lastErrorMessage;
+    }
+}
+
 
