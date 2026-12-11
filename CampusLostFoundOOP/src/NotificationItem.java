@@ -76,3 +76,6 @@ import java.time.format.DateTimeFormatter;
     public void setRead(boolean read) {
         this.read = read;
     }
+   public String getReadStatusLabel() {
+        return read ? "Read" : "Unread";
+    }
