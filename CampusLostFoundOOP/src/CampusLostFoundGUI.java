@@ -4,17 +4,30 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
-import java.util.ArrayList;
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.GridLayout;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-
+import javax.swing.table.DefaultTableModel;
 /**
  * Main Java Swing graphical interface for the Campus Lost and Found Intelligent System.
  * <p>
@@ -213,8 +226,8 @@ public class CampusLostFoundGUI extends JFrame {
 
         // Placeholder tab: porer part e real panel diye replace hobe
         tabbedPane.addTab("Dashboard", createDashboardPanel());
-        tabbedPane.addTab("Submit Lost", new JPanel());
-        tabbedPane.addTab("Submit Found", new JPanel());
+        tabbedPane.addTab("Submit Lost", createLostItemPanel());
+        tabbedPane.addTab("Submit Found", createFoundItemPanel());
         tabbedPane.addTab("Browse Reports", new JPanel());
         tabbedPane.addTab("Search", new JPanel());
         tabbedPane.addTab("Matches", new JPanel());
@@ -472,10 +485,34 @@ public class CampusLostFoundGUI extends JFrame {
     // TAB 1 & TAB 2: SUBMIT LOST ITEM & SUBMIT FOUND ITEM
     // =========================================================================
 
+    private JPanel createLostItemPanel() {
+        ReportFormPanel form = new ReportFormPanel(
+                "Submit Lost Item Report",
+                "Last Seen Location *",
+                "Date Lost (YYYY-MM-DD) *",
+                "Submit Lost Report",
+                true
+        );
+
+        return form.containerPanel;
+    }
+
+    private JPanel createFoundItemPanel() {
+        ReportFormPanel form = new ReportFormPanel(
+                "Submit Found Item Report",
+                "Found Location *",
+                "Date Found (YYYY-MM-DD) *",
+                "Submit Found Report",
+                false
+        );
+
+        return form.containerPanel;
+    }
     /**
      * Reusable form component shared by the Lost Item and Found Item tabs,
      * so the layout and submission logic are written only once.
      */
+
     private class ReportFormPanel {
         private final JPanel containerPanel;
         private final JTextField txtStudentName;
@@ -487,6 +524,7 @@ public class CampusLostFoundGUI extends JFrame {
         private final JTextField txtDate;
         private final JTextArea txtDescription;
         private final boolean isLostForm;
+
 
         ReportFormPanel(String heading, String locationLabel, String dateLabel,
                         String submitBtnLabel, boolean isLostForm) {
@@ -559,10 +597,133 @@ public class CampusLostFoundGUI extends JFrame {
             formCenter.add(fieldsPanel, BorderLayout.NORTH);
             formCenter.add(descPanel, BorderLayout.CENTER);
 
+            // Buttons
+            JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+            buttonsPanel.setBackground(COLOR_CARD_WHITE);
+
+            JButton btnClear = createActionButton("Clear Form", COLOR_SECONDARY_SLATE);
+            btnClear.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    clearForm();
+                }
+            });
+
+            JButton btnSubmit = createActionButton(submitBtnLabel, COLOR_PRIMARY_BLUE);
+            btnSubmit.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    handleSubmit();
+                }
+            });
+
+            buttonsPanel.add(btnClear);
+            buttonsPanel.add(btnSubmit);
+
             card.add(headerPanel, BorderLayout.NORTH);
             card.add(formCenter, BorderLayout.CENTER);
+            card.add(buttonsPanel, BorderLayout.SOUTH);
 
             this.containerPanel.add(card, BorderLayout.CENTER);
+        }
+        private void clearForm() {
+            txtStudentName.setText("");
+            txtStudentId.setText("");
+            txtContactInfo.setText("");
+            txtItemName.setText("");
+            cmbCategory.setSelectedIndex(0);
+            txtLocation.setText("");
+            txtDate.setText("");
+            txtDescription.setText("");
+        }
+        private void handleSubmit() {
+            String studentName = txtStudentName.getText().trim();
+            String studentId = txtStudentId.getText().trim();
+            String contactInfo = txtContactInfo.getText().trim();
+            String itemName = txtItemName.getText().trim();
+            String category = (String) cmbCategory.getSelectedItem();
+            String location = txtLocation.getText().trim();
+            String date = txtDate.getText().trim();
+            String description = txtDescription.getText().trim();
+
+            String validationError = ReportManager.validateReportFields(
+                    studentName,
+                    studentId,
+                    itemName,
+                    category,
+                    description,
+                    location,
+                    date
+            );
+
+            if (validationError != null) {
+                JOptionPane.showMessageDialog(
+                        CampusLostFoundGUI.this,
+                        validationError,
+                        "Invalid Input",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            String reportId;
+            ItemReport report;
+
+            if (isLostForm) {
+                reportId = reportManager.generateUniqueReportId("LOST");
+
+                report = new LostItem(
+                        reportId,
+                        studentName,
+                        studentId,
+                        contactInfo,
+                        itemName,
+                        category,
+                        description,
+                        location,
+                        date
+                );
+            } else {
+                reportId = reportManager.generateUniqueReportId("FOUND");
+
+                report = new FoundItem(
+                        reportId,
+                        studentName,
+                        studentId,
+                        contactInfo,
+                        itemName,
+                        category,
+                        description,
+                        location,
+                        date
+                );
+            }
+
+            if (reportManager.addReport(report)) {
+                JOptionPane.showMessageDialog(
+                        CampusLostFoundGUI.this,
+                        "Report submitted successfully!\n\n"
+                                + "Report ID: " + reportId
+                                + "\nType: " + report.getTypeLabel(),
+                        "Report Submitted",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                clearForm();
+            } else {
+                String error = reportManager.getLastErrorMessage();
+
+                if (error == null || error.isEmpty()) {
+                    error = "Failed to submit the report.";
+                }
+
+                JOptionPane.showMessageDialog(
+                        CampusLostFoundGUI.this,
+                        error,
+                        "Submission Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
         }
     }
 }
