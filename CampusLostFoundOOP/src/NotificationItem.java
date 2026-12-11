@@ -1,4 +1,6 @@
 package campuslostfound;
 
-public class NotificationItem {
-}
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
