@@ -264,3 +264,33 @@ public class CategoryChartPanel extends JPanel {
         }
         g2.setClip(oldClip);
     }
+        private void drawLegend(Graphics2D g2, int width) {
+        g2.setFont(ThemePalette.FONT_SMALL.deriveFont(Font.PLAIN, 11f));
+        FontMetrics fm = g2.getFontMetrics();
+        int y = 16;
+        int x = 6;
+        g2.setColor(ThemePalette.WARNING_AMBER);
+        g2.fill(new RoundRectangle2D.Double(x, y - 9, 10, 10, 4, 4));
+        g2.setColor(new Color(200, 190, 224));
+        g2.drawString("Lost", x + 16, y);
+        x += 16 + fm.stringWidth("Lost") + 18;
+        g2.setColor(ThemePalette.SUCCESS_GREEN);
+        g2.fill(new RoundRectangle2D.Double(x, y - 9, 10, 10, 4, 4));
+        g2.setColor(new Color(200, 190, 224));
+        g2.drawString("Found", x + 16, y);
+    }
+
+    private static Color lighten(Color c, float t) {
+        return new Color(
+                Math.round(c.getRed() + (255 - c.getRed()) * t),
+                Math.round(c.getGreen() + (255 - c.getGreen()) * t),
+                Math.round(c.getBlue() + (255 - c.getBlue()) * t));
+    }
+
+    private static String truncate(String text, int maxLen) {
+        if (text == null) {
+            return "";
+        }
+        return text.length() <= maxLen ? text : text.substring(0, maxLen - 2) + "..";
+    }
+}
