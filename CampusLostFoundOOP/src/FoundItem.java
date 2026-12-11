@@ -8,7 +8,7 @@ package campuslostfound;
  * - Constructors: Uses super() to call parent constructors and this() for chaining.
  * - Method Overriding: Overrides getTypeLabel() and getDetailsText().
  */
-public class FoundItem extends ItemReport {
+public class FoundItem {
 
     private static final long serialVersionUID = 1L;
 
