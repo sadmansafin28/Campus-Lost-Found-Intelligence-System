@@ -34,7 +34,8 @@ public class NotificationManager implements DataRepository {
         this.lastErrorMessage = null;
         loadData();
     }
-      public String generateUniqueNotificationId() {
+
+    public String generateUniqueNotificationId() {
         int maxNumber = 1000;
         for (int i = 0; i < notifications.size(); i++) {
             String existingId = notifications.get(i).getNotificationId();
@@ -70,7 +71,8 @@ public class NotificationManager implements DataRepository {
             if (opposite == null) {
                 continue;
             }
-                     // Notify the owner of the existing matching report
+
+            // Notify the owner of the existing matching report
             String otherKey = resolveRecipientKey(opposite.getStudentId(), authManager);
             addNotification(
                     otherKey,
@@ -136,7 +138,8 @@ public class NotificationManager implements DataRepository {
                 claim.getReportId()
         );
     }
-public NotificationItem addNotification(String recipientKey, String category,
+
+    public NotificationItem addNotification(String recipientKey, String category,
                                             String title, String message, String relatedReportId) {
         NotificationItem item = new NotificationItem(
                 generateUniqueNotificationId(),
@@ -182,6 +185,7 @@ public NotificationItem addNotification(String recipientKey, String category,
         }
         return count;
     }
+
     public boolean markAsRead(String notificationId) {
         if (notificationId == null || notificationId.trim().isEmpty()) {
             return false;
@@ -227,7 +231,8 @@ public NotificationItem addNotification(String recipientKey, String category,
         }
         return !user.getUniversityId().isEmpty() && key.equalsIgnoreCase(user.getUniversityId());
     }
-   private String resolveRecipientKey(String studentId, AuthManager authManager) {
+
+    private String resolveRecipientKey(String studentId, AuthManager authManager) {
         if (authManager != null && studentId != null && !studentId.trim().isEmpty()) {
             UserAccount found = authManager.findUserByUniversityId(studentId);
             if (found != null) {
@@ -291,7 +296,8 @@ public NotificationItem addNotification(String recipientKey, String category,
             return false;
         }
     }
-     @Override
+
+    @Override
     public String getDataFilePath() {
         return dataFilePath;
     }
