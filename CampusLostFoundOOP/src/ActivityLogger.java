@@ -19,3 +19,34 @@ public class ActivityLogger implements DataRepository {
     private ArrayList<ActivityLogEntry> entries;
     private String dataFilePath;
     private String lastErrorMessage;
+
+ public ActivityLogger() {
+        this(DEFAULT_ACTIVITY_FILE);
+    }
+
+    public ActivityLogger(String dataFilePath) {
+        this.entries = new ArrayList<ActivityLogEntry>();
+        this.dataFilePath = (dataFilePath == null || dataFilePath.trim().isEmpty())
+                ? DEFAULT_ACTIVITY_FILE
+                : dataFilePath.trim();
+        this.lastErrorMessage = null;
+        loadLogs();
+    }
+
+    public void log(UserAccount actor, String actionType, String summary) {
+        String username = (actor == null) ? "system" : actor.getUsername();
+        String role = (actor == null) ? "SYSTEM" : actor.getRoleLabel();
+        addEntry(new ActivityLogEntry(username, role, actionType, summary));
+    }
+
+    public void logSystem(String actionType, String summary) {
+        addEntry(new ActivityLogEntry("system", "SYSTEM", actionType, summary));
+    }
+
+    private void addEntry(ActivityLogEntry entry) {
+        entries.add(0, entry);
+        while (entries.size() > MAX_LOG_ENTRIES) {
+            entries.remove(entries.size() - 1);
+        }
+        saveLogs();
+    }
