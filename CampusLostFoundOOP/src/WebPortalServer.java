@@ -743,3 +743,106 @@ public class WebPortalServer {
         JsonHandler(RouteAction action) {
             this.action = action;
         }
+
+         @Override
+        public void handle(HttpExchange ex) {
+            try {
+                if ("OPTIONS".equalsIgnoreCase(ex.getRequestMethod())) {
+                    sendJson(ex, 200, "{\"ok\":true}");
+                    return;
+                }
+                Map<String, String> query = parseQueryParams(ex.getRequestURI().getRawQuery());
+                Map<String, String> body = parseFlatJsonObject(readBody(ex));
+                action.handle(ex, query, body);
+            } catch (InvalidInputException inv) {
+                sendJsonSafe(ex, 400, "{\"error\":" + q(inv.getMessage()) + ",\"code\":" + q(inv.getErrorCode()) + "}");
+            } catch (AuthenticationException auth) {
+                sendJsonSafe(ex, 401, "{\"error\":" + q(auth.getMessage()) + ",\"code\":" + q(auth.getErrorCode()) + "}");
+            } catch (DuplicateRecordException dup) {
+                sendJsonSafe(ex, 409, "{\"error\":" + q(dup.getMessage()) + ",\"code\":" + q(dup.getErrorCode()) + "}");
+            } catch (DataStorageException stor) {
+                sendJsonSafe(ex, 500, "{\"error\":" + q(stor.getMessage()) + ",\"code\":" + q(stor.getErrorCode()) + "}");
+            } catch (Exception unexpected) {
+                sendJsonSafe(ex, 500, "{\"error\":" + q("Server error: " + unexpected.getMessage()) + "}");
+            }
+        }
+    }
+
+    private static class StaticHandler implements HttpHandler {
+        private final String contentType;
+        private final byte[] bytes;
+
+        StaticHandler(String contentType, String content) {
+            this.contentType = contentType;
+            this.bytes = content.getBytes(StandardCharsets.UTF_8);
+        }
+
+        @Override
+        public void handle(HttpExchange ex) throws IOException {
+            ex.getResponseHeaders().set("Content-Type", contentType);
+            ex.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = ex.getResponseBody()) {
+                os.write(bytes);
+            }
+        }
+    }
+
+    private static void sendJson(HttpExchange ex, int status, String json) throws DataStorageException {
+        try {
+            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+            Headers h = ex.getResponseHeaders();
+            h.set("Content-Type", "application/json; charset=UTF-8");
+            h.set("Cache-Control", "no-store");
+            ex.sendResponseHeaders(status, bytes.length);
+            try (OutputStream os = ex.getResponseBody()) {
+                os.write(bytes);
+            }
+        } catch (IOException ioEx) {
+            throw new DataStorageException("Failed to send HTTP response: " + ioEx.getMessage(), ioEx);
+        }
+    }
+
+    private static void sendJsonSafe(HttpExchange ex, int status, String json) {
+        try {
+            sendJson(ex, status, json);
+        } catch (DataStorageException ignored) {
+            // Client already disconnected
+        }
+    }
+
+    private static String readBody(HttpExchange ex) throws IOException {
+        try (InputStream in = ex.getRequestBody();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int read;
+            while ((read = in.read(buf)) != -1) {
+                out.write(buf, 0, read);
+                if (out.size() > 1024 * 512) {
+                    break;
+                }
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static Map<String, String> parseQueryParams(String rawQuery) {
+        Map<String, String> map = new HashMap<String, String>();
+        if (rawQuery == null || rawQuery.trim().isEmpty()) {
+            return map;
+        }
+        String[] pairs = rawQuery.split("&");
+        for (int i = 0; i < pairs.length; i++) {
+            String pair = pairs[i];
+            int idx = pair.indexOf('=');
+            try {
+                if (idx > 0) {
+                    String k = URLDecoder.decode(pair.substring(0, idx), "UTF-8");
+                    String v = URLDecoder.decode(pair.substring(idx + 1), "UTF-8");
+                    map.put(k, v);
+                }
+            } catch (Exception ignored) {
+                // Skip malformed param
+            }
+        }
+        return map;
+    }
