@@ -48,3 +48,10 @@ import java.time.format.DateTimeFormatter;
     public String getNotificationId() {
         return notificationId;
     }
+        public String getRecipientKey() {
+        return recipientKey;
+    }
+
+    public String getCategory() {
+        return category;
+    }
