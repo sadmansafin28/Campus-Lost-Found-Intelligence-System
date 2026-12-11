@@ -385,6 +385,7 @@ public class CampusLostFoundGUI extends JFrame {
             }
         });
 
+        rightAccount.add(btnMobileWeb);
         rightAccount.add(btnNotifications);
         if (currentUser.hasAdminPrivileges()) {
             JButton btnUsers = ThemePalette.createGhostButton("Users");
@@ -755,9 +756,18 @@ public class CampusLostFoundGUI extends JFrame {
         });
         list.add(createSettingsRow("Mark all as read", "Clear the unread badge in one click.", btnReadAll));
 
+        // App
+        list.add(createSettingsSectionLabel("APP"));
+        JButton btnWeb = ThemePalette.createGhostButton("Open");
+        btnWeb.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleMobileWebPortalDialog();
+            }
+        });
+        list.add(createSettingsRow("Mobile / Web app", "Start or open the phone &amp; browser version.", btnWeb));
         if (currentUser.hasAdminPrivileges()) {
-            // App
-            list.add(createSettingsSectionLabel("APP"));
+            list.add(javax.swing.Box.createVerticalStrut(8));
             JButton btnUsers = ThemePalette.createGhostButton("Open");
             btnUsers.addActionListener(new ActionListener() {
                 @Override
@@ -1152,7 +1162,7 @@ public class CampusLostFoundGUI extends JFrame {
         );
         return foundFormPanel.containerPanel;
     }
-    
+
     /**
      * Reusable form panel shared by Lost Item and Found Item tabs.
      * Pre-fills reporter details from the logged-in UserAccount while supporting
@@ -1755,7 +1765,8 @@ public class CampusLostFoundGUI extends JFrame {
         panel.add(card, BorderLayout.CENTER);
         return panel;
     }
-// =========================================================================
+
+    // =========================================================================
     // TAB 5: INTELLIGENT MATCHING SYSTEM
     // =========================================================================
 
@@ -2264,7 +2275,8 @@ public class CampusLostFoundGUI extends JFrame {
             }
         }
     }
- // =========================================================================
+
+    // =========================================================================
     // REPORT, CLAIM, MATCH & PROFILE HANDLERS
     // =========================================================================
 
@@ -3164,6 +3176,7 @@ public class CampusLostFoundGUI extends JFrame {
             }
         }
     }
+
     private void handleShowProfileDialog() {
         new ProfileDialog(this, currentUser, new Runnable() {
             @Override
