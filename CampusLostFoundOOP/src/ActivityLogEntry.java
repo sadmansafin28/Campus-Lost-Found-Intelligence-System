@@ -30,3 +30,34 @@ public class ActivityLogEntry implements Serializable {
         this.actionType = actionType == null ? "EVENT" : actionType.trim().toUpperCase();
         this.summary = summary == null ? "" : summary.trim();
     }
+
+
+    public String getTimestamp() {
+        return timestamp;
+    }
+
+    public String getActorUsername() {
+        return actorUsername;
+    }
+
+    public String getActorRole() {
+        return actorRole;
+    }
+
+    public String getActionType() {
+        return actionType;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public String toDisplayLine() {
+        return "[" + timestamp + "] [" + actorRole + "] " + actorUsername + " - " + actionType + ": " + summary;
+    }
+
+    @Override
+public String toString() {
+    return toDisplayLine();
+  }
+}
