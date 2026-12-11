@@ -141,3 +141,95 @@ public abstract class UserAccount implements Serializable {
     }
 }
 
+    /**
+     * Verifies a plaintext password against the stored password hash.
+     *
+     * @param rawPassword Candidate plaintext password
+     * @return true if it matches
+     */
+    public boolean verifyPassword(String rawPassword) {
+        if (rawPassword == null || passwordHash.isEmpty()) {
+            return false;
+        }
+        return passwordHash.equals(hashPassword(rawPassword));
+    }
+
+    /**
+     * Updates the stored password hash from a new plaintext password.
+     *
+     * @param newRawPassword New plaintext password
+     */
+    public void updatePasswordFromPlaintext(String newRawPassword) {
+        this.passwordHash = hashPassword(newRawPassword);
+    }
+
+    protected String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = safeTrim(username);
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = safeTrim(passwordHash);
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = safeTrim(fullName);
+    }
+
+    /** ID as shown in the UI; subclasses may restyle it without changing the stored value. */
+    public String getDisplayId() {
+        return getUniversityId();
+    }
+
+    public String getUniversityId() {
+        return universityId;
+    }
+
+    public void setUniversityId(String universityId) {
+        this.universityId = safeTrim(universityId);
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = safeTrim(email);
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = safeTrim(department);
+    }
+
+    public String getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(String createdDate) {
+        this.createdDate = safeTrim(createdDate);
+    }
+
+    @Override
+    public String toString() {
+        return fullName + " (" + getRoleLabel() + " - " + universityId + ")";
+    }
+}
