@@ -630,3 +630,73 @@ public class WebPortalServer {
             sendJsonSafe(ex, 401, "{\"error\":" + q(authEx.getMessage()) + "}");
         }
     }
+
+    // --- JSON Serialization Helpers ---
+
+    private static String userToJson(UserAccount u) {
+        return "{"
+                + "\"username\":" + q(u.getUsername()) + ","
+                + "\"fullName\":" + q(u.getFullName()) + ","
+                + "\"universityId\":" + q(u.getUniversityId()) + ","
+                + "\"role\":" + q(u.getRoleLabel()) + ","
+                + "\"roleDisplay\":" + q(u.getRoleDisplayName()) + ","
+                + "\"hasAdminPrivileges\":" + u.hasAdminPrivileges() + ","
+                + "\"department\":" + q(u.getDepartment()) + ","
+                + "\"email\":" + q(u.getEmail())
+                + "}";
+    }
+
+    private static String reportToJson(ItemReport r, UserAccount viewer) {
+        String extra = "";
+        if (r instanceof LostItem) {
+            extra = ((LostItem) r).getOwnerNote();
+        } else if (r instanceof FoundItem) {
+            extra = ((FoundItem) r).getCustodyLocation();
+        }
+        return "{"
+                + "\"reportId\":" + q(r.getReportId()) + ","
+                + "\"type\":" + q(r.getTypeLabel()) + ","
+                + "\"itemName\":" + q(r.getItemName()) + ","
+                + "\"category\":" + q(r.getCategory()) + ","
+                + "\"location\":" + q(r.getLocation()) + ","
+                + "\"reportDate\":" + q(r.getReportDate()) + ","
+                + "\"status\":" + q(r.getStatus()) + ","
+                + "\"reporterName\":" + q(r.getReporterName()) + ","
+                + "\"studentId\":" + q(r.getStudentId()) + ","
+                + "\"description\":" + q(r.getDescription()) + ","
+                + "\"extraInfo\":" + q(extra) + ","
+                + "\"canManage\":" + (viewer != null && viewer.canManageReport(r))
+                + "}";
+    }
+
+    private static String matchToJson(MatchResult mr) {
+        return "{"
+                + "\"percentage\":" + q(mr.getFormattedPercentage()) + ","
+                + "\"score\":" + mr.getMatchPercentage() + ","
+                + "\"lostId\":" + q(mr.getLostReport().getReportId()) + ","
+                + "\"lostItem\":" + q(mr.getLostReport().getItemName()) + ","
+                + "\"lostLocation\":" + q(mr.getLostReport().getLocation()) + ","
+                + "\"foundId\":" + q(mr.getFoundReport().getReportId()) + ","
+                + "\"foundItem\":" + q(mr.getFoundReport().getItemName()) + ","
+                + "\"foundLocation\":" + q(mr.getFoundReport().getLocation()) + ","
+                + "\"category\":" + q(mr.getLostReport().getCategory()) + ","
+                + "\"breakdown\":" + q(mr.getScoreBreakdown())
+                + "}";
+    }
+
+    private static String claimToJson(ClaimRequest c) {
+        return "{"
+                + "\"claimId\":" + q(c.getClaimId()) + ","
+                + "\"reportId\":" + q(c.getReportId()) + ","
+                + "\"itemName\":" + q(c.getItemName()) + ","
+                + "\"reportType\":" + q(c.getReportType()) + ","
+                + "\"claimantName\":" + q(c.getClaimantName()) + ","
+                + "\"claimantStudentId\":" + q(c.getClaimantStudentId()) + ","
+                + "\"proofDetails\":" + q(c.getProofDetails()) + ","
+                + "\"submittedAt\":" + q(c.getSubmittedDateTime()) + ","
+                + "\"status\":" + q(c.getStatus()) + ","
+                + "\"reviewedBy\":" + q(c.getReviewedBy()) + ","
+                + "\"reviewNotes\":" + q(c.getReviewNotes())
+                + "}";
+    }
+
