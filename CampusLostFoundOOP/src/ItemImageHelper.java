@@ -110,3 +110,63 @@ public final class ItemImageHelper {
             return null;
         }
     }
+/**
+     * Draws a clean vector placeholder thumbnail when no photo is attached.
+     */
+    public static ImageIcon createPlaceholderIcon(String title, String subtitle, int width, int height) {
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        g2.setColor(ThemePalette.SUBTLE_SURFACE);
+        g2.fillRoundRect(0, 0, width - 1, height - 1, 12, 12);
+
+        g2.setColor(ThemePalette.BORDER_LIGHT);
+        g2.setStroke(new BasicStroke(1.2f));
+        g2.drawRoundRect(0, 0, width - 1, height - 1, 12, 12);
+
+        // Simple camera outline centered above text
+        int camW = 36;
+        int camH = 24;
+        int camX = (width - camW) / 2;
+        int camY = (height / 2) - 24;
+        g2.setColor(new Color(126, 105, 170));
+        g2.setStroke(new BasicStroke(2.0f));
+        g2.drawRoundRect(camX, camY, camW, camH, 6, 6);
+        g2.drawOval(camX + 11, camY + 5, 14, 14);
+        g2.drawRect(camX + 11, camY - 4, 14, 4);
+
+        g2.setColor(ThemePalette.TEXT_DARK);
+        g2.setFont(ThemePalette.FONT_SMALL.deriveFont(Font.BOLD));
+        FontMetrics fm1 = g2.getFontMetrics();
+        String t1 = (title == null || title.isEmpty()) ? "No Photo Attached" : title;
+        g2.drawString(t1, Math.max(8, (width - fm1.stringWidth(t1)) / 2), camY + camH + 20);
+
+        if (subtitle != null && !subtitle.isEmpty()) {
+            g2.setColor(ThemePalette.TEXT_MUTED);
+            g2.setFont(ThemePalette.FONT_SMALL);
+            FontMetrics fm2 = g2.getFontMetrics();
+            g2.drawString(subtitle, Math.max(8, (width - fm2.stringWidth(subtitle)) / 2), camY + camH + 36);
+        }
+
+        g2.dispose();
+        return new ImageIcon(img);
+    }
+
+    private static String extractExtension(String filename) {
+        if (filename != null) {
+            int dot = filename.lastIndexOf('.');
+            if (dot >= 0 && dot < filename.length() - 1) {
+                String ext = filename.substring(dot + 1).toLowerCase().replaceAll("[^a-z0-9]", "");
+                if (!ext.isEmpty()) {
+                    return ext;
+                }
+            }
+        }
+        return "png";
+    }
+
+    public static String getLastErrorMessage() {
+        return lastErrorMessage;
+    }
+}
