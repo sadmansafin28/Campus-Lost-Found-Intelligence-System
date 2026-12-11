@@ -142,7 +142,7 @@ public class ProfileDialog extends JDialog {
         return banner;
     }
 
-     // -------------------------------------------------------------------- body
+    // -------------------------------------------------------------------- body
 
     private JComponent buildBody(Map<String, String> fields) {
         JPanel body = new JPanel();
@@ -162,9 +162,9 @@ public class ProfileDialog extends JDialog {
                 continue;
             }
             if (key.equals("Email")) {
-                emailCard = new String[] { key, e.getValue() };
+                emailCard = new String[]{key, e.getValue()};
             } else {
-                cards.add(new String[] { key, e.getValue() });
+                cards.add(new String[]{key, e.getValue()});
             }
         }
 
