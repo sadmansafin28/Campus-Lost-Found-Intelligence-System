@@ -127,3 +127,114 @@ public class WebPortalServer {
         }
         return requestedPort;
     }
+     /**
+     * Returns localhost and active LAN IPv4 URLs for PC and Mobile devices.
+     */
+    public ArrayList<String> getAccessUrls() {
+        ArrayList<String> urls = new ArrayList<String>();
+        int p = getPort();
+        urls.add("http://localhost:" + p);
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces != null && interfaces.hasMoreElements()) {
+                NetworkInterface ni = interfaces.nextElement();
+                if (!ni.isUp() || ni.isLoopback() || ni.isVirtual()) {
+                    continue;
+                }
+                Enumeration<InetAddress> addrs = ni.getInetAddresses();
+                while (addrs.hasMoreElements()) {
+                    InetAddress addr = addrs.nextElement();
+                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
+                        urls.add("http://" + addr.getHostAddress() + ":" + p);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to localhost only
+        }
+        return urls;
+    }
+
+    private void registerRoutes(HttpServer s) {
+        s.createContext("/", new StaticHandler("text/html; charset=UTF-8", WebPortalFrontend.INDEX_HTML));
+        s.createContext("/manifest.webmanifest", new StaticHandler("application/manifest+json; charset=UTF-8", MANIFEST_JSON));
+        s.createContext("/icon.svg", new StaticHandler("image/svg+xml; charset=UTF-8", ICON_SVG));
+        s.createContext("/api/login", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleLogin(ex, body);
+            }
+        }));
+        s.createContext("/api/register", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleRegister(ex, body);
+            }
+        }));
+        s.createContext("/api/logout", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) {
+                handleLogout(ex);
+            }
+        }));
+        s.createContext("/api/dashboard", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleDashboard(ex);
+            }
+        }));
+        s.createContext("/api/reports", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleReports(ex, query, body);
+            }
+        }));
+        s.createContext("/api/reports/resolve", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleResolveReport(ex, body);
+            }
+        }));
+        s.createContext("/api/reports/delete", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleDeleteReport(ex, body);
+            }
+        }));
+        s.createContext("/api/matches", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleMatches(ex, query);
+            }
+        }));
+        s.createContext("/api/claims", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleClaims(ex, body);
+            }
+        }));
+        s.createContext("/api/claims/review", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleReviewClaim(ex, body);
+            }
+        }));
+        s.createContext("/api/notifications", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleNotifications(ex, body);
+            }
+        }));
+        s.createContext("/api/demo", new JsonHandler(new RouteAction() {
+            @Override
+            public void handle(HttpExchange ex, Map<String, String> query, Map<String, String> body) throws CampusSystemException {
+                handleLoadDemo(ex);
+            }
+        }));
+        s.createContext("/api/export.csv", new HttpHandler() {
+            @Override
+            public void handle(HttpExchange ex) throws IOException {
+                handleExportCsv(ex);
+            }
+        });
+    }
