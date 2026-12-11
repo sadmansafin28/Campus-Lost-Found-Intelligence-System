@@ -72,6 +72,19 @@ import java.time.format.DateTimeFormatter;
         public boolean isRead() {
         return read;
     }
+        @Override
+    public int compareTo(NotificationItem other) {
+        if (other == null) {
+            return -1;
+        }
+        if (!this.read && other.read) {
+            return -1;
+        }
+        if (this.read && !other.read) {
+            return 1;
+        }
+        return other.notificationId.compareToIgnoreCase(this.notificationId);
+    }
 
     public void setRead(boolean read) {
         this.read = read;
