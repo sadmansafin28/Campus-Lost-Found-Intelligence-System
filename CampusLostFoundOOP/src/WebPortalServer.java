@@ -846,3 +846,53 @@ public class WebPortalServer {
         }
         return map;
     }
+ String s = json.trim();
+        if (s.length() < 2 || s.charAt(0) != '{') {
+            return map;
+        }
+        int i = 1;
+        int n = s.length();
+        while (i < n) {
+            while (i < n && (Character.isWhitespace(s.charAt(i)) || s.charAt(i) == ',')) {
+                i++;
+            }
+            if (i >= n || s.charAt(i) == '}') {
+                break;
+            }
+            if (s.charAt(i) != '"') {
+                i++;
+                continue;
+            }
+            int[] nextIdx = new int[1];
+            String key = readJsonString(s, i, nextIdx);
+            i = nextIdx[0];
+            while (i < n && (Character.isWhitespace(s.charAt(i)) || s.charAt(i) == ':')) {
+                i++;
+            }
+            if (i >= n) {
+                break;
+            }
+            if (s.charAt(i) == '"') {
+                String val = readJsonString(s, i, nextIdx);
+                i = nextIdx[0];
+                map.put(/**
+     * Parses a flat JSON object {"key":"value", ...} safely without external JSON libraries.
+     */
+    static Map<String, String> parseFlatJsonObject(String json) {
+        Map<String, String> map = new HashMap<String, String>();
+        if (json == null) {
+            return map;
+        }key, val);
+            } else {
+                int start = i;
+                while (i < n && s.charAt(i) != ',' && s.charAt(i) != '}') {
+                    i++;
+                }
+                String rawVal = s.substring(start, i).trim();
+                if (!"null".equals(rawVal)) {
+                    map.put(key, rawVal);
+                }
+            }
+        }
+        return map;
+    }
