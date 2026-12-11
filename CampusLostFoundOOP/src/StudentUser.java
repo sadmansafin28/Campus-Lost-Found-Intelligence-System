@@ -45,8 +45,52 @@ public class StudentUser extends UserAccount {
         this.batchYear = safeTrim(batchYear).isEmpty() ? "2026" : safeTrim(batchYear);
     }
 
+   public String getProgram() {
+       return program;
+   }
+    
+    public void setProgram(String program) {
+        thie.program = safeTrim(program)
+            }
   
+    public String getBatchYear() {
+        return batchYear;
+    }
 
+    public void setBatchYear(String batchYear) {
+        this.batchYear = safeTrim(batchYear);
+    }
+
+    @Override
+    public String getRoleLabel() {
+        return "STUDENT";
+    }
+
+    @Override
+    public String getRoleDisplayName() {
+        return "Student";
+    }
+
+    @Override
+    public boolean hasAdminPrivileges() {
+        return false;
+    }
+
+     @Override
+    public String getProfileDetailsText() {
+        String emailDisplay = getEmail().isEmpty() ? "Not provided" : getEmail();
+        return "Account Role   : " + getRoleDisplayName() + "\n"
+                + "Username       : " + getUsername() + "\n"
+                + "Full Name      : " + getFullName() + "\n"
+                + "Student ID     : " + getUniversityId() + "\n"
+                + "Department     : " + getDepartment() + "\n"
+                + "Program        : " + program + "\n"
+                + "Batch / Year   : " + batchYear + "\n"
+                + "Email          : " + emailDisplay + "\n"
+                + "Member Since   : " + getCreatedDate() + "\n"
+                + "Permissions    : Submit reports, search & match, submit ownership claims, resolve own reports";
+    }
+}
 
 
 
